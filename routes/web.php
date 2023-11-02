@@ -4,11 +4,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DepartmentController;
-use App\Http\Controllers\CourseController;
-use App\Http\Controllers\SemesterController;
-use App\Http\Controllers\SchoolYearController;
-use App\Http\Controllers\YearLevelController;
-use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\QuestionnaireController;
 use App\Http\Controllers\FacultyController;
@@ -16,7 +11,6 @@ use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SubjectLoadController;
 use App\Http\Controllers\StudEvalQuestController;
 use App\Http\Controllers\EvaluationController;
-use App\Http\Controllers\CurriculumController;
 use App\Http\Controllers\RestrictionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
@@ -25,6 +19,7 @@ use App\Http\Controllers\StudEvalController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\EvalQuestController;
 use App\Http\Controllers\BinController;
+use App\Http\Controllers\SMSController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -75,7 +70,8 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::get('/student', [StudentController::class, 'index'])->name('students.index');
     //REPORT
     Route::get('/report/{facultyName}/{subjectName}', [ReportController::class, 'index'])->name('reports.index');
-    Route::get('/non_submitted', [ReportController::class, 'nonSubmitted'])->name('list');
+    Route::get('/submitted', [ReportController::class, 'submitted'])->name('list');
+    Route::get('/export-pdf', [ReportController::class, 'exportPdf'])->name('export-pdf');
     // Route::get('/generate-pdf/{facultyName}/{middle}/{lastname}/{subjectcode}/{subjectName}', [ReportController::class, 'generatePDF'])->name('generate-pdf');
     //BIN
     Route::get('/bin', [BinController::class, 'criteria'])->name('bin.criteria');
@@ -88,6 +84,7 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::post('/user', [UserController::class, 'store'])->name('users.store');
     Route::put('/user/{user}', [UserController::class, 'update'])->name('users.update');
     Route::get('/user/{user}/archive', [UserController::class, 'archive'])->name('users.archive');
+    //Route::post('/send-sms/{id_number}', [SMSController::class, 'sendSmsToUser'])->name('send-sms');
 });
 
 Route::middleware(['auth', 'role:Student'])->group(function () {

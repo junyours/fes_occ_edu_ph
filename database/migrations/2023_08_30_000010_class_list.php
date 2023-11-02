@@ -18,7 +18,6 @@ return new class extends Migration
             $table->string('year_level');
             $table->string('section');
             $table->string('faculty');
-            // $table->string('subject_code');
             $table->string('subject');
             $table->string('id_no');
             $table->string('stud_lastname');

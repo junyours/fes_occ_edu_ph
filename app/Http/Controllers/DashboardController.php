@@ -52,11 +52,20 @@ class DashboardController extends Controller
         // ->select(DB::raw('COUNT(courses.course_id) AS totalCourse'))
         // ->get();
 
-        $course = ClassList::select(DB::raw('COUNT(program) AS totalCourse'))
-            ->groupBy('program')
-            ->get();;
+        //SUBMITTED
+        $completedStudents = DB::table('class_list')
+            ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
+            ->leftJoin('answers', function ($join) {
+                $join->on('class_list.cl_id', '=', 'answers.cl_id');
+            })
+            ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
+            ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->havingRaw('total_subjects = answered_subjects')
+            ->get();
 
-        $totalCourse = $course->count();
+        $totalSubmitted = $completedStudents->count();
+        
 
         // //FOR NON SUBMITTED EVALUATION
         $nonsubmitted = DB::table('answers')
@@ -70,7 +79,7 @@ class DashboardController extends Controller
         // //TOTAL NON SUBMITTED EVALUATION
         $totalnonSubmitted = $nonsubmitted->sum('nonsubmitted');
 
-        return view('components.layout.dashboard', compact('totalStudents', 'totalFaculty', 'totalCourse', 'totalnonSubmitted'));
+        return view('components.layout.dashboard', compact('totalStudents', 'totalFaculty', 'totalSubmitted', 'totalnonSubmitted'));
     }
 
         public function studentDashboard()

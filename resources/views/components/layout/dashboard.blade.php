@@ -38,8 +38,8 @@
             <div class="card-body">
                 <div class="d-flex align-items-center">
                     <div>
-                        <p class="mb-0 text-secondary">Total Course</p>
-                        <h4 class="my-1 text-success">{{ $totalCourse }}</h4>
+                        <p class="mb-0 text-secondary">Submitted Evaluation</p>
+                        <a href="{{ route('list') }}"><h4 class="my-1 text-success">{{ $totalSubmitted }}</h4></a>
                     </div>
                     <div class="widgets-icons-2 rounded-circle bg-gradient-ohhappiness text-white ms-auto"><i class="fa fa-book"></i>
                     </div>
@@ -53,7 +53,7 @@
                 <div class="d-flex align-items-center">
                     <div>
                         <p class="mb-0 text-secondary" style="font-size: 14px;">Non-Submitted Evaluation</p>
-                        <a href="{{ route('list') }}"><h4 class="my-1 text-danger">{{ $totalnonSubmitted }}</h4></a>
+                        <a href=""><h4 class="my-1 text-danger">{{ $totalnonSubmitted }}</h4></a>
                     </div>
                     <div class="widgets-icons-2 rounded-circle bg-gradient-blooker text-white ms-auto"><i class="fa fa-users-slash"></i>
                     </div>

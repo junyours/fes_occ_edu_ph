@@ -46,6 +46,10 @@
                                 <td class="text-center text-secondary text-s font-weight-bold">{{ $user->id_number }}</td>
                                 <td class="text-center text-secondary text-s font-weight-bold">{{ $user->user_type }}</td>
                                 <td class="text-center text-secondary text-s font-weight-bold">
+                                    <button type="button" class="btn btn-sm btn-rounded btn-outline-info send-sms" data-toggle="modal" data-target="#sendModal" data-id-number="{{ $user->id_number }}">
+                                        <span class="btn-icon-center text-info"></span>
+                                        <i class="fa fa-inbox color-info"></i>
+                                    </button>
                                     <button type="button" class="btn btn-sm btn-rounded btn-outline-warning edit-user" data-toggle="modal" data-target="#editModal" data-user-id="{{ $user->id }}" data-id-number="{{ $user->id_number }}" data-user-type="{{ $user->user_type }}">
                                         <span class="btn-icon-center text-warning"></span>
                                         <i class="fa fa-pen color-danger"></i>
@@ -186,6 +190,34 @@
                     <input type="hidden" name="id" id="archive-user-id">
                     <button type="submit" class="btn btn-danger">Archive</button>
                 </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="sendModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-confirm" role="document">
+        <div class="modal-content">
+            <div class="modal-header flex-column">
+            <div class="alert alert-success" style="display: none;">
+                    <!-- Success message -->
+                </div>
+
+                <div class="alert alert-danger" style="display: none;">
+                    <!-- Error message -->
+                </div>
+                <div class="icon-box">
+                    <i class="material-icon">!</i>
+                </div>
+                <h4 class="modal-title w-100">Send to?</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to send this account credential?</p>
+            </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary confirm-send-sms">Send</button>
             </div>
         </div>
     </div>
@@ -338,6 +370,42 @@
         });
     });
 
+    $(document).ready(function() {
+        $('.send-sms').on('click', function() {
+            // Get the user's id_number from the data attribute
+            const idNumber = $(this).data('id-number');
+
+            // Open the confirmation modal
+            $('#sendModal').modal('show');
+
+            // Handle the "Send SMS" button within the modal
+            $('.confirm-send-sms').on('click', function() {
+                // Use AJAX to send an SMS with the id_number
+                $.ajax({
+                    method: 'POST',
+                    url: `/send-sms/${idNumber}`,
+                    data: {
+                        _token: '{{ csrf_token() }}'
+                    },
+                    success: function(response) {
+                        // Handle success, e.g., display a success message
+                        alert('SMS sent successfully');
+                    },
+                    error: function(xhr, status, error) {
+                        // Handle errors, e.g., display an error message
+                        alert('SMS could not be sent. Please try again.');
+                    }
+                });
+
+                // Close the modal
+                $('#sendModal').modal('hide');
+                setTimeout(function () {
+                    // Redirect to the actual page
+                    window.location.href = '/user';
+                }, 1000);
+            });
+        });
+    });
 
 </script>
 

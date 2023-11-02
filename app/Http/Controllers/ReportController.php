@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Sentiment\Analyzer;
 use DB;
+use PDF;
 
 class ReportController extends Controller
 {
@@ -172,5 +173,44 @@ class ReportController extends Controller
 
         return view('components.report.non_submitted', compact('non_submitted'));
     }
+
+    public function submitted()
+    {
+        $lists = DB::table('class_list')
+            ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
+            ->leftJoin('answers', function ($join) {
+                $join->on('class_list.cl_id', '=', 'answers.cl_id');
+            })
+            ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
+            ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->havingRaw('total_subjects = answered_subjects')
+            ->get();
+        
+        return view('components.report.view_liststud', compact('lists'));
+    }
+
+    public function exportPdf(Request $request)
+    {
+        $lists = DB::table('class_list')
+            ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
+            ->leftJoin('answers', function ($join) {
+                $join->on('class_list.cl_id', '=', 'answers.cl_id');
+            })
+            ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
+            ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->havingRaw('total_subjects = answered_subjects')
+            ->get();
+
+        $data = [
+            'lists' => $lists
+        ];
+
+        $pdf = PDF::loadView('components.report.export_submitted', $data);
+
+        return $pdf->download('exported-list.pdf');
+    }
+
     
 }

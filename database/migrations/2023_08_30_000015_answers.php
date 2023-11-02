@@ -18,8 +18,7 @@ return new class extends Migration
             $table->string('answer');
             $table->timestamps();
 
-            //$table->foreign('cl_id')->references('cl_id')->on('class_list')->onDelete('cascade')->onUpdate('cascade');
-            //$table->foreign('eq_id')->references('eq_id')->on('eval_question')->onDelete('cascade')->onUpdate('cascade');
+            $table->foreign('cl_id')->references('cl_id')->on('class_list')->onDelete('cascade')->onUpdate('cascade');
         });
     }
 

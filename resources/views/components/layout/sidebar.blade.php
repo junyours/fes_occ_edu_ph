@@ -65,12 +65,6 @@
                     </li>
 
                     <li class="nav-label" style="color: white;">Others</li>
-                    <li><a class="has-arrow" href="javascript:void()" aria-expanded="false"><i
-                             class="fas fa-fw fa-leaf"></i><span class="nav-text" style="margin-left: 15px;">History</span></a>
-                        <ul aria-expanded="false">
-                            <li><a href="./chart-flot.html">Used Questionnaire</a></li>
-                        </ul>
-                    </li>
                     <li><a href="{{ route('bin.criteria') }}" aria-expanded="false"><i class="fas fa-fw fa-trash">
                     </i><span class="nav-text" style="margin-left: 15px;">Recycle Bin</span></a>
                     </li>
