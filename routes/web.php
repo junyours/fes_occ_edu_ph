@@ -1,0 +1,188 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\CourseController;
+use App\Http\Controllers\SemesterController;
+use App\Http\Controllers\SchoolYearController;
+use App\Http\Controllers\YearLevelController;
+use App\Http\Controllers\SubjectController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\QuestionnaireController;
+use App\Http\Controllers\FacultyController;
+use App\Http\Controllers\StudentController;
+use App\Http\Controllers\SubjectLoadController;
+use App\Http\Controllers\StudEvalQuestController;
+use App\Http\Controllers\EvaluationController;
+use App\Http\Controllers\CurriculumController;
+use App\Http\Controllers\RestrictionController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\AddEvalController;
+use App\Http\Controllers\StudEvalController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\EvalQuestController;
+use App\Http\Controllers\BinController;
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "web" middleware group. Make something great!
+|
+*/
+
+Route::middleware(['auth', 'role:Admin'])->group(function () {
+    Route::get('/admin-dashboard', [DashboardController::class, 'adminDashboard'])->name('admin.dashboard');
+    //EVALUATION
+    Route::get('/add', [AddEvalController::class, 'index'])->name('adds.index');
+    Route::post('/add', [AddEvalController::class, 'store'])->name('adds.store');
+    Route::get('/eval_quest/{schoolYear}/{semester}', [EvalQuestController::class, 'index'])->name('evalquest.index');
+    Route::get('/evaluation', [EvaluationController::class, 'index'])->name('evaluations.index');
+    Route::post('/evaluation', [EvaluationController::class, 'store'])->name('evaluations.store');
+    Route::post('/evaluation/class-list', [EvaluationController::class, 'classList'])->name('evaluations.classList');
+    Route::put('/evaluation/{evaluation}', [EvaluationController::class, 'update'])->name('evaluations.update');
+    Route::get('/evaluation/{evaluation}/archive', [EvaluationController::class, 'archive'])->name('evaluations.archive');
+    Route::get('/getQuestions/{evaluationId}', [EvaluationController::class, 'getQuestions']);
+    Route::put('/updateStatus/{evaluationId}', [EvaluationController::class, 'updateStatus']);
+    // CRITERIA
+    Route::get('/criteria', [CategoryController::class, 'index'])->name('criterias.index');
+    Route::post('/criteria', [CategoryController::class, 'store'])->name('criterias.store');
+    Route::put('/criteria/{criteria}', [CategoryController::class, 'update'])->name('criterias.update');
+    Route::get('/criteria/{criteria}/archive', [CategoryController::class, 'archive'])->name('criterias.archive');
+    //QUESTIONNAIRE
+    Route::get('/question', [QuestionnaireController::class, 'index'])->name('questions.index');
+    Route::post('/question', [QuestionnaireController::class, 'store'])->name('questions.store');
+    Route::put('/questionnaire/{question}', [QuestionnaireController::class, 'update'])->name('questions.update');
+    Route::get('/questions/{question}/archive', [QuestionnaireController::class, 'archive'])->name('questions.archive');
+    //RESTRICTION
+    Route::get('/restriction', [RestrictionController::class, 'index'])->name('restrictions.index');
+    Route::post('/restriction', [RestrictionController::class, 'store'])->name('restrictions.store');
+    Route::get('/get-students', [RestrictionController::class, 'getStudents']);
+    Route::get('/view_restrict/subjects/{faculty_id}', [RestrictionController::class, 'show'])->name('faculties.subject');
+    //FACULTY
+    Route::get('/faculty', [FacultyController::class, 'index'])->name('faculties.index');
+    Route::get('/get-department-name/{department_id}', [FacultyController::class,'getDepartmentName']);
+    Route::post('/faculty', [FacultyController::class, 'store'])->name('faculties.store');
+    Route::put('/faculty/{faculty}', [FacultyController::class, 'update'])->name('faculties.update');
+    Route::get('/faculty/{faculty}/archive', [FacultyController::class, 'archive'])->name('faculties.archive');
+    Route::get('/faculty/subjects/{faculty}/{program}', [FacultyController::class, 'showSubjects'])->name('faculty.subjects');
+    //STUDENT
+    Route::get('/student', [StudentController::class, 'index'])->name('students.index');
+    //REPORT
+    Route::get('/report/{facultyName}/{subjectName}', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/non_submitted', [ReportController::class, 'nonSubmitted'])->name('list');
+    // Route::get('/generate-pdf/{facultyName}/{middle}/{lastname}/{subjectcode}/{subjectName}', [ReportController::class, 'generatePDF'])->name('generate-pdf');
+    //BIN
+    Route::get('/bin', [BinController::class, 'criteria'])->name('bin.criteria');
+    Route::post('/bin/{criteriaId}/restore', [BinController::class, 'restore'])->name('bin.restore');
+    Route::post('/bin/{questionId}/question', [BinController::class, 'question'])->name('bin.question');
+    Route::post('/bin/{evaluationId}/evaluation', [BinController::class, 'evaluation'])->name('bin.evaluation');
+    Route::post('/bin/{userId}/user', [BinController::class, 'user'])->name('bin.user');
+    // USER
+    Route::get('/user', [UserController::class, 'index'])->name('users.index');
+    Route::post('/user', [UserController::class, 'store'])->name('users.store');
+    Route::put('/user/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::get('/user/{user}/archive', [UserController::class, 'archive'])->name('users.archive');
+});
+
+Route::middleware(['auth', 'role:Student'])->group(function () {
+    Route::get('/student-dashboard', [DashboardController::class, 'studentDashboard'])->name('student.dashboard');
+    Route::get('/eval', [StudEvalController::class, 'index'])->name('studeval.index');
+    //Route::get('/faculty-details', [StudEvalController::class, 'facultyDetails'])->name('eval.faculty');
+
+    
+    Route::get('/eval_questionnaire/{evaluation}/{faculty}/{sub}', [StudEvalQuestController::class, 'index'])->name('eval.index');
+    Route::post('/submit_evaluation', [StudEvalQuestController::class, 'submitEvaluation'])->name('submit_evaluation');
+    Route::get('/evaluation-done/{evaluation}/{faculty}/{sub}', [StudEvalController::class, 'show'])->name('evaluation_done');
+
+    //PROFILE
+    Route::get('/stud-profile', [ProfileController::class ,'index'])->name('profile.index');
+    Route::put('/stud-profile', [UserController::class, 'changepass'])->name('profile.changepass');
+});
+
+Route::middleware(['auth', 'role:Program Head'])->group(function () {
+    Route::get('/ph-dashboard', [DashboardController::class, 'departmentDashboard'])->name('ph.dashboard');
+    //PROFILE
+    Route::get('/profile', [DepartmentController::class ,'index'])->name('profile.department');
+    Route::put('/profile',  [DepartmentController::class ,'update'])->name('profile.update');
+    Route::get('/faculty_list',  [DepartmentController::class ,'facultyList'])->name('facultyList.faculty');
+    Route::get('/faculty_sub/{faculty}/{program}',  [DepartmentController::class ,'subjects'])->name('subjects.faculty');
+    Route::get('/faculty_result/{facultyName}/{subjectName}',  [DepartmentController::class ,'result'])->name('result.faculty');
+    Route::put('/dep-profile', [UserController::class, 'depchangepass'])->name('profile.depchangepass');
+});
+
+// Add more routes for other roles' dashboards.
+
+Route::get('/login', [AuthController::class, 'login'])->name('login');
+
+Route::post('/login', [AuthController::class, 'loginPost'])->name('login.post');
+
+// Route::get('/registration', [AuthController::class, 'registration'])->name('registration');
+
+// Route::post('/registration', [AuthController::class, 'registrationPost'])->name('registration.post');
+
+Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Route::put('/students/{id}', [StudentController::class, 'update'])->name('students.update');
+
+
+//INSTRUCTOR LOAD
+
+Route::get('/loads/{faculty_id?}', [SubjectLoadController::class, 'index'])->name('loads.index');
+
+Route::get('/get-subjects/{yearId}/{semId}', [SubjectLoadController::class, 'getSubjects']);
+
+// Route::get('/get-assigned-subjects/{instructorId}', [SubjectLoadController::class, 'getAssignedSubjects']);
+
+Route::post('/instructor_load', [SubjectLoadController::class, 'store'])->name('loads.store');
+
+
+// Route::get('/subload', function () {
+//     return view('components.faculty.subload');
+// });
+
+Route::get('/course', [CourseController::class, 'index'])->name('courses.index');
+    // Route::post('/course', [CourseController::class, 'store'])->name('courses.store');
+    // Route::put('/course/{course}', [CourseController::class, 'update'])->name('courses.update');
+    // Route::get('/course/{course}/archive', [CourseController::class, 'archive'])->name('courses.archive');
+    // Route::get('/show-subjects/{course_id}', [CourseController::class, 'showSubjects'])->name('showSubjects');
+    // // SEMESTER
+    // Route::get('/semester', [SemesterController::class, 'index'])->name('semester.index');
+    // Route::post('/semester', [SemesterController::class, 'store'])->name('semester.store');
+    // Route::put('/semester/{semester}', [SemesterController::class, 'update'])->name('semesters.update');
+    // Route::get('/semester/{semester}/archive', [SemesterController::class, 'archive'])->name('semesters.archive');
+    // // SCHOOL YEAR
+    // Route::get('/schoolyear', [SchoolYearController::class, 'index'])->name('schoolyear.index');
+    // Route::post('/schoolyear', [SchoolYearController::class, 'store'])->name('schoolyear.store');
+    // Route::put('/schoolyear/{schoolyear}', [SchoolYearController::class, 'update'])->name('schoolyear.update');
+    // Route::get('/schoolyear/{schoolyear}/archive', [SchoolYearController::class, 'archive'])->name('schoolyear.archive');
+    // // YEAR LEVEL
+    // Route::get('/yearlevel', [YearLevelController::class, 'index'])->name('yearlevel.index');
+    // Route::post('/yearlevel', [YearLevelController::class, 'store'])->name('yearlevel.store');
+    // Route::put('/yearlevel/{year}', [YearLevelController::class, 'update'])->name('yearlevel.update');
+    // Route::get('/yearlevel/{year}/archive', [YearLevelController::class, 'archive'])->name('yearlevel.archive');
+    // // SUBJECT
+    // Route::get('/subject', [SubjectController::class, 'index'])->name('subject.index');
+    // Route::post('/subject', [SubjectController::class, 'store'])->name('subject.store');
+    // Route::put('/subject/{subject}', [SubjectController::class, 'update'])->name('subject.update');
+    // Route::get('/subject/{subject}/archive', [SubjectController::class, 'archive'])->name('subject.archive');
+    // Route::get('/subjects/{course_id}', [SubjectController::class, 'showSubjects'])->name('subject.show');
+    // Route::get('/getSubjectsByCourse/{course}', [SubjectController::class, 'getSubjectsByCourse']);
+    // //CURRICULUM
+    // Route::get('/curriculum', [CurriculumController::class, 'index'])->name('curriculums.index');
+    // Route::post('/curriculum', [CurriculumController::class, 'store'])->name('curriculums.store');
+    // Route::put('/curriculum/{curriculum}', [CurriculumController::class, 'update'])->name('curriculums.update');
+    // Route::get('/curriculum/{curriculum}/archive', [CurriculumController::class, 'archive'])->name('curriculums.archive');
+
+    // Route::post('/evaluation/{evaluation}', [EvaluationController::class, 'updateStatus'])->name('evaluation.updateStatus');
+    //Route::post('/update-status-for-school-year', [EvaluationController::class, 'updateStatus']);
+    //DEPARTMENT
+    // Route::get('/department', [DepartmentController::class, 'index'])->name('departments.index');
+    // Route::post('/department', [DepartmentController::class, 'store'])->name('departments.store');
+    // Route::put('/department/{department}', [DepartmentController::class, 'update'])->name('departments.update');
+    // Route::get('/department/{department}/archive', [DepartmentController::class, 'archive'])->name('departments.archive');

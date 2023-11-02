@@ -1,0 +1,128 @@
+.container{
+    padding: 15px;
+    background-color: white;
+    border-radius: 10px;
+}
+
+.info {
+    font-family: Arial, sans-serif;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+}
+
+h6 {
+    margin: 0;
+    padding: 10px;
+}
+
+.rating{
+    background-color: white;
+}
+
+p{
+    margin-top: 10px;
+    margin-left: 100px;
+    margin-right: 100px;
+}
+
+h5{
+    font-size: 15px;
+    margin-left: 50px;
+    margin-right: 50px;
+}
+
+
+.criterias {
+    margin-top: 5px;
+}
+
+.criteria-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: rgb(199, 196, 196);
+}
+
+.criteria-label {
+    flex: 1;
+    font-weight: bold;
+    color: black;
+    margin-left: 10px;
+}
+
+.number {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end; /* Align numbers to the right side */
+    font-weight: bold;
+    font-size: 15px; /* Adjust font size for numbers */
+    color: black;
+}
+
+.number span {
+    margin-bottom: 1px; /* Add spacing between numbers */
+    margin-right: 50px;
+}
+
+.question-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-right: 5px;
+    margin-bottom: 5px;
+    width: 100%;
+}
+
+.question-text {
+    flex: 1;
+}
+
+.radio-buttons {
+    display: flex;
+    align-items: center;
+}
+
+.radio-buttons label {
+    display: inline-block;
+    margin-right: 44.5px;
+    position: relative;
+}
+
+.radio-buttons input[type="radio"] {
+    margin-top: 10px;
+    width: 15px; /* Adjust the width as needed */
+    height: 15px; /* Adjust the height as needed */
+}
+
+.questions ul li {
+    border-bottom: 1px solid #ccc; /* Adjust the color and thickness as needed */
+    margin-bottom: 5px; /* Add some margin between questions */
+}
+
+.questions ul{
+    margin-left: -30px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    margin-right: 20px; /* Adjust the spacing between labels and values */
+}
+
+h6 {
+    margin: 0;
+    font-weight: bold;
+}
+
+span {
+    margin-left: 5px; /* Adjust the spacing between labels and values */
+}

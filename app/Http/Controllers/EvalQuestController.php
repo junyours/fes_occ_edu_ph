@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\QuestList;
+use App\Models\Evaluation;
+use DB;
+
+class EvalQuestController extends Controller
+{
+    public function index($schoolYear, $semester)
+{
+    // Retrieve the evaluation for the specified school year and semester
+    $evaluation = Evaluation::where('school_year', $schoolYear)->first();
+
+    $sem = Evaluation::where('semester', $semester)->first();
+
+    if (!$evaluation || !$sem) {
+
+        return redirect()->back()->with('error', 'Evaluation Questionnaire not found!');
+    }
+
+    $sy = $evaluation->school_year;
+    $semester = $sem->semester;
+
+    // Retrieve the criteria and questions for the specified evaluation
+    $evalquest = QuestList::where('school_year', $sy)
+        ->where('semester', $semester)
+        ->get();
+
+    // $evalquest = DB::table('answers')
+    //     ->select('eval_question.question', 'eval_question.criteria', 'eval_question.question_id')
+    //     ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
+    //     ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+    //     ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+    //     ->where('evaluation.school_year', $sy)
+    //     ->where('evaluation.semester', $semester)
+    //     ->groupBy('eval_question.criteria', 'eval_question.question', 'eval_question.question_id')
+    //     ->get();
+
+    return view('components.evaluation.questionnaire_eval', compact('evalquest'));
+}
+
+
+}

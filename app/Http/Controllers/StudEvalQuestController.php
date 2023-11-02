@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Category;
+use App\Models\Evaluation;
+use App\Models\Answer;
+use App\Models\Comment;
+use App\Models\QuestList;
+use App\Models\ClassList;
+use Illuminate\Support\Facades\Auth;
+use Stichoza\GoogleTranslate\GoogleTranslate;
+use Text_LanguageDetect;
+use DB;
+
+class StudEvalQuestController extends Controller
+{
+    public function index($evaluation, $faculty, $sub)
+    {
+        //$questions = Questionnaire::all();
+        $criterias = Category::all(); 
+        //$evaluations = Evaluation::all();
+        $datas = QuestList::join('evaluation', 'eval_question.evaluation_id', '=', 'evaluation.evaluation_id')->where('eval_question.evaluation_id', $evaluation)->get();
+        $classList = ClassList::all();
+
+
+        return view('student_dash.stud_eval.questions', 
+        ['evaluation' => $evaluation,
+        'faculty' => $faculty,
+        'sub' => $sub],
+        compact('criterias', 'datas', 'classList'));
+    }
+
+    public function submitEvaluation(Request $request)
+{
+    // Validate the form data
+    $validatedData = $request->validate([
+        'ratings.*' => 'required|numeric|min:1|max:5',
+        'comment' => 'nullable|string|max:255',
+    ]);
+
+    // Get the restriction ID from the form data
+    $restrictionId = $request->input('cl_id');
+    $comment = $validatedData['comment'];
+
+    // Initialize the GoogleTranslate object
+    $translate = new GoogleTranslate();
+
+    // Set the source language to auto-detect and target language to English
+    $translate->setSource('auto');
+    $translate->setTarget('en');
+
+    // Translate the comment to English
+    $translatedComment = $translate->translate($comment);
+
+    // Store the translated comment in the database
+    if (!empty($translatedComment)) {
+        Comment::create([
+            'cl_id' => $restrictionId,
+            'comment' => $translatedComment,
+        ]);
+    }
+
+    foreach ($validatedData['ratings'] as $questionId => $rating) {
+        Answer::create([
+            'cl_id' => $restrictionId,
+            'question_id' => $questionId,
+            'answer' => $rating,
+        ]);
+    }
+
+    return redirect('/eval')->with('success', 'Evaluation submitted successfully.');
+}
+    
+    private function translateCommentToEnglish($comment)
+    {
+        // Initialize the LanguageDetect object
+        $languageDetect = new Text_LanguageDetect();
+    
+        // Detect the language of the comment
+        $detectedLanguage = $languageDetect->detectSimple($comment);
+    
+        // Initialize the GoogleTranslate object
+        $translate = new GoogleTranslate();
+    
+        // Set the source and target languages
+        $translate->setSource($detectedLanguage);
+        $translate->setTarget('en');
+    
+        // Translate the comment
+        $translatedComment = $translate->translate($comment);
+    
+        return $translatedComment;
+    }
+
+    // $datas = DB::table('question_list')
+        // ->join('evaluation_list', 'evaluation_list.evaluation_id', '=', 'question_list.evaluation_id')
+        // ->select('evaluation_list.school_year', 'question_list.question_id', 'question_list.question', 'question_list.criteria_id', 'question_list.criteria')
+        // ->where('evaluation_list.status', '1')
+        // ->orderBy('question_list.criteria_id')
+        // ->get();
+
+        // Initialize an empty associative array to hold grouped data.
+        //$groupedData = [];
+
+        // Loop through the data retrieved from the complex query.
+        // foreach ($data as $item) {
+        //     $criteria = $item->criteria;
+        //     $question = $item->question;
+            
+        //      // If the $criteria key doesn't exist in the $groupedData array, create it as an empty array.
+        //     if (!isset($groupedData[$criteria])) {
+        //         $groupedData[$criteria] = [];
+        //     }
+
+        //     // Append the $question to the array associated with the $criteria key.
+        //     $groupedData[$criteria][] = $question;
+        // }
+
+
+}

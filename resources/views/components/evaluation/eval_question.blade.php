@@ -1,0 +1,151 @@
+@extends('components.layout.home')
+
+@section('content')
+<link rel="stylesheet" href="{{asset('assets/css/quest.css')}}">
+
+<div class="container-fluid py-4">
+
+<div class="d-flex justify-content-end">
+<button type="button" class="btn btn-rounded btn-primary" style="margin-bottom: 20px; margin-right: 20px;" data-toggle="modal" data-target="#question">
+        <span class="btn-icon-left text-info"><i class="fa fa-plus color-info"></i></span>
+        Add Evaluation Questionnaire
+    </button>
+</div>
+
+@if(session('success'))
+    <div class="alert alert-success" id="success-alert">
+        {{ session('success') }}
+    </div>
+@endif
+
+<!-- Show error message --> 
+@if(session('error'))
+    <div class="alert alert-danger" id="error-alert">
+        {{ session('error') }}
+    </div>
+@endif
+    
+
+<div class="col-12" style="margin-top: 10px;">
+    <div class="card mb-4" style="padding: 15px;">
+        <div class="card-header pb-0" style="margin-bottom: 20px; justify-content: space-between;">
+            <h6>Evaluation Questionnaire</h6>
+            <p style="font-size: 13px;">(Note: The GREEN color indicates that it has been published, while the BLUE color means it has not been published yet.)</p>
+        </div>
+        <div class="row">
+            @foreach($evalquest as $eval)
+                <div class="col-md-4">
+                    <a href="{{ route('evalquest.index', ['schoolYear' => $eval->school_year, 'semester' => $eval->semester]) }}">
+                        <div class="eval_card text-center">
+                            <div class="card-icon rounded-circle">
+                                @if ($eval->status == 1)
+                                    <i class="fas fa-folder" style="font-size: 70px; color: green;"></i>
+                                @else
+                                    <i class="fas fa-folder" style="font-size: 70px;"></i>
+                                @endif
+                            </div>
+                            <h6 class="desc" style="font-size: 15px; margin-top: 10px;">{{ $eval->school_year}} - {{ $eval->semester}} Semester</h6>
+                        </div>
+                    </a>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</div>
+
+
+<!-- ADD QUESTION -->
+<div class="modal fade" id="question" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Add Evaluation Questionnaire</h5>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
+                </div>
+                <div class="modal-body">
+                    <form action="{{ route('adds.store') }}" method="POST">
+                        @csrf
+                        <div class="mb-3">
+                            <label for="evaluation" class="col-form-label">Evaluation Year:</label>
+                            <select class="form-control" name="evaluation" id="evaluation" required>
+                            <option value="" disabled selected>Select Evaluation</option>
+                            @foreach ($adds as $evaluation)
+                                <option value="{{ $evaluation->evaluation_id }}">
+                                    {{ $evaluation->school_year }} - {{ $evaluation->semester }} Semester
+                                </option>
+                            @endforeach
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                        <label for="criteria" class="col-form-label">Select Criteria:</label>
+                            @foreach($criterias as $criteria)
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="criterias[]" value="{{ $criteria->criteria_id }}" id="criteria-{{ $criteria->criteria_id }}">
+                                    <label class="form-check-label" for="criteria-{{ $criteria->criteria_id }}">{{ $criteria->criteria }}</label>
+                                </div>
+                            @endforeach
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="select-all-checkbox">
+                                <label class="form-check-label" for="select-all-checkbox">Select All</label>
+                            </div>
+                        </div>
+                            <label for="evaluation" class="col-form-label">Or</label>
+                        <div class="mb-3">
+                            <label for="evaluation" class="col-form-label">Select Used Questionnaire:</label>
+                            @foreach($used as $use)
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="evaluations[]" value="{{ $use->evaluation_id }}" id="eval_question-{{ $use->evaluation_id }}">
+                                <label class="form-check-label" for="eval_question-{{ $use->evaluation_id }}">{{ $use->school_year }} - {{ $use->semester }} Semester</label>
+                            </div>
+                            @endforeach
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-primary">Submit</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+@endsection
+
+@section('scripts')
+<!-- Include DataTables JavaScript -->
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        // When the "Select All" checkbox is clicked
+        $('#select-all-checkbox').change(function () {
+            if (this.checked) {
+                // Check all checkboxes
+                $('input[name="criterias[]"]').prop('checked', true);
+            } else {
+                // Uncheck all checkboxes
+                $('input[name="criterias[]"]').prop('checked', false);
+            }
+        });
+    });
+</script>
+
+<script>
+
+    setTimeout(function() {
+        $("#success-alert").fadeOut("slow");
+    }, 1000);
+
+    setTimeout(function() {
+        $("#error-alert").fadeOut("slow");
+    }, 1000);
+
+    
+</script>
+
+@endsection

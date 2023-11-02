@@ -1,0 +1,176 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Report;
+use App\Models\ClassList;
+use App\Models\Faculty;
+use App\Models\QuestList;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Sentiment\Analyzer;
+use DB;
+
+class ReportController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+
+     private function compressComment($comment)
+{
+    // Split the comment into words
+    $words = preg_split('/\s+/', $comment);
+
+    return $words;
+}
+
+    public function index($facultyName, $subjectName)
+    {
+        $reports = Report::all();
+
+        // Fetch the faculty and subject based on their names
+        $faculty = ClassList::where('faculty', $facultyName)
+        ->first();
+
+        $subject = ClassList::where('subject', $subjectName)
+        ->first();
+
+        if (!$faculty || $subject) {
+            // Handle the case where the subject is not found
+        }
+
+        // Use the subject ID to fetch questions and means
+        $facultyId = $faculty->faculty;
+        $subjectId = $subject->subject;
+
+        // Fetch the questions and their means
+        $mean = DB::table('answers')
+            ->select('evaluation.school_year', 'evaluation.semester', 'eval_question.question', 'eval_question.criteria', 
+            DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
+            ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.subject', $subjectId)
+            ->where('evaluation.status', 1)
+            ->groupBy('eval_question.criteria', 'eval_question.question', 'evaluation.school_year', 'evaluation.semester')
+            ->get();
+
+        //school year and semester for summary report
+        $details = DB::table('answers')
+            ->select('evaluation.school_year', 'evaluation.semester')
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.subject', $subjectId)
+            ->where('evaluation.status', 1)
+            ->groupBy('evaluation.school_year', 'evaluation.semester')
+            ->get();
+
+        //for comment
+        $responses = DB::table('answers')
+            ->select('comments.comment')
+            ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->join('comments', 'class_list.cl_id', '=', 'comments.cl_id')
+            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.subject', $subjectId)
+            ->where('evaluation.status', 1)
+            ->groupBy('comments.comment')
+            ->get();
+
+        // Calculate the mean for each question
+        $totalMean = $mean->sum('Mean');
+        $numQuestions = $mean->count();
+
+        // Calculate the mean for each criteria
+        $criteriaMean = $mean->groupBy('criteria')
+        ->map(function ($groupedItems) {
+            return $groupedItems->avg('Mean');
+        });
+
+        $sumMean = $criteriaMean->sum();
+        $countMean = $criteriaMean->count();
+        
+        // Calculate the overall mean
+        $overallMeanCriteria = $countMean > 0 ? $sumMean / $countMean : 0; //Criteria
+
+        $overallMean = $numQuestions > 0 ? $totalMean / $numQuestions : 0; //Question (i used this one)
+
+
+        $comments = DB::table('comments')
+        ->select('comment')
+        ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
+        ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+        ->where('class_list.faculty', $facultyId)
+        ->where('class_list.subject', $subjectId)
+        ->where('evaluation.status', 1)
+        ->get();
+
+
+        $analyzer = new Analyzer();
+
+        $sentiments = [];
+
+        foreach ($comments as $comment) {
+            $sentimentScore = $analyzer->getSentiment($comment->comment);
+
+            $commentText = $comment->comment;
+
+            if ($sentimentScore >= 0.2) {
+                $sentiments[] = ['comment' => $commentText, 'sentiment' => 'Good'];
+            } else {
+                $sentiments[] = ['comment' => $commentText, 'sentiment' => 'Bad'];
+            }
+        }
+
+
+    // // Extract and combine repeated words from all comments
+    // $allWords = [];
+    // foreach ($comments as $comment) {
+    //     $words = $this->compressComment($comment->comment);
+    //     $allWords = array_merge($allWords, $words);
+    // }
+
+    // // Find unique repeated words
+    // $repeatedWords = array_unique(array_diff_assoc($allWords, array_unique($allWords)));
+
+
+    // foreach ($comments as $response) {
+    //     $text = $response->comment;
+    //     $analysis = SentimentAnalysis::analyze($text);
+    
+    //     if ($analysis->isPositive()) {
+    //         // The comment is positive
+    //     } elseif ($analysis->isNegative()) {
+    //         // The comment is negative
+    //     } else {
+    //         // The comment is neutral or mixed
+    //     }
+    // }
+ 
+    return view('components.faculty.result', compact('reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'comments', 'sentiments'));
+}
+
+
+    
+    public function nonSubmitted()
+    {
+
+        $non_submitted = DB::table('student_list as sl')
+        ->leftJoin('restriction_list as rl', 'sl.student_id', '=', 'rl.student_id')
+        ->leftJoin('subjects as s', 'rl.subject_id', '=', 's.subject_id')
+        ->leftJoin('answers as a', 'rl.restriction_id', '=', 'a.restriction_id')
+        ->whereNull('a.answer_id')
+        ->groupBy('sl.stud_firstname', 'sl.stud_middlename', 'sl.stud_lastname')
+        ->select('sl.stud_firstname', 'sl.stud_middlename', 'sl.stud_lastname', DB::raw("GROUP_CONCAT(s.subject_code, ' - ', s.subject_name) as subjects"))
+        ->get();
+    
+    
+
+        return view('components.report.non_submitted', compact('non_submitted'));
+    }
+    
+}

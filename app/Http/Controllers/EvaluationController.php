@@ -1,0 +1,232 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Evaluation;
+use App\Models\Questionnaire;
+use App\Models\ClassList;
+use App\Models\User;
+use App\Models\QuestList;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
+class EvaluationController extends Controller
+{
+
+        public function index()
+        {
+            $evaluations = Evaluation::with('question')->get();
+            $questions = Questionnaire::all();
+
+            return view('components.evaluation.eval', compact('evaluations', 'questions'));
+        }
+
+        public function getQuestions($evaluationId)
+        {
+            $evaluation = Evaluation::findOrFail($evaluationId);
+            $questions = $evaluation->question;
+
+            return response()->json($questions);
+        }
+
+        public function updateStatus($evaluationId)
+        {
+            $evaluation = Evaluation::findOrFail($evaluationId);
+            
+            // Update the status for related records in the eval_question table
+            $evaluation->question()->update(['status' => 1]);
+            $evaluation->update(['statuspub' => 1]);
+
+            return response()->json(['message' => 'Status updated successfully']);
+        }
+
+
+
+        public function store(Request $request)
+        {
+            // Validate the incoming request data
+            $validatedData = $request->validate([
+                'school_year' => 'required|string|max:15',
+                'semester' => 'required|in:First,Second,Summer',
+            ]);
+
+            $evaluation = new Evaluation();
+            $evaluation->school_year = $validatedData['school_year'];
+            $evaluation->semester = $validatedData['semester'];
+            $evaluation->save();
+        
+            // // Extract school_year and semester from the validated data
+            // $schoolYear = $validatedData['school_year'];
+            // $semesterId = $validatedData['semester'];
+
+        
+            // // Loop through selected questions and create an Evaluation record for each
+            // foreach ($selectedCriterias as $criteriaId) {
+            //     $evaluation = new Evaluation();
+            //     $evaluation->school_year = $schoolYear;
+            //     $evaluation->sem_id = $semesterId;
+            //     $evaluation->save();
+            // }
+        
+            return redirect('/evaluation')->with('success', 'Evaluations added successfully!');
+        }
+
+        public function update(Request $request, $evaluationId)
+        {
+            // Validate the incoming request data
+            $validatedData = $request->validate([
+                'school_year' => 'required|string|max:15',
+                'semester' => 'required|in:First,Second,Summer',
+                'status' => 'required|in:0,1',
+            ]);
+        
+            // Find the evaluation by ID
+            $evaluation = Evaluation::find($evaluationId);
+        
+            if (!$evaluation) {
+                return redirect()->back()->with('error', 'Evaluation not found!');
+            }
+        
+            // Check if the request is to set the status to active
+            if ($validatedData['status'] == 1) {
+                // Find other evaluations with active status
+                $otherActiveEvaluations = Evaluation::where('status', 1)->where('evaluation_id', '!=', $evaluationId)->first();
+        
+                // If there is other active evaluation, update it to inactive
+                if ($otherActiveEvaluations) {
+                    $otherActiveEvaluations->status = 0;
+                    $otherActiveEvaluations->save();
+                }
+            }
+        
+            // Update the evaluation attributes
+            $evaluation->school_year = $validatedData['school_year'];
+            $evaluation->semester = $validatedData['semester'];
+            $evaluation->status = $validatedData['status'];
+            $evaluation->save();
+        
+            return response()->json(['message' => 'Evaluation updated successfully!']);
+        }
+        
+
+        // public function updateStatus(Request $request)
+        // {
+        //     $schoolYear = $request->input('schoolYear');
+        //     $status = $request->input('status');
+
+        //     // Update statuses for all entries with the same school year
+        //     Evaluation::where('school_year', $schoolYear)->update(['status' => $status]);
+
+        //     return response()->json(['message' => 'Status updated for all entries with the same school year']);
+        // }
+
+
+        public function archive(Request $request, $evaluationId)
+        {
+
+            $evaluation = Evaluation::find($evaluationId);
+    
+            if (!$evaluation) {
+                return redirect()->back()->with('error', 'Evaluation not found!');
+            }
+
+            $evaluation->delete();
+    
+            return redirect()->back()->with('success', 'Evaluation archived successfully!');
+        }
+
+
+        public function classList(Request $request)
+    {
+        $file = $request->file('file');
+        $filename = $file->getClientOriginalName();
+        $evaluationId = $request->input('evaluation_id');
+
+        $original = Evaluation::updateOrCreate(['evaluation_id' => $evaluationId], ['filename' => $filename]);
+        $duplicateRows = [];
+
+        $spreadsheet = IOFactory::load($file);
+        $worksheet = $spreadsheet->getActiveSheet();
+        $data = $worksheet->toArray();
+
+        foreach ($data as $row) {
+            // skip
+            if ($row[0] == 'Program') {
+                continue;
+            }
+
+            // Check if the data already exists in the database
+            $existingRecord = ClassList::where([
+                'evaluation_id' => $evaluationId,
+                'program' => $row[0],
+                'year_level' => $row[1],
+                'section' => $row[2],
+                'faculty' => $row[3],
+                'subject' => $row[4],
+                'id_no' => $row[5],
+                'stud_lastname' => $row[6],
+                'stud_firstname' => $row[7],
+                'stud_middlename' => $row[8],
+                'gender' => $row[9],
+                'contact_no' => $row[10],
+                'email_add' => $row[11],
+            ])->first();
+
+            if (!$existingRecord) {
+                // Insert data into the 'class_list'
+                    ClassList::create([
+                        'evaluation_id' => $evaluationId,
+                        'program' => $row[0],
+                        'year_level' => $row[1],
+                        'section' => $row[2],
+                        'faculty' => $row[3],
+                        'subject' => $row[4],
+                        'id_no' => $row[5],
+                        'stud_lastname' => $row[6],
+                        'stud_firstname' => $row[7],
+                        'stud_middlename' => $row[8],
+                        'gender' => $row[9],
+                        'contact_no' => $row[10],
+                        'email_add' => $row[11],
+                    ]);
+
+
+                    // User::updateOrCreate(
+                    //     ['id_number' => $row[5]],
+                    //     [
+                    //         'password' => 'occ_02',
+                    //         'user_type' => 'Student'
+                    //     ]
+                    // );
+
+                    
+            } else {
+                $duplicateRows[] = $row;
+            }
+        }
+
+        if (!empty($duplicateRows)) {
+            return redirect()->back()
+                ->with('error', 'Data duplication, but some were stored, which were not duplicates.')
+                ->with('duplicateRows', $duplicateRows);
+        }
+
+        return redirect()->back()->with('success', 'Excel file uploaded and processed successfully.');
+    }
+
+
+
+    //     public function updateStatus(Request $request, $evaluation)
+    // {
+    //     // Validate the request if needed
+
+    //     $evaluation = Evaluation::findOrFail($evaluation);
+    //     $newStatus = $request->input('status');
+    //     $evaluation->status = $newStatus;
+    //     $evaluation->save();
+
+    //     return response()->json(['status' => 'success', 'newStatus' => $newStatus]);
+    // }
+}
+

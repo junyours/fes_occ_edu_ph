@@ -1,0 +1,29 @@
+.card h5{
+    text-align: center;
+}
+.card p{
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: -5px;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    margin-right: 20px; /* Adjust the spacing between labels and values */
+}
+
+h6 {
+    margin: 0;
+    font-weight: bold;
+}
+
+span {
+    margin-left: 5px; /* Adjust the spacing between labels and values */
+}
+
+.card_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}

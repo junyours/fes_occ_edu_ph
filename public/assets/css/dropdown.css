@@ -1,0 +1,25 @@
+/* Add styling to position the dropdown menu */
+.dropdown-menu {
+    position: absolute;
+    z-index: 1000;
+    padding: 0;
+}
+
+/* Optional styling for dropdown items */
+.dropdown-item {
+    text-align: center;
+    padding: 0.5rem 1rem;
+    color: #414040;
+    font-size: 13px;
+    text-decoration: none;
+    display: block;
+    transition: background-color 0.3s ease;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+}
+
+.nav-link.dropdown-toggle .nav-link-text {
+    margin-right: 0.5rem; /* Adjust the margin as needed */
+}

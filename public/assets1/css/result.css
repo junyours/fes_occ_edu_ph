@@ -1,0 +1,138 @@
+.card h5 {
+    text-align: center;
+}
+
+.card p {
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: -5px;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    margin-right: 20px; /* Adjust the spacing between labels and values */
+}
+
+h6 {
+    margin: 0;
+    font-weight: bold;
+}
+
+span {
+    margin-left: 5px; /* Adjust the spacing between labels and values */
+}
+
+.card_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo{
+    width: 100px; 
+    height: auto; 
+    margin-right: 200px;
+    margin-left: 50px;
+}
+
+@media (max-width: 768px) {
+    /* Adjust font size and margins for better readability on smaller screens */
+    .card h5 {
+        font-size: 20px;
+        text-align: center;
+    }
+
+    .card p {
+        font-size: 14px;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .detail-item {
+        display: block;
+        margin: 10px 0; /* Increase the spacing between labels and values */
+    }
+
+    h6 {
+        font-size: 16px;
+        margin: 0;
+        font-weight: bold;
+    }
+
+    span {
+        font-size: 16px;
+        margin-left: 0; /* Remove spacing between labels and values */
+    }
+
+    .logo{
+        width: 90px; 
+        height: auto; 
+        margin-right: 0px;
+        margin-left: 10px;
+    }
+
+    .responsive-table {
+        font-size: 10px;
+    }
+
+    .responsive-table th,
+    .responsive-table td {
+        padding: 8px 12px;
+    }
+
+    .responsive-table thead {
+        display: none; /* Hide the table header on small screens */
+    }
+
+    .responsive-table tbody tr {
+        display: block;
+        margin-bottom: 20px;
+    }
+
+    .responsive-table tbody td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        display: inline-block;
+        width: 50%;
+    }
+}
+
+
+@media (max-width: 576px) {
+    .card h5 {
+        font-size: 18px;
+    }
+
+    .card p {
+        font-size: 12px;
+    }
+
+    .responsive-table {
+        font-size: 14px;
+    }
+
+    .responsive-table th,
+    .responsive-table td {
+        padding: 8px 12px;
+    }
+
+    .responsive-table thead {
+        display: none; /* Hide the table header on small screens */
+    }
+
+    .responsive-table tbody tr {
+        display: block;
+        margin-bottom: 20px;
+    }
+
+    .responsive-table tbody td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        display: inline-block;
+        width: 50%;
+    }
+
+}
+
