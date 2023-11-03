@@ -7,7 +7,7 @@
 
 <div class="container-fluid py-4">  
     
-<a href="{{ route('export-pdf', ['lists' => $lists]) }}" class="btn btn-primary">Export to PDF</a>
+<!-- <a href="{{ route('export-pdf') }}" class="btn btn-primary">Export to PDF</a> -->
 
 <div class="col-12" style="margin-top: 10px;">
     <div class="card mb-4" style="padding: 15px;">

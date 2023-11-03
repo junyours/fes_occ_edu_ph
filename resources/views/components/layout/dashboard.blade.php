@@ -2,6 +2,7 @@
 
 @section('content')
 <link href="{{asset('assets/css/card.css')}}" rel="stylesheet">
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
 <!-- row -->
 <div class="container-fluid">
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4">
@@ -64,8 +65,52 @@
     <!-- /# card -->
 </div>
     <!-- /# column -->
-</div>            
+</div>
+<div class="chart-container" style="margin-left: 30px; margin-right: 30px;">
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Number of Student in each courses Overview</h4>
+                </div>
+                <div class="card-body">
+                    <div id="donut_chart_div" style="width: 100%; height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Number of Student in each courses Overview</h4>
+                </div>
+                <div class="card-body">
+                    <div id="donut_chart_div" style="width: 100%; height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 </div>
-</div>
+
+<script type="text/javascript">
+    google.charts.load('current', { 'packages': ['corechart'] });
+    google.charts.setOnLoadCallback(drawChart);
+
+    function drawChart() {
+        var data = google.visualization.arrayToDataTable(<?php echo $jsonData; ?>);
+
+        var options = {
+            pieHole: 0.4,
+            slices: {
+                0: { color: 'yellow' },
+                1: { color: 'maroon' },
+                2: { color: 'blue' },
+            }
+        };
+
+        var chart = new google.visualization.PieChart(document.getElementById('donut_chart_div'));
+
+        chart.draw(data, options);
+    }
+</script>
 @endsection

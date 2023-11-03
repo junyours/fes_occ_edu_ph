@@ -71,7 +71,7 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     //REPORT
     Route::get('/report/{facultyName}/{subjectName}', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/submitted', [ReportController::class, 'submitted'])->name('list');
-    Route::get('/export-pdf', [ReportController::class, 'exportPdf'])->name('export-pdf');
+    Route::get('/export/pdf', [ReportController::class, 'exportPdf'])->name('export-pdf');
     // Route::get('/generate-pdf/{facultyName}/{middle}/{lastname}/{subjectcode}/{subjectName}', [ReportController::class, 'generatePDF'])->name('generate-pdf');
     //BIN
     Route::get('/bin', [BinController::class, 'criteria'])->name('bin.criteria');

@@ -32,12 +32,12 @@
             <div class="card">
                 <div class="card-body profile-card pt-4 d-flex flex-column align-items-center">
                     <img src="{{ asset('assets/images/avatar/1.png') }}" alt="Default Profile" class="rounded-circle" style="margin-bottom: 10px;">
-                @if($info->evaluation->status == 1)
-                    <h6>{{ $info->program }} - {{ $info->year_level }}</h6>
-                    <h6>Section: {{ $info->section }}</h6>
+                    @if($info && $info->evaluation && $info->evaluation->status == 1)
+                        <h6>{{ $info->program }} - {{ $info->year_level }}</h6>
+                        <h6>Section: {{ $info->section }}</h6>
                     @else
-                    <h6>No information</h6>
-                @endif
+                        <h6>No information</h6>
+                    @endif
                 </div>
             </div>
         </div>

@@ -31,8 +31,6 @@ class DashboardController extends Controller
 
         $totalStudents = $student->count();
 
-
-
         // //TOTAL FACULTY
         // $totalFaculty = DB::table('faculty_list')
         // ->select(DB::raw('COUNT(faculty_list.faculty_id) AS totalFaculty'))
@@ -46,6 +44,28 @@ class DashboardController extends Controller
             ->get();;
 
         $totalFaculty = $faculty->count();
+
+
+        $courses = DB::table('class_list')
+        ->select('program', DB::raw('COUNT(DISTINCT id_no) as student'))
+        ->groupBy('program')
+        ->get();
+
+        $counts = $courses->count();
+        // Prepare the data for the Area Chart
+        $data = [
+            ['Program', 'Students'],
+        ];
+
+        foreach ($courses as $course) {
+            $data[] = [$course->program, $course->student];
+        }
+
+        $jsonData = json_encode($data);
+
+        
+
+
 
         // //TOTAL COURSE
         // $totalCourse = DB::table('courses')
@@ -79,7 +99,7 @@ class DashboardController extends Controller
         // //TOTAL NON SUBMITTED EVALUATION
         $totalnonSubmitted = $nonsubmitted->sum('nonsubmitted');
 
-        return view('components.layout.dashboard', compact('totalStudents', 'totalFaculty', 'totalSubmitted', 'totalnonSubmitted'));
+        return view('components.layout.dashboard', compact('totalStudents', 'totalFaculty', 'totalSubmitted', 'totalnonSubmitted', 'jsonData', 'counts'));
     }
 
         public function studentDashboard()

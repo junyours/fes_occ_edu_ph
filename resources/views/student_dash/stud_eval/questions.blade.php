@@ -83,8 +83,8 @@
                         @endif
                     @endforeach
                     <div class="comment-section">
-                        <h6>Leave some comment here.</h6>
-                        <textarea name="comment" id="comment" cols="128" rows="2" placeholder="Input weak and strong characteristics..." required></textarea>
+                        <h6>Leave some comment here. (NOTE: As much as possible used English)</h6>
+                        <textarea name="comment" id="comment" cols="125" rows="2" placeholder="Input weak and strong characteristics..." required></textarea>
                     </div>
                 </div>
                 <div class="d-flex justify-content-end" style="margin-top: 20px;">

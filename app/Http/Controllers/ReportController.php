@@ -203,14 +203,9 @@ class ReportController extends Controller
             ->havingRaw('total_subjects = answered_subjects')
             ->get();
 
-        $data = [
-            'lists' => $lists
-        ];
+        $pdf = PDF::loadView('components.report.export_submitted', compact('lists'));
 
-        $pdf = PDF::loadView('components.report.export_submitted', $data);
-
-        return $pdf->download('exported-list.pdf');
+        return $pdf->download('exported_data.pdf');
     }
-
     
 }
