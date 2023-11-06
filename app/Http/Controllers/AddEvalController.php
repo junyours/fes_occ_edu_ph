@@ -53,7 +53,6 @@ class AddEvalController extends Controller
         $evaluation = Evaluation::find($evalId);
 
         if (!$evaluation) {
-            // Handle the case where the selected evaluation does not exist
             return redirect('/add')->with('error', 'Selected evaluation does not exist.');
         }
 
@@ -64,22 +63,18 @@ class AddEvalController extends Controller
             $selectedCriteria = Category::find($selectedCriteriaId);
 
             if (!$selectedCriteria) {
-                // Handle the case where the selected criteria does not exist
                 return redirect('/add')->with('error', 'Selected criteria does not exist.');
             }
 
-            // Retrieve the related questions and criteria_text for the selected criteria
             $questions = $selectedCriteria->questions;
             $criteriaText = $selectedCriteria->criteria;
 
             foreach ($questions as $question) {
-                // Check if the question already exists in the evaluation
                 $existingQuestion = QuestList::where('evaluation_id', $evalId)
                     ->where('question_id', $question->question_id)
                     ->first();
 
                 if (!$existingQuestion) {
-                    // The question doesn't exist in the evaluation, so will save it
                     $questList = new QuestList();
                     $questList->evaluation_id = $evalId;
                     $questList->question_id = $question->question_id;
@@ -113,14 +108,12 @@ class AddEvalController extends Controller
                 'semester' => 'required',
             ]);
 
-            // Find the evaluation by ID
             $evaluation = Evaluation::find($evaluationId);
 
             if (!$evaluation) {
                 return redirect()->back()->with('error', 'Evaluation not found!');
             }
 
-            // Update the evaluation attributes
             $evaluation->school_year = $validatedData['school_year'];
             $evaluation->sem_id = $validatedData['semester'];
             $evaluation->save();

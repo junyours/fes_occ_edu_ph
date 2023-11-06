@@ -158,119 +158,123 @@
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 
 
-    <script>
-        $(document).ready(function () {
-            $('#table').DataTable();
-        });
+<script>
+$(document).ready(function () {
+    $('#table').DataTable({
+        "language": {
+            "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 30%; height: 30%; justify-content: center;'>"
+        }
+    });
+});
 
-    document.addEventListener("DOMContentLoaded", function() {
-        const addItemBtn = document.getElementById("addItemBtn");
-        const categoryInput = document.getElementById("criteria");
+document.addEventListener("DOMContentLoaded", function() {
+    const addItemBtn = document.getElementById("addItemBtn");
+    const categoryInput = document.getElementById("criteria");
 
-        addItemBtn.addEventListener("click", function(event) {
-            event.preventDefault(); // Prevent the default form submission
-            const criteria = categoryInput.value.trim();
-            if (criteria !== "") {
-                // Send data via AJAX
-                axios.post('{{ route('criterias.store') }}', {
-                    criteria: criteria
-                })
-                .then(function(response) {
-                $(".alert-success").show().html("Criteria added successfully!");
-                    location.reload();
-                })
-                .catch(function(error) {
-                    console.error(error);
-                    $(".alert-danger").show().html("An error occurred!");
-                });
-            }
-        });
+    addItemBtn.addEventListener("click", function(event) {
+        event.preventDefault(); // Prevent the default form submission
+        const criteria = categoryInput.value.trim();
+        if (criteria !== "") {
+            // Send data via AJAX
+            axios.post('{{ route('criterias.store') }}', {
+                criteria: criteria
+            })
+            .then(function(response) {
+            $(".alert-success").show().html("Criteria added successfully!");
+                location.reload();
+            })
+            .catch(function(error) {
+                console.error(error);
+                $(".alert-danger").show().html("An error occurred!");
+            });
+        }
+    });
+});
+
+    // Handle Edit Department Modal
+    $(document).on('click', '.edit-category', function () {
+
+    const categoryId = $(this).data('criteria-id');
+    const criteria = $(this).data('criteria');
+
+    // Set values in the edit modal
+    $('#edit-criteria-id').val(categoryId);
+    $('#edit-category').val(criteria);
+
+    // Show the edit modal
+    $('#editModal').modal('show');
     });
 
-     // Handle Edit Department Modal
-     $(document).on('click', '.edit-category', function () {
+    // Handle form submission for updating the department
+    $('#editForm').submit(function (event) {
+    event.preventDefault();
+    // console.log("Edit form submitted!");
+    const form = $(this);
+    const formData = form.serialize();
+    const categoryId = $('#edit-criteria-id').val();
 
-        const categoryId = $(this).data('criteria-id');
-        const criteria = $(this).data('criteria');
+    $.ajax({
+        url: `/criteria/${categoryId}`,
+        method: 'PUT',
+        data: formData,
+        success: function (response) {
+            // console.log(response);
+            // Update the table row with the updated data
+            const category = $('#edit-category').val();
 
-        // Set values in the edit modal
-        $('#edit-criteria-id').val(categoryId);
-        $('#edit-category').val(criteria);
+            $(`tr[data-criteria-id="${categoryId}"] td:nth-child(2)`).text(category);
 
-        // Show the edit modal
-        $('#editModal').modal('show');
-        });
+            $(".alert-success").show().html("Criteria update successfully!");
+            // Clear the form inputs after successful update (optional)
+            $('#editForm')[0].reset();
+            $('#editModal').modal('hide');
 
-        // Handle form submission for updating the department
-        $('#editForm').submit(function (event) {
-        event.preventDefault();
-        // console.log("Edit form submitted!");
-        const form = $(this);
-        const formData = form.serialize();
-        const categoryId = $('#edit-criteria-id').val();
+            setTimeout(function () {
+                // Redirect to the actual page
+                window.location.href = '/criteria';
+            }, 1000);
 
-        $.ajax({
-            url: `/criteria/${categoryId}`,
-            method: 'PUT',
-            data: formData,
-            success: function (response) {
-                // console.log(response);
-                // Update the table row with the updated data
-                const category = $('#edit-category').val();
-
-                $(`tr[data-criteria-id="${categoryId}"] td:nth-child(2)`).text(category);
-
-                $(".alert-success").show().html("Criteria update successfully!");
-                // Clear the form inputs after successful update (optional)
-                $('#editForm')[0].reset();
-                $('#editModal').modal('hide');
-
-                setTimeout(function () {
-                    // Redirect to the actual page
-                    window.location.href = '/criteria';
-                }, 1000);
-
-            },
-            error: function (error) {
-                // Handle the error if necessary
-                $(".alert-danger").show().html("An error occurred!");
-            }
-        });
-        });
-
-        // Handle Archive Department Modal
-        $(document).on('click', '.archive-category', function () {
-        const categoryId = $(this).data('criteria-id');
-        $('#archive-criteria-id').val(categoryId);
-        $('#archiveModal').modal('show');
-        });
-
-        // Handle form submission for archiving the department
-        $('#archiveForm').submit(function (event) {
-        event.preventDefault();
-        const form = $(this);
-        const formData = form.serialize();
-        const categoryId = $('#archive-criteria-id').val();
-        // console.log('sucess');
-
-        $.ajax({
-            url: `/criteria/${categoryId}/archive`,
-            method: 'GET',
-            data: formData,
-            success: function (response) {
-                console.log(response);
-                $(".alert-success").show().html("Criteria archive successfully!");
-                setTimeout(function () {
-                    // Redirect to the actual page
-                    window.location.href = '/criteria';
-                }, 1000);
-            },
-            error: function(jqXHR, textStatus, errorThrown) {
-            // Handle error
-            console.error('AJAX error:', textStatus, errorThrown);
+        },
+        error: function (error) {
+            // Handle the error if necessary
             $(".alert-danger").show().html("An error occurred!");
         }
     });
+    });
+
+    // Handle Archive Department Modal
+    $(document).on('click', '.archive-category', function () {
+    const categoryId = $(this).data('criteria-id');
+    $('#archive-criteria-id').val(categoryId);
+    $('#archiveModal').modal('show');
+    });
+
+    // Handle form submission for archiving the department
+    $('#archiveForm').submit(function (event) {
+    event.preventDefault();
+    const form = $(this);
+    const formData = form.serialize();
+    const categoryId = $('#archive-criteria-id').val();
+    // console.log('sucess');
+
+    $.ajax({
+        url: `/criteria/${categoryId}/archive`,
+        method: 'GET',
+        data: formData,
+        success: function (response) {
+            console.log(response);
+            $(".alert-success").show().html("Criteria archive successfully!");
+            setTimeout(function () {
+                // Redirect to the actual page
+                window.location.href = '/criteria';
+            }, 1000);
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+        // Handle error
+        console.error('AJAX error:', textStatus, errorThrown);
+        $(".alert-danger").show().html("An error occurred!");
+    }
+});
 });
 
 </script>

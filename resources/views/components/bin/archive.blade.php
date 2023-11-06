@@ -181,11 +181,11 @@
     <div class="modal-dialog modal-confirm" role="document">
         <div class="modal-content">
             <div class="modal-header flex-column">
-                <div class="alert alert-success" style="display: none;">
+                <div class="alert alert-success" style="display: none; width: 100%">
                     <!-- Success message -->
                 </div>
 
-                <div class="alert alert-danger" style="display: none;">
+                <div class="alert alert-danger" style="display: none; width: 100%">
                     <!-- Error message -->
                 </div>
                     <div class="icon-box">
@@ -213,11 +213,11 @@
     <div class="modal-dialog modal-confirm" role="document">
         <div class="modal-content">
             <div class="modal-header flex-column">
-                <div class="alert alert-success" style="display: none;">
+                <div class="alert alert-success" style="display: none; width: 100%">
                     <!-- Success message -->
                 </div>
 
-                <div class="alert alert-danger" style="display: none;">
+                <div class="alert alert-danger" style="display: none; width: 100%">
                     <!-- Error message -->
                 </div>
                     <div class="icon-box">
@@ -245,11 +245,11 @@
     <div class="modal-dialog modal-confirm" role="document">
         <div class="modal-content">
             <div class="modal-header flex-column">
-                <div class="alert alert-success" style="display: none;">
+                <div class="alert alert-success" style="display: none; width: 100%">
                     <!-- Success message -->
                 </div>
 
-                <div class="alert alert-danger" style="display: none;">
+                <div class="alert alert-danger" style="display: none; width: 100%">
                     <!-- Error message -->
                 </div>
                     <div class="icon-box">
@@ -278,11 +278,11 @@
     <div class="modal-dialog modal-confirm" role="document">
         <div class="modal-content">
             <div class="modal-header flex-column">
-                <div class="alert alert-success" style="display: none;">
+                <div class="alert alert-success" style="display: none; width: 100%">
                     <!-- Success message -->
                 </div>
 
-                <div class="alert alert-danger" style="display: none;">
+                <div class="alert alert-danger" style="display: none; width: 100%">
                     <!-- Error message -->
                 </div>
                     <div class="icon-box">
@@ -313,19 +313,35 @@
 
 <script>
     $(document).ready(function () {
-        $('#table').DataTable();
+        $('#table').DataTable({
+            "language": {
+                "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 25%; height: 25%; justify-content: center;'>"
+            }
+        });
     });
 
     $(document).ready(function () {
-        $('#question').DataTable();
+        $('#question').DataTable({
+            "language": {
+                "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 25%; height: 25%; justify-content: center;'>"
+            }
+        });
     });
 
     $(document).ready(function () {
-        $('#evaluation').DataTable();
+        $('#evaluation').DataTable({
+            "language": {
+                "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 25%; height: 25%; justify-content: center;'>"
+            }
+        });
     });
 
     $(document).ready(function () {
-        $('#user').DataTable();
+        $('#user').DataTable({
+            "language": {
+                "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 25%; height: 25%; justify-content: center;'>"
+            }
+        });
     });
 
     //CRITERIA

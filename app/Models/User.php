@@ -24,6 +24,7 @@ class User extends Authenticatable
         'id_number',
         'password',
         'user_type',
+        'pass_stats',
     ];
 
     protected $dates = ['deleted_at'];

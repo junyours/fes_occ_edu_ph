@@ -1,6 +1,8 @@
 @extends('student_dash.stud_home', ['class' => 'g-sidenav-show bg-gray-100'])
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('assets1/css/dash.css') }}">
+
 <div class="pagetitle">
     <h1>Dashboard</h1>
     <nav>
@@ -41,6 +43,9 @@
                             </div>
                         </div>
                     </div><!-- End Card -->
+                    <div class="cartoon-character">
+                        <img src="{{ asset('assets1/img/on.png') }}" alt="Active">
+                    </div>
                 </div>
             @endif
         @endforeach
@@ -54,8 +59,52 @@
                         <p class="card-text">There is no active evaluation available at the moment.</p>
                     </div>
                 </div><!-- End Card -->
+                <div class="cartoon-character">
+                    <img src="{{ asset('assets1/img/off.png') }}" alt="Off">
+                </div>
             </div>
         @endif
     </div>
 </section>
+
+@if($user->pass_stats === 0)
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var myModal = new bootstrap.Modal(document.getElementById('form'), {
+            backdrop: 'static',
+            keyboard: false
+        });
+
+        myModal.show();
+    });
+</script>
+@endif
+<div class="modal fade" id="form" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-confirm" role="document">
+        <div class="modal-content">
+            <div class="modal-header flex-column">
+                <div class="icon-box">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h4 class="modal-title w-100">Security Purposes</h4>
+            </div>
+            <div class="modal-body">
+                <p>You are required to change your password for Security purposes</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <a href="{{ route('profile.index') }}"><button type="submit" class="btn btn-danger">Change</button></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@endsection
+
+@section('scripts')
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+
 @endsection

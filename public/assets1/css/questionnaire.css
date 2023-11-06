@@ -133,7 +133,7 @@ span {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: #46dad3;
+    background-color: rgb(153, 207, 247);
     margin-bottom: 10px;
     border-radius: 10px;
 }

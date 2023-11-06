@@ -107,3 +107,7 @@ th:last-child, td:last-child {
 	cursor: pointer;
 }
 
+.hidden {
+    display: none;
+}
+

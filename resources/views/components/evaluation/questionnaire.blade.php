@@ -127,11 +127,11 @@
                 <h5 class="modal-title" id="exampleModalLabel">Edit Department</h5>
                 <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
             </div>
-            <div class="alert alert-success" style="display: none;">
+            <div class="alert alert-success" style="display: none; width: 100%;">
                     <!-- Success message will be displayed here -->
                 </div>
 
-                <div class="alert alert-danger" style="display: none;">
+                <div class="alert alert-danger" style="display: none; width: 100%;">
                     <!-- Error message will be displayed here -->
                 </div>
             <div class="modal-body">
@@ -159,11 +159,11 @@
     <div class="modal-dialog modal-confirm" role="document">
         <div class="modal-content">
             <div class="modal-header flex-column">
-            <div class="alert alert-success" style="display: none;">
+            <div class="alert alert-success" style="display: none; width: 100%;">
                     <!-- Success message will be displayed here -->
                 </div>
 
-                <div class="alert alert-danger" style="display: none;">
+                <div class="alert alert-danger" style="display: none; width: 100%;">
                     <!-- Error message will be displayed here -->
                 </div>
                     <div class="icon-box">

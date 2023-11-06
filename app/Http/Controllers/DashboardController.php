@@ -104,22 +104,33 @@ class DashboardController extends Controller
 
         public function studentDashboard()
     {
-        $users = Auth::user()->id_number;
+        $user = Auth::user();
+
+        $users = $user->id_number;
 
         // Retrieve class list data based on the user's id_number
         $info = ClassList::where('id_no', $users)->first();
 
         $evaluations = Evaluation::where('status', 1)->get();
 
-        return view('student_dash.stud_dashboard', compact('info', 'evaluations'));
+        return view('student_dash.stud_dashboard', compact('info', 'evaluations', 'user'));
     }
 
         public function departmentDashboard()
     {
-        $users = Auth::user()->program_head;
+        $users = Auth::user()->program_head->department;
 
         $evals = Evaluation::where('status', 1)->get();
-        return view('department_dash.dep_dashboard', compact('evals'));
+
+        $faculty = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->select(DB::raw('COUNT(faculty) AS totalFaculty'))
+            ->where('evaluation.status', 1)
+            ->where('class_list.program', $users)
+            ->groupBy('class_list.faculty')
+            ->get();;
+
+        $totalFaculty = $faculty->count();
+        return view('department_dash.dep_dashboard', compact('evals', 'totalFaculty'));
     }
 }
 

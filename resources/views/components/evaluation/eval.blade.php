@@ -143,7 +143,7 @@
                     <input type="hidden" id="evaluation_id" name="evaluation_id" />
                     <div class="mb-3">
                         <label class="form-label" for="class_list">Upload Class List</label>
-                        <input type="file" name="file" class="form-control" required>
+                        <input type="file" name="file" class="form-control" required accept=".xlsx, .xls">
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
@@ -164,11 +164,11 @@
                 <h5 class="modal-title" id="exampleModalLabel">Preview</h5>
                 <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
             </div>
-            <div class="alert alert-success" style="display: none;">
+            <div class="alert alert-success" style="display: none; width: 100%;">
                 <!-- Success message -->
             </div>
 
-            <div class="alert alert-danger" style="display: none;">
+            <div class="alert alert-danger" style="display: none; width: 100%;">
                 <!-- Error message -->
             </div>
             <div class="modal-body">
@@ -198,11 +198,11 @@
                 <h5 class="modal-title" id="exampleModalLabel">Edit Department</h5>
                 <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
             </div>
-            <div class="alert alert-success" style="display: none;">
+            <div class="alert alert-success" style="display: none; width: 100%;">
                 <!-- Success message-->
             </div>
 
-            <div class="alert alert-danger" style="display: none;">
+            <div class="alert alert-danger" style="display: none; width: 100%;">
                 <!-- Error message-->
             </div>
             <div class="modal-body">
@@ -246,11 +246,11 @@
     <div class="modal-dialog modal-confirm" role="document">
         <div class="modal-content">
             <div class="modal-header flex-column">
-                <div class="alert alert-success" style="display: none;">
+                <div class="alert alert-success" style="display: none; width: 100%;">
                     <!-- Success message -->
                 </div>
 
-                <div class="alert alert-danger" style="display: none;">
+                <div class="alert alert-danger" style="display: none; width: 100%;">
                     <!-- Error message -->
                 </div>
                 <div class="icon-box">
@@ -391,9 +391,14 @@
             $('#view').modal('show');
         });
 
-    //DATA TABLE
-    $(document).ready(function () {
-        $('#table').DataTable();
+//DATA TABLE
+$(document).ready(function () {
+    $('#table').DataTable({
+        "language": {
+            "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 50%; height: 50%; justify-content: center;'>"
+        }
+    });
+});
 
         // Handle Edit Evaluation Modal
         $(document).on('click', '.edit-evaluation', function () {
@@ -483,6 +488,5 @@
                 }
             });
         });
-    });
 </script>
 @endsection

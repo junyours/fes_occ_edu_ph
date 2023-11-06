@@ -16,7 +16,8 @@ class StudEvalController extends Controller
     public function index()
 {
     // Get the currently logged-in student
-    $student = Auth::user()->id_number;
+    $user = Auth::user();
+    $student = $user->id_number;
 
     // Get class lists based on evaluation status
     $classLists = ClassList::with('evaluation', 'answers')
@@ -30,7 +31,7 @@ class StudEvalController extends Controller
     return view('student_dash.stud_eval.eval', [
         'student' => $student,
         'classLists' => $classLists,
-    ]);
+    ], compact('user'));
 }
 
 public function show($evaluation, $faculty, $sub)

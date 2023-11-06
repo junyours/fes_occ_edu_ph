@@ -28,7 +28,7 @@
                     <i class="fas fa-user-tie"></i>
                 </div>
                 <div class="ps-3">
-                    <h6>145</h6>
+                    <h6>{{ $totalFaculty }}</h6>
                     <!-- <span class="text-muted small pt-2 ps-1">increase</span> -->
                 </div>
             </div>
@@ -86,6 +86,18 @@
 
     </div>
 </div><!-- End Card -->
+
+<div class="col-12">
+    <div class="card">
+    <div class="card-body">
+        <h5 class="card-title">Reports <span>/Today</span></h5>
+
+        <div id="rankingchart"></div>
+
+    </div>
+
+    </div>
+</div><!-- End Reports -->
 @endif
 
         

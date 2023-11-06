@@ -27,28 +27,37 @@
     
 
 <div class="col-12" style="margin-top: 10px;">
-    <div class="card mb-4" style="padding: 15px;">
-        <div class="card-header pb-0" style="margin-bottom: 20px; justify-content: space-between;">
-            <h6>Evaluation Questionnaire</h6>
-            <p style="font-size: 13px;">(Note: The GREEN color indicates that it has been published, while the BLUE color means it has not been published yet.)</p>
-        </div>
-        <div class="row">
-            @foreach($evalquest as $eval)
+        <div class="card mb-4" style="padding: 15px;">
+            <div class="card-header pb-0" style="margin-bottom: 20px; justify-content: space-between;">
+                <h6>Evaluation Questionnaire</h6>
+                <p style="font-size: 13px;">(Note: The GREEN color indicates that it has been published, while
+                    the BLUE color means it has not been published yet.)</p>
+            </div>
+            @if ($evalquest->isEmpty())
+            <div class="text-center">
+                <img src="{{ asset('assets/images/nodata.jpg') }}" alt="No Data Image" style="width: 50%; height: 50%"/>
+            </div>
+            @else
+            <div class="row">
+                @foreach ($evalquest as $eval)
                 <div class="col-md-4">
                     <a href="{{ route('evalquest.index', ['schoolYear' => $eval->school_year, 'semester' => $eval->semester]) }}">
                         <div class="eval_card text-center">
                             <div class="card-icon rounded-circle">
                                 @if ($eval->status == 1)
-                                    <i class="fas fa-folder" style="font-size: 70px; color: green;"></i>
+                                <i class="fas fa-folder" style="font-size: 70px; color: green;"></i>
                                 @else
-                                    <i class="fas fa-folder" style="font-size: 70px;"></i>
+                                <i class="fas fa-folder" style="font-size: 70px;"></i>
                                 @endif
                             </div>
-                            <h6 class="desc" style="font-size: 15px; margin-top: 10px;">{{ $eval->school_year}} - {{ $eval->semester}} Semester</h6>
+                            <h6 class="desc" style="font-size: 15px; margin-top: 10px;">
+                                {{ $eval->school_year}} - {{ $eval->semester}} Semester</h6>
                         </div>
                     </a>
                 </div>
-            @endforeach
+                @endforeach
+            </div>
+            @endif
         </div>
     </div>
 </div>
@@ -56,58 +65,58 @@
 
 <!-- ADD QUESTION -->
 <div class="modal fade" id="question" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Add Evaluation Questionnaire</h5>
-                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
-                </div>
-                <div class="modal-body">
-                    <form action="{{ route('adds.store') }}" method="POST">
-                        @csrf
-                        <div class="mb-3">
-                            <label for="evaluation" class="col-form-label">Evaluation Year:</label>
-                            <select class="form-control" name="evaluation" id="evaluation" required>
-                            <option value="" disabled selected>Select Evaluation</option>
-                            @foreach ($adds as $evaluation)
-                                <option value="{{ $evaluation->evaluation_id }}">
-                                    {{ $evaluation->school_year }} - {{ $evaluation->semester }} Semester
-                                </option>
-                            @endforeach
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                        <label for="criteria" class="col-form-label">Select Criteria:</label>
-                            @foreach($criterias as $criteria)
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="criterias[]" value="{{ $criteria->criteria_id }}" id="criteria-{{ $criteria->criteria_id }}">
-                                    <label class="form-check-label" for="criteria-{{ $criteria->criteria_id }}">{{ $criteria->criteria }}</label>
-                                </div>
-                            @endforeach
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Add Evaluation Questionnaire</h5>
+                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ route('adds.store') }}" method="POST">
+                    @csrf
+                    <div class="mb-3">
+                        <label for="evaluation" class="col-form-label">Evaluation Year:</label>
+                        <select class="form-control" name="evaluation" id="evaluation" required>
+                        <option value="" disabled selected>Select Evaluation</option>
+                        @foreach ($adds as $evaluation)
+                            <option value="{{ $evaluation->evaluation_id }}">
+                                {{ $evaluation->school_year }} - {{ $evaluation->semester }} Semester
+                            </option>
+                        @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                    <label for="criteria" class="col-form-label">Select Criteria:</label>
+                        @foreach($criterias as $criteria)
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="select-all-checkbox">
-                                <label class="form-check-label" for="select-all-checkbox">Select All</label>
+                                <input class="form-check-input" type="checkbox" name="criterias[]" value="{{ $criteria->criteria_id }}" id="criteria-{{ $criteria->criteria_id }}">
+                                <label class="form-check-label" for="criteria-{{ $criteria->criteria_id }}">{{ $criteria->criteria }}</label>
                             </div>
+                        @endforeach
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="select-all-checkbox">
+                            <label class="form-check-label" for="select-all-checkbox">Select All</label>
                         </div>
-                            <label for="evaluation" class="col-form-label">Or</label>
-                        <div class="mb-3">
-                            <label for="evaluation" class="col-form-label">Select Used Questionnaire:</label>
-                            @foreach($used as $use)
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="evaluations[]" value="{{ $use->evaluation_id }}" id="eval_question-{{ $use->evaluation_id }}">
-                                <label class="form-check-label" for="eval_question-{{ $use->evaluation_id }}">{{ $use->school_year }} - {{ $use->semester }} Semester</label>
-                            </div>
-                            @endforeach
+                    </div>
+                        <!-- <label for="evaluation" class="col-form-label">Or</label> -->
+                    <!-- <div class="mb-3">
+                        <label for="evaluation" class="col-form-label">Select Used Questionnaire:</label>
+                        @foreach($used as $use)
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="evaluations[]" value="{{ $use->evaluation_id }}" id="usedquest-{{ $use->evaluation_id }}">
+                            <label class="form-check-label" for="usedquest-{{ $use->evaluation_id }}">{{ $use->school_year }} - {{ $use->semester }} Semester</label>
                         </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                            <button type="submit" class="btn btn-primary">Submit</button>
-                        </div>
-                    </form>
-                </div>
+                        @endforeach
+                    </div> -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
+</div>
 </div>
 
 

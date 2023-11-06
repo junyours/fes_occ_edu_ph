@@ -8,6 +8,8 @@ use App\Models\ClassList;
 use App\Models\Department;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use App\Mail\UserCredentialsMail;
+use Illuminate\Support\Facades\Mail;
 // use Illuminate\Support\Str;
 
 class UserController extends Controller
@@ -19,15 +21,15 @@ class UserController extends Controller
     $validatedData = $request->validate([
         'id_number' => 'required|unique:users,id_number',
         'user_type' => 'required|in:Admin,Student,VPAA,Program Head',
-        'password' => 'required|string|min:6',
     ]);
 
-    $hashedPassword = bcrypt($validatedData['password']);
+    // Set the default password for the "Student" user type
+    $defaultPassword = $validatedData['user_type'] === 'Student' ? bcrypt('@occ_2003') : bcrypt($request->input('password'));
 
     // Create a new User instance
     $user = new User();
     $user->id_number = $validatedData['id_number'];
-    $user->password = $hashedPassword;
+    $user->password = $defaultPassword; // Set the default password here
     $user->user_type = $validatedData['user_type'];
     $user->save();
 
@@ -72,6 +74,7 @@ class UserController extends Controller
         if (Hash::check($request->input('current_password'), $user->password)) {
             $user->update([
                 'password' => Hash::make($request->input('newpassword')),
+                'pass_stats' => 1,
             ]);
     
             return redirect()->route('profile.index')->with('success', 'Password changed successfully.');
@@ -138,6 +141,25 @@ class UserController extends Controller
     
             return redirect()->back()->with('success', 'User archived successfully!');
         }
+
+
+        public function sendUserCredentialsEmail($id_number)
+    {
+        $user = User::select('class_list.email_add', 'users.id_number', 'class_list.id_no')
+            ->join('class_list', 'users.id_number', '=', 'class_list.id_no')
+            ->where('class_list.id_no', $id_number)
+            ->first();
+
+        if ($user) {
+            $defaultPassword = '@occ_2003';
+
+            Mail::to($user->email_add)->send(new UserCredentialsMail($user->id_no, $defaultPassword));
+
+            return response()->json(['message' => 'Email sent successfully']);
+        } else {
+            return response()->json(['message' => 'User not found'], 404);
+        }
+    }
 
 
 }
