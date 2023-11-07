@@ -89,7 +89,7 @@
                 <h4 class="modal-title w-100">Security Purposes</h4>
             </div>
             <div class="modal-body">
-                <p>You are required to change your password for Security purposes</p>
+                <p>You are required to change your temporary password to secure your account.</p>
             </div>
             <div class="modal-footer justify-content-center">
                 <a href="{{ route('profile.index') }}"><button type="submit" class="btn btn-danger">Change</button></a>

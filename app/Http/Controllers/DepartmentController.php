@@ -47,7 +47,9 @@ class DepartmentController extends Controller
 
     public function facultyList()
     {
-        $dept = Auth::user()->program_head->department;
+        $user = Auth::user();
+        
+        $dept= $user->program_head->department;
 
         // DB::enableQueryLog();
         $detail = ClassList::select('class_list.faculty', 'class_list.program')
@@ -57,7 +59,7 @@ class DepartmentController extends Controller
         ->groupBy('class_list.faculty', 'class_list.program')
         ->get();
 
-        return view('department_dash.evaluation.faculty', compact('detail'));
+        return view('department_dash.evaluation.faculty', compact('detail', 'user'));
     }
 
     public function subjects($faculty, $program)

@@ -118,7 +118,9 @@ class DashboardController extends Controller
 
         public function departmentDashboard()
     {
-        $users = Auth::user()->program_head->department;
+        $user = Auth::user();
+        
+        $users = $user->program_head->department;
 
         $evals = Evaluation::where('status', 1)->get();
 
@@ -130,7 +132,7 @@ class DashboardController extends Controller
             ->get();;
 
         $totalFaculty = $faculty->count();
-        return view('department_dash.dep_dashboard', compact('evals', 'totalFaculty'));
+        return view('department_dash.dep_dashboard', compact('evals', 'totalFaculty', 'user'));
     }
 }
 

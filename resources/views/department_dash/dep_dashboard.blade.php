@@ -1,6 +1,8 @@
 @extends('department_dash.dep_home', ['class' => 'g-sidenav-show bg-gray-100'])
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('assets1/css/dash.css') }}">
+
 <div class="pagetitle">
     <h1>Dashboard</h1>
     <nav>
@@ -87,19 +89,39 @@
     </div>
 </div><!-- End Card -->
 
-<div class="col-12">
-    <div class="card">
-    <div class="card-body">
-        <h5 class="card-title">Reports <span>/Today</span></h5>
-
-        <div id="rankingchart"></div>
-
-    </div>
-
-    </div>
-</div><!-- End Reports -->
 @endif
 
+
+@if($user->pass_stats === 0)
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var myModal = new bootstrap.Modal(document.getElementById('form'), {
+            backdrop: 'static',
+            keyboard: false
+        });
+
+        myModal.show();
+    });
+</script>
+@endif
+<div class="modal fade" id="form" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-confirm" role="document">
+        <div class="modal-content">
+            <div class="modal-header flex-column">
+                <div class="icon-box">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h4 class="modal-title w-100">Security Purposes</h4>
+            </div>
+            <div class="modal-body">
+                <p>You are required to change your temporary password to secure your account and set your information.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <a href="{{ route('profile.department') }}"><button type="submit" class="btn btn-danger">Change</button></a>
+            </div>
+        </div>
+    </div>
+</div>
         
 </section>
 @endsection

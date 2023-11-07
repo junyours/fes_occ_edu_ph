@@ -1,7 +1,7 @@
 @extends('department_dash.dep_home', ['class' => 'g-sidenav-show bg-gray-100'])
 
 @section('content')
-
+<link rel="stylesheet" href="{{ asset('assets1/css/dash.css') }}">
 <div class="pagetitle">
     <h1>Profile</h1>
     <nav>
@@ -25,7 +25,6 @@
         {{ session('error') }}
     </div>
 @endif
-    
 
 <section class="section profile">
     <div class="row">
@@ -38,32 +37,32 @@
                         <h2>{{ Auth::user()->program_head->dh_firstname }} {{ Auth::user()->program_head->dh_middlename }} {{ Auth::user()->program_head->dh_lastname }}</h2>
                     @endif
                 @endif
-                    </div>
                 </div>
             </div>
+        </div>
         <div class="col-xl-8">
             <div class="card">
                 <div class="card-body pt-3">
                     <!-- Bordered Tabs -->
-                    <ul class="nav nav-tabs nav-tabs-bordered">
+                    <ul class="nav nav-tabs" id="myTabs">
 
-                        <li class="nav-item">
-                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#profile-overview">Overview</button>
+                        <li class="nav-item" role="presentation">
+                            <a class="nav-link active" id="overview-tab" data-bs-toggle="tab" href="#profile-overview" role="tab" aria-controls="profile-overview" aria-selected="true">Overview</a>
                         </li>
 
-                        <li class="nav-item">
-                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#profile-edit">Edit Profile</button>
+                        <li class="nav-item" role="presentation">
+                            <a class="nav-link" id="edit-tab" data-bs-toggle="tab" href="#profile-edit" role="tab" aria-controls="profile-edit" aria-selected="false">Edit Profile</a>
                         </li>
 
-                        <li class="nav-item">
-                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#profile-change-password">Change Password</button>
+                        <li class="nav-item" role="presentation">
+                            <a class="nav-link" id="change-password-tab" data-bs-toggle="tab" href="#profile-change-password" role="tab" aria-controls="profile-change-password" aria-selected="false">Change Password</a>
                         </li>
 
                     </ul>
-                    <div class="tab-content pt-2">
+                    <div class="tab-content" id="myTabsContent">
 
                     @if(Auth::check() && Auth::user()->user_type === 'Program Head')
-                        <div class="tab-pane fade show active profile-overview" id="profile-overview">
+                        <div class="tab-pane fade show active profile-overview" id="profile-overview" role="tabpanel" aria-labelledby="overview-tab">
                             <h5 class="card-title">Profile Details</h5>
 
                             <div class="row">
@@ -73,97 +72,95 @@
                             </div>
                         @endif
                         </div>
-                        @endif
+                    @endif
 
-                        <div class="tab-pane fade profile-edit pt-3" id="profile-edit">
-                            <!-- Profile Edit Form -->
-                            <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
-                                @csrf
-                                @method('PUT')
-                                
-                                <!-- First Name -->
-                                <div class="row mb-3">
-                                    <label for="dh_firstname" class="col-md-4 col-lg-3 col-form-label">First Name:</label>
-                                    <div class="col-md-8 col-lg-9">
-                                        <input type="text" class="form-control" id="dh_firstname" name="dh_firstname">
-                                    </div>
+                    <div class="tab-pane fade profile-edit pt-3" id="profile-edit" role="tabpanel" aria-labelledby="edit-tab">
+                        <!-- Profile Edit Form -->
+                        <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
+                            @csrf
+                            @method('PUT')
+                            
+                            <!-- First Name -->
+                            <div class="row mb-3">
+                                <label for="dh_firstname" class="col-md-4 col-lg-3 col-form-label">First Name:</label>
+                                <div class="col-md-8 col-lg-9">
+                                    <input type="text" class="form-control" id="dh_firstname" name="dh_firstname">
                                 </div>
+                            </div>
 
-                                <!-- Middle Name -->
-                                <div class="row mb-3">
-                                    <label for="dh_middlename" class="col-md-4 col-lg-3 col-form-label">Middle Name:</label>
-                                    <div class="col-md-8 col-lg-9">
-                                        <input type="text" class="form-control" id="dh_middlename" name="dh_middlename">
-                                    </div>
+                            <!-- Middle Name -->
+                            <div class="row mb-3">
+                                <label for "dh_middlename" class="col-md-4 col-lg-3 col-form-label">Middle Name:</label>
+                                <div class="col-md-8 col-lg-9">
+                                    <input type="text" class="form-control" id="dh_middlename" name="dh_middlename">
                                 </div>
+                            </div>
 
-                                <!-- Last Name -->
-                                <div class="row mb-3">
-                                    <label for="dh_lastname" class="col-md-4 col-lg-3 col-form-label">Last Name:</label>
-                                    <div class="col-md-8 col-lg-9">
-                                        <input type="text" class="form-control" id="dh_lastname" name="dh_lastname">
-                                    </div>
+                            <!-- Last Name -->
+                            <div class="row mb-3">
+                                <label for="dh_lastname" class="col-md-4 col-lg-3 col-form-label">Last Name:</label>
+                                <div class="col-md-8 col-lg-9">
+                                    <input type="text" class="form-control" id="dh_lastname" name="dh_lastname">
                                 </div>
+                            </div>
 
-                                <div class="text-center">
-                                    <button type="submit" class="btn btn-primary">Save</button>
-                                </div>
-                            </form><!-- End Profile Edit Form -->
-                        </div>
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary">Save</button>
+                            </div>
+                        </form><!-- End Profile Edit Form -->
+                    </div>
 
-                        <div class="tab-pane fade pt-3" id="profile-change-password">
-                            <!-- Change Password Form -->
-                            <form method="POST" action="{{ route('profile.depchangepass') }}" enctype="multipart/form-data">
-                                @csrf
-                                @method('PUT')
+                    <div class="tab-pane fade pt-3" id="profile-change-password" role="tabpanel" aria-labelledby="change-password-tab">
+                        <!-- Change Password Form -->
+                        <form method="POST" action="{{ route('profile.depchangepass') }}" enctype="multipart/form-data">
+                            @csrf
+                            @method('PUT')
 
-                                <div class="row mb-3">
-                                    <label for="current_password" class="col-md-4 col-lg-3 col-form-label">Current Password</label>
-                                    <div class="col-md-8 col-lg-9">
+                            <div class="row mb-3">
+                                <label for="current_password" class="col-md-4 col-lg-3 col-form-label">Current Password</label>
+                                <div class="col-md-8 col-lg-9">
+                                    <div class="input-group">
                                         <input name="current_password" type="password" class="form-control" id="current_password" required>
+                                        <button class="btn btn-outline-secondary" type="button" id="toggle-current-password">
+                                            <i class="fas fa-eye-slash"></i>
+                                        </button>
                                     </div>
                                 </div>
+                            </div>
 
-                                <div class="row mb-3">
-                                    <label for="newPassword" class="col-md-4 col-lg-3 col-form-label">New Password</label>
-                                    <div class="col-md-8 col-lg-9">
+                            <div class="row mb-3">
+                                <label for="newPassword" class="col-md-4 col-lg-3 col-form-label">New Password</label>
+                                <div class="col-md-8 col-lg-9">
+                                    <div class="input-group">
                                         <input name="newpassword" type="password" class="form-control" id="newPassword" required>
+                                        <button class="btn btn-outline-secondary" type="button" id="toggle-current-password">
+                                            <i class="fas fa-eye-slash"></i>
+                                        </button>
                                     </div>
                                 </div>
+                            </div>
 
-                                <div class="row mb-3">
-                                    <label for="newpassword_confirmation" class="col-md-4 col-lg-3 col-form-label">Re-enter New Password</label>
-                                    <div class="col-md-8 col-lg-9">
-                                        <input name="newpassword_confirmation" type="password" class="form-control" id="newpassword_confirmation" required>
-                                    </div>
+                            <div class="row mb-3">
+                                <label for="newpassword_confirmation" class="col-md-4 col-lg-3 col-form-label">Re-enter New Password</label>
+                                <div class="col-md-8 col-lg-9">
+                                    <input name="newpassword_confirmation" type="password" class="form-control" id="newpassword_confirmation" required>
                                 </div>
+                            </div>
 
-                                <div class="text-center">
-                                    <button type="submit" class="btn btn-primary">Change Password</button>
-                                </div>
-                            </form><!-- End Change Password Form -->
-
-                        </div>
-
-                    </div><!-- End Bordered Tabs -->
-
-                </div>
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary">Change Password</button>
+                            </div>
+                        </form><!-- End Change Password Form -->
+                    </div>
+                </div><!-- End Bordered Tabs -->
             </div>
-
         </div>
-        </div>
-
-        </div>
-
     </div>
 </section>
-
 @endsection
 
 @section('scripts')
-
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
     setTimeout(function() {
@@ -174,6 +171,15 @@
     setTimeout(function() {
         $("#error-alert").fadeOut("slow");
     }, 1000);
-</script>
 
+    // JavaScript to toggle password visibility
+    const toggleCurrentPassword = document.getElementById('toggle-current-password');
+    const currentPasswordInput = document.getElementById('newPassword');
+
+    toggleCurrentPassword.addEventListener('click', function () {
+        const isCurrentPasswordVisible = currentPasswordInput.getAttribute('type') === 'text';
+        currentPasswordInput.setAttribute('type', isCurrentPasswordVisible ? 'password' : 'text');
+        this.innerHTML = isCurrentPasswordVisible ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+    });
+</script>
 @endsection

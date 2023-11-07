@@ -13,6 +13,15 @@
         </button>
     </div>
 
+    <div id="loading" style="display: none;">
+        <div class="text-center">
+            <p>Loading...</p>
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden"></span>
+            </div>
+        </div>
+    </div>
+
     @if(session('success'))
     <div class="alert alert-success" id="success-alert">
         {{ session('success') }}
@@ -147,7 +156,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary">Submit</button>
+                        <button type="submit" class="btn btn-primary" id="submit-button">Submit</button>
                     </div>
                 </form>
             </div>
@@ -285,6 +294,7 @@
 
 <!-- DataTables -->
 <script src="//cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
 
 <script>
     //FOR PREVIEW

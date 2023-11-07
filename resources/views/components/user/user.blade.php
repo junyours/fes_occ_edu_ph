@@ -25,8 +25,12 @@
 
     <div class="col-12" style="margin-top: 30px;">
         <div class="card mb-4" style="padding: 15px;">
-            <div class="card-header pb-0" style="margin-bottom: 20px;">
+            <div class="card-header pb-0" style="margin-bottom: 20px; justify-content: space-between">
                 <h6>User Details</h6>
+                <form action="{{ route('send') }}" method="POST">
+                    @csrf 
+                    <button type="submit" class="btn btn-rounded btn-outline-primary" style="margin-bottom: 10px; margin-right: 10px;">Send All</button>
+                </form>
             </div>
             <div class="card-body px-0 pt-0 pb-2">
                 <div class="table-responsive p-0">
@@ -47,7 +51,7 @@
                                 <td class="text-center text-secondary text-s font-weight-bold">{{ $user->user_type }}</td>
                                 <td class="text-center text-secondary text-s font-weight-bold">
                                     @if($user->user_type == "Student")
-                                    <button type="button" class="btn btn-sm btn-rounded btn-outline-info send-sms" data-toggle="modal" data-target="#sendModal" data-id-number="{{ $user->id_number }}">
+                                    <button type="button" class="btn btn-sm btn-rounded btn-outline-info send-sms" data-toggle="modal" data-target="#sendModal" data-id-number="{{ $user->id_number }}" title="Send">
                                         <span class="btn-icon-center text-info"></span>
                                         <i class="fa fa-inbox color-info"></i>
                                     </button>

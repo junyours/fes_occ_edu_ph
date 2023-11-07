@@ -56,7 +56,7 @@
                                             @endfor
                                         </div>
                                         <div class="dropdown custom-dropdown">
-                                        <div data-toggle="dropdown" style="margin-top: 10px;" title="Action">
+                                        <div data-toggle="dropdown" style="margin-top: 10px; cursor: pointer;" title="Action">
                                             <i class="fas fa-ellipsis-v fa-sm fa-fw text-black-400"></i>
                                         </div>
                                         <div class="dropdown-menu dropdown-menu-right">

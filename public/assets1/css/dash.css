@@ -87,6 +87,14 @@
 	margin: 100px auto;
 }
 
+.toggle-password {
+    position: absolute;
+    top: 35%;
+    right: 25px;
+    transform: translateY(-10%);
+    cursor: pointer;
+}
+
 @media (max-width: 768px) {
     .cartoon-character {
         width: 50%;

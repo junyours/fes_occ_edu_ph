@@ -85,6 +85,7 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::put('/user/{user}', [UserController::class, 'update'])->name('users.update');
     Route::get('/user/{user}/archive', [UserController::class, 'archive'])->name('users.archive');
     Route::post('/send-credentials/{id_number}', [UserController::class, 'sendUserCredentialsEmail']);
+    Route::post('/send-all', [UserController::class, 'sendCredentialsToAll'])->name('send');
     //Route::post('/send-sms/{id_number}', [SMSController::class, 'sendSmsToUser'])->name('send-sms');
 });
 
@@ -95,8 +96,10 @@ Route::middleware(['auth', 'role:Student'])->group(function () {
 
     
     Route::get('/eval_questionnaire/{evaluation}/{faculty}/{sub}', [StudEvalQuestController::class, 'index'])->name('eval.index');
+    Route::get('/done-eval', [StudEvalQuestController::class, 'done'])->name('done');
     Route::post('/submit_evaluation', [StudEvalQuestController::class, 'submitEvaluation'])->name('submit_evaluation');
     Route::get('/evaluation-done/{evaluation}/{faculty}/{sub}', [StudEvalController::class, 'show'])->name('evaluation_done');
+    //Route::get('/translate-comment', [StudEvalQuestController::class, 'translateComment'])->name('translate_comment');
 
     //PROFILE
     Route::get('/stud-profile', [ProfileController::class ,'index'])->name('profile.index');

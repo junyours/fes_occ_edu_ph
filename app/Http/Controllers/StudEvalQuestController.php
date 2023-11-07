@@ -32,6 +32,11 @@ class StudEvalQuestController extends Controller
         compact('criterias', 'datas', 'classList'));
     }
 
+    public function done()
+    {
+        return view('student_dash.stud_eval.done');
+    }
+
     public function submitEvaluation(Request $request)
 {
     // Validate the form data
@@ -70,7 +75,7 @@ class StudEvalQuestController extends Controller
         ]);
     }
 
-    return redirect('/eval')->with('success', 'Evaluation submitted successfully.');
+    return redirect('/done-eval')->with('success', 'Evaluation submitted successfully.');
 }
     
     private function translateCommentToEnglish($comment)
@@ -93,6 +98,18 @@ class StudEvalQuestController extends Controller
     
         return $translatedComment;
     }
+
+
+    // public function translateComment(Request $request)
+    // {
+    //     $textToTranslate = $request->input('text');
+    
+    //     $translator = new GoogleTranslate();
+    //     $translatedText = $translator->setSource('auto')->setTarget('en')->translate($textToTranslate);
+    
+    //     return response()->json(['translation' => $translatedText]);
+    // }
+
 
     // $datas = DB::table('question_list')
         // ->join('evaluation_list', 'evaluation_list.evaluation_id', '=', 'question_list.evaluation_id')

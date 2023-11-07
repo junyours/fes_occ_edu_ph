@@ -50,8 +50,6 @@ class UserController extends Controller
 }
 
 
-
-
     public function index()
 {
     $users = User::where('user_type', 'Student')
@@ -159,6 +157,23 @@ class UserController extends Controller
         } else {
             return response()->json(['message' => 'User not found'], 404);
         }
+    }
+
+
+        public function sendCredentialsToAll()
+    {
+        $users = User::select('class_list.email_add', 'users.id_number', 'class_list.id_no')
+        ->join('class_list', 'users.id_number', '=', 'class_list.id_no')
+        ->groupBy('class_list.id_no', 'class_list.email_add')
+        ->get();
+
+
+        foreach ($users as $user) {
+            $defaultPassword = '@occ_2003';
+            Mail::to($user->email_add)->send(new UserCredentialsMail($user->id_number, $defaultPassword));
+        }
+
+        return redirect()->back()->with('success', 'Credentials sent to all users email.');
     }
 
 

@@ -129,6 +129,12 @@ span {
     margin-left: 0px; /* Adjust the spacing between labels and values */
 }
 
+.instruction{
+    margin-top: -15px; 
+    margin-left: -80px;
+    margin-right: -30px;
+}
+
 .rating_container {
     display: flex;
     justify-content: space-between;
@@ -342,6 +348,10 @@ span {
         width: 100%;
         margin-top: 10px;
     }
+
+    .gif-header img{
+        width: 150%;
+    }
 }
 
 @media (max-width: 568px) {
@@ -423,14 +433,14 @@ span {
         justify-content: space-between;
         flex-direction: column;
         align-items: center;
-        margin-bottom: 10px;
-        margin-top: 5px;
         border-radius: 10px;
     }
 
     .ratings {
         margin-right: 5px; /* Reduce spacing between ratings */
         font-size: 10px;
+        margin-top: -5px;
+        margin-bottom: -5px;
     }
 
     .ratings h6{
@@ -458,5 +468,9 @@ span {
     .comment-section textarea {
         width: 100%;
         margin-top: 10px;
+    }
+
+    .gif-header img{
+        width: 100%;
     }
 }

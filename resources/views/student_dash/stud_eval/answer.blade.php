@@ -20,6 +20,11 @@
                 </div>
             </div>
 
+            <div class="instruction">
+                <p><strong>INSTRUCTIONS: </strong>Please provide honest feedback on your instructor. Please complete this evaluation honestly and thoughtfully. Your feedback will be reviewed to make improvements to our courses and instructors. After completing the evaluation, click the "Submit" button.</p>
+                <p>Rate on a scale of 1 to 5 where:</p>
+            </div>
+
             <div class="rating_container">
                 <div class="ratings">
                     <h6>1 =</h6>
