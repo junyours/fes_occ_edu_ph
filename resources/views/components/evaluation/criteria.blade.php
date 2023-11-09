@@ -31,7 +31,10 @@
                     <h5>Criteria:</h5>
                     <textarea id="criteria"  name="criteria" placeholder="Enter Criteria..." required></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary" id="addItemBtn">Submit</button>
+                <button type="submit" class="btn btn-primary" id="addItemBtn">
+                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>
+                    Submit
+                </button>
             </form>
         </div>
         
@@ -91,6 +94,13 @@
                 <h5 class="modal-title" id="exampleModalLabel">Edit Department</h5>
                 <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
             </div>
+            <div class="alert alert-success" style="display: none; width: 100%;">
+                    <!-- Success message -->
+                </div>
+
+                <div class="alert alert-danger" style="display: none; width: 100%;">
+                    <!-- Error message -->
+                </div>
             <div class="modal-body">
                 <form id="editForm" method="POST">
                     @csrf
@@ -102,7 +112,10 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary">Update</button>
+                        <button type="submit" class="btn btn-primary" id="editBtn">
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>
+                            Update
+                        </button>
                     </div>
                 </form>
             </div>
@@ -116,6 +129,13 @@
     <div class="modal-dialog modal-confirm" role="document">
         <div class="modal-content">
             <div class="modal-header flex-column">
+                <div class="alert alert-success" style="display: none; width: 100%;">
+                        <!-- Success message -->
+                    </div>
+
+                    <div class="alert alert-danger" style="display: none; width: 100%;">
+                        <!-- Error message -->
+                    </div>
                     <div class="icon-box">
                         <i class="material-icon">!</i>
                     </div>						
@@ -131,7 +151,10 @@
                             @csrf
                             @method('GET')
                             <input type="hidden" name="criteria_id" id="archive-criteria-id">
-                            <button type="submit" class="btn btn-danger">Archive</button>
+                            <button type="submit" class="btn btn-danger" id="archiveBtn">
+                                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>
+                                Archive
+                            </button>
                         </form>
                     </div>
                 </div>
@@ -174,17 +197,22 @@ document.addEventListener("DOMContentLoaded", function() {
     addItemBtn.addEventListener("click", function(event) {
         event.preventDefault(); // Prevent the default form submission
         const criteria = categoryInput.value.trim();
+        // Show the loading spinner
+        $('#addItemBtn .spinner-border').show();
+
         if (criteria !== "") {
             // Send data via AJAX
             axios.post('{{ route('criterias.store') }}', {
                 criteria: criteria
             })
             .then(function(response) {
+            $('#addItemBtn .spinner-border').hide();
             $(".alert-success").show().html("Criteria added successfully!");
                 location.reload();
             })
             .catch(function(error) {
                 console.error(error);
+                $('#addItemBtn .spinner-border').hide();
                 $(".alert-danger").show().html("An error occurred!");
             });
         }
@@ -213,11 +241,15 @@ document.addEventListener("DOMContentLoaded", function() {
     const formData = form.serialize();
     const categoryId = $('#edit-criteria-id').val();
 
+    // Show the loading spinner
+    $('#editBtn .spinner-border').show();
+
     $.ajax({
         url: `/criteria/${categoryId}`,
         method: 'PUT',
         data: formData,
         success: function (response) {
+            $('#editBtn .spinner-border').hide();
             // console.log(response);
             // Update the table row with the updated data
             const category = $('#edit-category').val();
@@ -225,9 +257,6 @@ document.addEventListener("DOMContentLoaded", function() {
             $(`tr[data-criteria-id="${categoryId}"] td:nth-child(2)`).text(category);
 
             $(".alert-success").show().html("Criteria update successfully!");
-            // Clear the form inputs after successful update (optional)
-            $('#editForm')[0].reset();
-            $('#editModal').modal('hide');
 
             setTimeout(function () {
                 // Redirect to the actual page
@@ -236,6 +265,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
         },
         error: function (error) {
+            $('#editBtn .spinner-border').hide();
             // Handle the error if necessary
             $(".alert-danger").show().html("An error occurred!");
         }
@@ -257,12 +287,16 @@ document.addEventListener("DOMContentLoaded", function() {
     const categoryId = $('#archive-criteria-id').val();
     // console.log('sucess');
 
+    // Show the loading spinner
+    $('#archiveBtn .spinner-border').show();
+
     $.ajax({
         url: `/criteria/${categoryId}/archive`,
         method: 'GET',
         data: formData,
         success: function (response) {
             console.log(response);
+            $('#archiveBtn .spinner-border').hide();
             $(".alert-success").show().html("Criteria archive successfully!");
             setTimeout(function () {
                 // Redirect to the actual page
@@ -272,6 +306,7 @@ document.addEventListener("DOMContentLoaded", function() {
         error: function(jqXHR, textStatus, errorThrown) {
         // Handle error
         console.error('AJAX error:', textStatus, errorThrown);
+        $('#archiveBtn .spinner-border').hide();
         $(".alert-danger").show().html("An error occurred!");
     }
 });

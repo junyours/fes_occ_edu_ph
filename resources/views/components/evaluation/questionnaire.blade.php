@@ -59,7 +59,7 @@
                                         <div data-toggle="dropdown" style="margin-top: 10px; cursor: pointer;" title="Action">
                                             <i class="fas fa-ellipsis-v fa-sm fa-fw text-black-400"></i>
                                         </div>
-                                        <div class="dropdown-menu dropdown-menu-right">
+                                        <div class="dropdown-menu dropdown-menu-right" style="cursor: pointer;">
                                             <a class="dropdown-item edit-questions"  
                                             data-question-id="{{ $question->question_id }}"
                                             data-question="{{ $question->question }}"
@@ -145,7 +145,10 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary">Update</button>
+                        <button type="submit" class="btn btn-primary" id="editBtn">
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>    
+                            Update
+                        </button>
                     </div>
                 </form>
             </div>
@@ -181,7 +184,10 @@
                             @csrf
                             @method('GET')
                             <input type="hidden" name="question_id" id="archive-question-id">
-                            <button type="submit" class="btn btn-danger">Archive</button>
+                            <button type="submit" class="btn btn-danger" id="archiveBtn">
+                                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span> 
+                                Archive
+                            </button>
                         </form>
                     </div>
                 </div>
@@ -202,64 +208,70 @@
 
 <script>
 
-    setTimeout(function() {
-        $("#success-alert").fadeOut("slow");
-    }, 1000);
+setTimeout(function() {
+    $("#success-alert").fadeOut("slow");
+}, 1000);
 
-    setTimeout(function() {
-        $("#error-alert").fadeOut("slow");
-    }, 1000);
+setTimeout(function() {
+    $("#error-alert").fadeOut("slow");
+}, 1000);
 
 
-    $(document).on('click', '.edit-questions', function () {
-        const questionId = $(this).data('question-id');
-        const questionText = $(this).closest('.question-item').find('.question-text').text();
+$(document).on('click', '.edit-questions', function () {
+    const questionId = $(this).data('question-id');
+    const questionText = $(this).closest('.question-item').find('.question-text').text();
 
-        $('#edit-question-id').val(questionId);
-        $('#edit-question').val(questionText);
+    $('#edit-question-id').val(questionId);
+    $('#edit-question').val(questionText);
 
-        // Show the edit modal
-        $('#editModal').modal('show');
+    // Show the edit modal
+    $('#editModal').modal('show');
+});
+
+// Handle form submission for updating the question
+$('#editForm').submit(function (event) {
+    event.preventDefault();
+    const form = $(this);
+    const formData = form.serialize();
+    const questionId = $('#edit-question-id').val();
+
+    // Show the loading spinner
+    $('#editBtn .spinner-border').show();
+
+    $.ajax({
+        url: `/questionnaire/${questionId}`,
+        method: 'PUT',
+        data: formData,
+        success: function (response) {
+            // Handle success response
+            console.log(response);
+
+            // var updateQuestion = $('#edit-question').val();
+            // $('.question-item[data-question-id="' + questionId + '"] .question-text').text(updateQuestion);
+
+            $('#editBtn .spinner-border').hide();
+
+            $(".alert-success").show().html("Question updated successfully!");
+
+            $('#editModal').modal('hide');
+
+            setTimeout(function () {
+                // Redirect to the actual page
+                window.location.href = '/question'; 
+            }, 1000);
+
+        },
+        error: function (error) {
+            // Handle error response
+            $('#editBtn .spinner-border').hide();
+            $(".alert-success").show().html("Question updated successfully!");
+            setTimeout(function () {
+                // Redirect to the actual page
+                window.location.href = '/question'; 
+            }, 1000);
+        }
     });
-
-    // Handle form submission for updating the question
-    $('#editForm').submit(function (event) {
-        event.preventDefault();
-        const form = $(this);
-        const formData = form.serialize();
-        const questionId = $('#edit-question-id').val();
-
-        $.ajax({
-            url: `/questionnaire/${questionId}`,
-            method: 'PUT',
-            data: formData,
-            success: function (response) {
-                // Handle success response
-                console.log(response);
-
-                // var updateQuestion = $('#edit-question').val();
-                // $('.question-item[data-question-id="' + questionId + '"] .question-text').text(updateQuestion);
-
-                $(".alert-success").show().html("Question updated successfully!");
-
-                $('#editModal').modal('hide');
-
-                setTimeout(function () {
-                    // Redirect to the actual page
-                    window.location.href = '/question'; 
-                }, 1000);
-
-            },
-            error: function (error) {
-                // Handle error response
-                $(".alert-success").show().html("Question updated successfully!");
-                setTimeout(function () {
-                    // Redirect to the actual page
-                    window.location.href = '/question'; 
-                }, 1000);
-            }
-        });
-    });
+});
 
 
 //Archive Question Modal
@@ -275,12 +287,16 @@ $(document).on('click', '.archive-question', function () {
         const formData = form.serialize();
         const questionId = $('#archive-question-id').val();
 
+        // Show the loading spinner
+        $('#archiveBtn .spinner-border').show();
+
         $.ajax({
             url: `/questions/${questionId}/archive`,
             method: 'GET',
             data: formData,
             success: function (response) {
                 //console.log(response);
+                $('#archiveBtn .spinner-border').hide();
                 $(".alert-success").show().html("Question archive successfully!");
 
                 setTimeout(function () {
@@ -291,11 +307,11 @@ $(document).on('click', '.archive-question', function () {
             error: function(jqXHR, textStatus, errorThrown) {
                 // Handle error
                 console.error('AJAX error:', textStatus, errorThrown);
+                $('#archiveBtn .spinner-border').hide();
                 $(".alert-danger").show().html("An error occurred!");
             }
         });
     });
-
     
 </script>
 

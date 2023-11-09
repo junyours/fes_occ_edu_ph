@@ -88,9 +88,12 @@ class ReportController extends Controller
 
         // Calculate the mean for each criteria
         $criteriaMean = $mean->groupBy('criteria')
-        ->map(function ($groupedItems) {
-            return $groupedItems->avg('Mean');
-        });
+            ->map(function ($groupedItems) {
+                return $groupedItems->avg('Mean');
+            });
+
+        $criteriaLabels = $mean->pluck('criteria')->unique()->values()->all();
+
 
         $sumMean = $criteriaMean->sum();
         $countMean = $criteriaMean->count();
@@ -152,7 +155,7 @@ class ReportController extends Controller
     //     }
     // }
  
-    return view('components.faculty.result', compact('reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'comments', 'sentiments'));
+    return view('components.faculty.result', compact('reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'comments', 'sentiments', 'criteriaLabels'));
 }
 
 

@@ -18,7 +18,8 @@ class Evaluation extends Model
         'school_year',
         'semester',
         'filename',
-        'statuspub'
+        'status',
+        'statuspub',
     ];
 
     protected $dates = ['deleted_at']; 

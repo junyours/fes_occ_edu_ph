@@ -49,6 +49,7 @@
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">School Year</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Semester</th>
+                                <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Status</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Default</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Action</th>
                             </tr>
@@ -59,7 +60,10 @@
                                 <td scope="row" class='text-center text-secondary text-s font-weight-bold'>{{ $loop->iteration }}</td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>{{ $evaluation->school_year }}</td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>{{ $evaluation->semester }}</td>
-                                <td class="text-center text-s font-weight-bold default-badge {{ $evaluation->status == 0 ? 'badge-inactive' : 'badge-active' }}" title="status">
+                                <td class="text-center text-s font-weight-bold default-badge {{ $evaluation->statuspub == 0 ? 'badge-inactive' : 'badge-active' }}" title="Status">
+                                    {{ $evaluation->statuspub == 0 ? 'Need to be publish' : 'Published' }}
+                                </td>
+                                <td class="text-center text-s font-weight-bold default-badge {{ $evaluation->status == 0 ? 'badge-inactive' : 'badge-active' }}" title="Default">
                                     {{ $evaluation->status == 0 ? 'Inactive' : 'Active' }}
                                 </td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>
@@ -156,7 +160,10 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary" id="submit-button">Submit</button>
+                        <button type="submit" class="btn btn-primary" id="submit-button">
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span> 
+                            Submit
+                        </button>
                     </div>
                 </form>
             </div>
@@ -191,7 +198,10 @@
                     <!-- Questions will be displayed here -->
                 </ul>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary">Publish</button>
+                    <button type="submit" class="btn btn-primary" id="deployBtn">
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span> 
+                        Deploy
+                    </button>
                 </div>
             </form>
             </div>
@@ -242,7 +252,10 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary">Update</button>
+                        <button type="submit" class="btn btn-primary" id="editBtn">
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span> 
+                            Update
+                        </button>
                     </div>
                 </form>
             </div>
@@ -277,7 +290,10 @@
                     @csrf
                     @method('GET')
                     <input type="hidden" name="evaluation_id" id="archive-evaluation-id">
-                    <button type="submit" class="btn btn-danger">Archive</button>
+                    <button type="submit" class="btn btn-danger" id="archiveBtn">
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span> 
+                        Archive
+                    </button>
                 </form>
             </div>
         </div>
@@ -297,109 +313,123 @@
 
 
 <script>
-    //FOR PREVIEW
-    $('#view').on('show.bs.modal', function (event) {
-    var button = $(event.relatedTarget);
-    var evaluationId = button.data('evaluation-id');
-    var filename = button.data('filename');
 
-    var modal = $(this);
-    modal.find('#prev-evaluation-id').val(evaluationId);
-    modal.find('#prev-filename').val(filename);
+    
+//SUCCESS & ERROR ALERT TO FADEOUT
+setTimeout(function () {
+    $("#success-alert").fadeOut("slow");
+}, 3000);
 
-    // fetch the questions and criteria associated with the evaluation
-    $.ajax({
-        url: '/getQuestions/' + evaluationId,
-        method: 'GET',
-        success: function (data) {
-            var questionsList = modal.find('#questions-list');
-            questionsList.empty();
+setTimeout(function () {
+    $("#error-alert").fadeOut("slow");
+}, 5000);
 
-            var criterias = {}; //Group criteria
 
-            data.forEach(function (item) {
-                var question = item.question;
-                var criteria = item.criteria;
+//FOR PREVIEW
+$('#view').on('show.bs.modal', function (event) {
+var button = $(event.relatedTarget);
+var evaluationId = button.data('evaluation-id');
+var filename = button.data('filename');
 
-                if (!criterias[criteria]) {
-                    criterias[criteria] = [];
-                }
+var modal = $(this);
+modal.find('#prev-evaluation-id').val(evaluationId);
+modal.find('#prev-filename').val(filename);
 
-                criterias[criteria].push(question);
+// fetch the questions and criteria associated with the evaluation
+$.ajax({
+    url: '/getQuestions/' + evaluationId,
+    method: 'GET',
+    success: function (data) {
+        var questionsList = modal.find('#questions-list');
+        questionsList.empty();
+
+        var criterias = {}; //Group criteria
+
+        data.forEach(function (item) {
+            var question = item.question;
+            var criteria = item.criteria;
+
+            if (!criterias[criteria]) {
+                criterias[criteria] = [];
+            }
+
+            criterias[criteria].push(question);
+        });
+
+        // Display criteria and questions
+        for (var criteria in criterias) {
+            var criteriaListItem = $('<li style="font-weight: bold;">').text(criteria);
+            var questionList = $('<ul>');
+
+            criterias[criteria].forEach(function (question) {
+                var questionListItem = $('<li style="font-style: Italic;">').text('- ' + question);
+                questionList.append(questionListItem);
             });
 
-            // Display criteria and questions
-            for (var criteria in criterias) {
-                var criteriaListItem = $('<li style="font-weight: bold;">').text(criteria);
-                var questionList = $('<ul>');
+            questionsList.append(criteriaListItem);
+            questionsList.append(questionList);
+        }
+    },
+    error: function () {
+    }
+});
 
-                criterias[criteria].forEach(function (question) {
-                    var questionListItem = $('<li style="font-style: Italic;">').text('- ' + question);
-                    questionList.append(questionListItem);
-                });
+// Handle form submission for publish (status)
+modal.find('#publish').submit(function (e) {
+    e.preventDefault();
 
-                questionsList.append(criteriaListItem);
-                questionsList.append(questionList);
-            }
+    // Show the loading spinner
+    $('#deployBtn .spinner-border').show();
+
+    $.ajax({
+        url: '/updateStatus/' + evaluationId,
+        method: 'PUT',
+        data: {
+            _token: '{{ csrf_token() }}', 
+            _method: 'PUT',
+            status: 1, 
+        },
+        success: function (response) {
+            $('#deployBtn .spinner-border').hide();
+            $(".alert-success").show().html("Questionnaire successfully published!");
+
+            setTimeout(function () {
+                window.location.href = '/evaluation';
+            }, 1000);
         },
         error: function () {
+            $('#deployBtn .spinner-border').hide();
+            $(".alert-danger").show().html("An error occurred!");
         }
     });
-
-    // Handle form submission for publish (status)
-    modal.find('#publish').submit(function (e) {
-        e.preventDefault();
-
-        $.ajax({
-            url: '/updateStatus/' + evaluationId,
-            method: 'PUT',
-            data: {
-                _token: '{{ csrf_token() }}', 
-                _method: 'PUT',
-                status: 1, 
-            },
-            success: function (response) {
-                $(".alert-success").show().html("Questionnaire successfully published!");
-
-                setTimeout(function () {
-                    window.location.href = '/evaluation';
-                }, 1000);
-            },
-            error: function () {
-                $(".alert-danger").show().html("An error occurred!");
-            }
-        });
-    });
+});
 });
 
 
 //FOR ASSIGNIN EVALUATION (UPLOAD)
-    $(document).ready(function () {
-        $('.assign-evaluation').click(function () {
-            var evaluationId = $(this).data('evaluation-id');
-            $('#evaluation_id').val(evaluationId);
-        });
+$(document).ready(function () {
+    $('.assign-evaluation').click(function () {
+        var evaluationId = $(this).data('evaluation-id');
+        $('#evaluation_id').val(evaluationId);
     });
 
-//SUCCESS & ERROR ALERT TO FADEOUT
-    setTimeout(function () {
-        $("#success-alert").fadeOut("slow");
-    }, 3000);
+    $('#submit-button').click(function () {
+        // Show the loading spinner
+        $('#submit-button .spinner-border').show();
+    });
+});
 
-    setTimeout(function () {
-        $("#error-alert").fadeOut("slow");
-    }, 5000);
 
-    //For preview
-        $(document).on('click', '.view-evaluation', function () {
-            const id = $(this).data('evaluation-id');
-            const filename = $(this).data('filename');
+//For preview
+$(document).on('click', '.view-evaluation', function () {
+    const id = $(this).data('evaluation-id');
+    const filename = $(this).data('filename');
 
-            $('#prev-evaluation-id').val(id);
-            $('#prev-filename').val(filename);
+    $('#prev-evaluation-id').val(id);
+    $('#prev-filename').val(filename);
 
-            $('#view').modal('show');
-        });
+    $('#view').modal('show');
+});
 
 //DATA TABLE
 $(document).ready(function () {
@@ -410,93 +440,104 @@ $(document).ready(function () {
     });
 });
 
-        // Handle Edit Evaluation Modal
-        $(document).on('click', '.edit-evaluation', function () {
-            const evaluationId = $(this).data('evaluation-id');
-            const schoolyear = $(this).data('school-year');
-            const semester = $(this).data('semester');
-            const status = $(this).data('status');
+// Handle Edit Evaluation Modal
+$(document).on('click', '.edit-evaluation', function () {
+    const evaluationId = $(this).data('evaluation-id');
+    const schoolyear = $(this).data('school-year');
+    const semester = $(this).data('semester');
+    const status = $(this).data('status');
 
-            // Set values in the edit modal
-            $('#edit-evaluation-id').val(evaluationId);
-            $('#edit-school-year').val(schoolyear);
-            $('#edit-semester').val(semester);
-            $('#edit-status').val(status);
+    // Set values in the edit modal
+    $('#edit-evaluation-id').val(evaluationId);
+    $('#edit-school-year').val(schoolyear);
+    $('#edit-semester').val(semester);
+    $('#edit-status').val(status);
 
-            // Show the edit modal
-            $('#editModal').modal('show');
-        });
+    // Show the edit modal
+    $('#editModal').modal('show');
+});
 
-        // Handle form submission for updating the evaluation
-        $('#editForm').submit(function (event) {
-            event.preventDefault();
-            const form = $(this);
-            const formData = form.serialize();
-            const evaluationId = $('#edit-evaluation-id').val();
-            const schoolYear = $('#edit-school-year').val();
+// Handle form submission for updating the evaluation
+$('#editForm').submit(function (event) {
+    event.preventDefault();
+    const form = $(this);
+    const formData = form.serialize();
+    const evaluationId = $('#edit-evaluation-id').val();
+    const schoolYear = $('#edit-school-year').val();
 
-            $.ajax({
-                url: `/evaluation/${evaluationId}`,
-                method: 'PUT',
-                data: formData,
-                success: function (response) {
-                    // Update the table row with the updated data
-                    const schoolyear = $('#edit-school-year').val();
-                    const semester = $('#edit-semester').val();
-                    const status = $('#edit-status').val();
+    // Show the loading spinner
+    $('#editBtn .spinner-border').show();
 
-                    $(`tr[data-evaluation-id="${evaluationId}"] td:nth-child(2)`).text(schoolyear);
-                    $(`tr[data-evaluation-id="${evaluationId}"] td:nth-child(3)`).text(semester);
-                    $(`tr[data-evaluation-id="${evaluationId}"] td:nth-child(4)`).text(status);
+    $.ajax({
+        url: `/evaluation/${evaluationId}`,
+        method: 'PUT',
+        data: formData,
+        success: function (response) {
+            // Update the table row with the updated data
+            const schoolyear = $('#edit-school-year').val();
+            const semester = $('#edit-semester').val();
+            const status = $('#edit-status').val();
 
-                    $(".alert-success").show().html("Evaluation updated successfully!");
+            $(`tr[data-evaluation-id="${evaluationId}"] td:nth-child(2)`).text(schoolyear);
+            $(`tr[data-evaluation-id="${evaluationId}"] td:nth-child(3)`).text(semester);
+            $(`tr[data-evaluation-id="${evaluationId}"] td:nth-child(4)`).text(status);
 
-                    // Clear the form inputs after a successful update (optional)
-                    $('#editForm')[0].reset();
+            $('#editBtn .spinner-border').hide();
 
-                    setTimeout(function () {
-                        // Redirect to the actual page
-                        window.location.href = '/evaluation';
-                    }, 1000);
-                },
-                error: function (error) {
-                    $(".alert-danger").show().html("An error occurred!");
-                }
-            });
-        });
+            $(".alert-success").show().html("Evaluation updated successfully!");
 
-        // Handle Archive Evaluation Modal
-        $(document).on('click', '.archive-evaluation', function () {
-            const evaluationId = $(this).data('evaluation-id');
-            $('#archive-evaluation-id').val(evaluationId);
-            $('#archiveModal').modal('show');
-        });
+            // Clear the form inputs after a successful update (optional)
+            $('#editForm')[0].reset();
 
-        // Handle form submission for archiving the department
-        $('#archiveForm').submit(function (event) {
-            event.preventDefault();
-            const form = $(this);
-            const formData = form.serialize();
-            const evaluationId = $('#archive-evaluation-id').val();
+            setTimeout(function () {
+                // Redirect to the actual page
+                window.location.href = '/evaluation';
+            }, 1000);
+        },
+        error: function (error) {
+            $('#editBtn .spinner-border').hide();
+            $(".alert-danger").show().html("An error occurred!");
+        }
+    });
+});
 
-            $.ajax({
-                url: `/evaluation/${evaluationId}/archive`,
-                method: 'GET',
-                data: formData,
-                success: function (response) {
-                    //console.log(response);
-                    $(".alert-success").show().html("Evaluation archived successfully!");
-                    setTimeout(function () {
-                        // Redirect to the actual page
-                        window.location.href = '/evaluation';
-                    }, 1000);
-                },
-                error: function (jqXHR, textStatus, errorThrown) {
-                    // Handle error
-                    console.error('AJAX error:', textStatus, errorThrown);
-                    $(".alert-danger").show().html("An error occurred!");
-                }
-            });
-        });
+// Handle Archive Evaluation Modal
+$(document).on('click', '.archive-evaluation', function () {
+    const evaluationId = $(this).data('evaluation-id');
+    $('#archive-evaluation-id').val(evaluationId);
+    $('#archiveModal').modal('show');
+});
+
+// Handle form submission for archiving the department
+$('#archiveForm').submit(function (event) {
+    event.preventDefault();
+    const form = $(this);
+    const formData = form.serialize();
+    const evaluationId = $('#archive-evaluation-id').val();
+
+    // Show the loading spinner
+    $('#archiveBtn .spinner-border').show();
+
+    $.ajax({
+        url: `/evaluation/${evaluationId}/archive`,
+        method: 'GET',
+        data: formData,
+        success: function (response) {
+            //console.log(response);
+            $('#archiveBtn .spinner-border').hide();
+            $(".alert-success").show().html("Evaluation archived successfully!");
+            setTimeout(function () {
+                // Redirect to the actual page
+                window.location.href = '/evaluation';
+            }, 1000);
+        },
+        error: function (jqXHR, textStatus, errorThrown) {
+            // Handle error
+            console.error('AJAX error:', textStatus, errorThrown);
+            $('#archiveBtn .spinner-border').hide();
+            $(".alert-danger").show().html("An error occurred!");
+        }
+    });
+});
 </script>
 @endsection

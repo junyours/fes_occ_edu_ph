@@ -48,8 +48,8 @@
                     @foreach($faculties as $faculty)
                         <tr>
                         <th scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $loop->iteration }}</th>
-                        <td class="text-center text-secondary text-s font-weight-bold">{{ $faculty->faculty }}</td>
-                        <td class="text-center text-secondary text-s font-weight-bold">{{ $faculty->program }}</td>
+                        <td class="text-center text-secondary text-uppercase text-s font-weight-bold">{{ $faculty->faculty }}</td>
+                        <td class="text-center text-secondary text-uppercase text-s font-weight-bold">{{ $faculty->program }}</td>
                         <td class='text-center text-secondary text-s font-weight-bold'>
                         <a type="button" class="btn btn-sm btn-rounded btn-outline-info view-instructor"
                             href="{{ route('faculty.subjects', ['faculty' => $faculty->faculty, 'program' => $faculty->program]) }}">

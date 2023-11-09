@@ -27,3 +27,14 @@ span {
     justify-content: space-between;
     align-items: center;
 }
+
+.box {
+    border: 1px solid #ccc;
+    padding: 15px;
+    border-radius: 10px; 
+}
+
+.criteria-info p{
+
+    text-align: left;
+}

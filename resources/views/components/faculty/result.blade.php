@@ -2,6 +2,7 @@
 
 @section('content')
 <link rel="stylesheet" href="{{ asset('assets/css/result.css') }}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js">
 
 
 <div class="container-fluid py-4">
@@ -84,7 +85,7 @@
                     <thead>
                         <tr class="table-secondary">
                             <th class="text-center" scope="col">No.</th>
-                            <th class="text-center" scope="col">Criteria</th>
+                            <th class="text-center" scope="col"></th>
                             <th class="text-center" scope="col">Questions</th>
                             <th class="text-center" scope="col">Mean</th>
                             <th class="text-center" scope="col">Description</th>
@@ -99,25 +100,7 @@
                                 <!-- Display criteria row -->
                                 <tr>
                                     <td class="table-info"></td>
-                                    <td class="table-info" colspan="2" style="font-weight: bold;">{{ $result->criteria }}</td>
-                                    <td class="text-center" style="font-weight: bold; color: red;">
-                                        {{ number_format($criteriaMean[$result->criteria], 2) }}
-                                    </td>
-                                    <td class="text-center" style="font-weight: bold; color: red;">
-                                        @if ($criteriaMean[$result->criteria] >= 4.21 && $criteriaMean[$result->criteria] <= 5.00)
-                                            Excellent
-                                        @elseif ($criteriaMean[$result->criteria] >= 3.41 && $criteriaMean[$result->criteria] <= 4.20)
-                                            Very Good
-                                        @elseif ($criteriaMean[$result->criteria] >= 2.61 && $criteriaMean[$result->criteria] <= 3.40)
-                                            Good
-                                        @elseif ($criteriaMean[$result->criteria] >= 1.81 && $criteriaMean[$result->criteria] <= 2.60)
-                                            Fair
-                                        @elseif ($criteriaMean[$result->criteria] >= 1.00 && $criteriaMean[$result->criteria] <= 1.80)
-                                            Poor
-                                        @else
-                                            Invalid Range
-                                        @endif
-                                    </td>
+                                    <td class="table-info" colspan="4" style="font-weight: bold;">{{ $result->criteria }}</td>
                                 </tr>
                                 @php
                                 $currentCriteria = $result->criteria;
@@ -148,7 +131,7 @@
                         @endforeach
                         <!-- Display general average row -->
                         <tr>
-                            <td colspan="2" style="font-weight: bold;">General Average:</td>
+                            <td colspan="2" style="font-weight: bold; color: red;">General Average:</td>
                             <td class="text-center"></td>
                             <td class="text-center" style="font-weight: bold; color: red;">
                                 {{ number_format($overallMean, 2) }}
@@ -173,6 +156,85 @@
                 </table>
             </div>
 
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="box">
+                    <div class="table card-body px-0 pt-0 pb-2">
+                        <div class="card-header" style="margin-bottom: 38px;">
+                            <h6>Mean Per Category</h6>
+                        </div>
+                        <div class="mean-table">
+                            <table class="table table-bordered" style="margin-top: 20px;">
+                                <thead>
+                                    <tr class="table-secondary">
+                                        <th class="text-center" scope="col">Criteria</th>
+                                        <th class="text-center" scope="col">Mean</th>
+                                        <th class="text-center" scope="col">Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @php
+                                        $currentCriteria = null;
+                                    @endphp
+
+                                    @foreach ($mean as $index => $result)
+                                        <!-- Display criteria row -->
+                                        @if ($currentCriteria !== $result->criteria)
+                                            <tr>
+                                                <td class="table-info" style="font-weight: bold;">{{ $result->criteria }}</td>
+                                                <td class="text-center" style="font-weight: bold; color: red;">
+                                                    {{ number_format($criteriaMean[$result->criteria], 2) }}
+                                                </td>
+                                                <td class="text-center" style="font-weight: bold; color: red;">
+                                                    @if ($criteriaMean[$result->criteria] >= 4.21 && $criteriaMean[$result->criteria] <= 5.00)
+                                                        Excellent
+                                                    @elseif ($criteriaMean[$result->criteria] >= 3.41 && $criteriaMean[$result->criteria] <= 4.20)
+                                                        Very Good
+                                                    @elseif ($criteriaMean[$result->criteria] >= 2.61 && $criteriaMean[$result->criteria] <= 3.40)
+                                                        Good
+                                                    @elseif ($criteriaMean[$result->criteria] >= 1.81 && $criteriaMean[$result->criteria] <= 2.60)
+                                                        Fair
+                                                    @elseif ($criteriaMean[$result->criteria] >= 1.00 && $criteriaMean[$result->criteria] <= 1.80)
+                                                        Poor
+                                                    @else
+                                                        Invalid Range
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            @php
+                                                $currentCriteria = $result->criteria;
+                                            @endphp
+                                        @endif
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="box">
+                    <div class="analytics card-body px-0 pt-0 pb-2">
+                    <div class="card-header" style="margin-bottom: 10px;">
+                            <h6>Category</h6>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="myPieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box" style="margin-top: 20px;">
+            <div class="criteria-info" id="recomsug">
+                <p><strong>Recommendation: </strong></p>
+                <p><strong>Suggestion: </strong></p>
+            </div>
+        </div>
+
+        <div class="box" style="margin-top: 20px;">
             <div class="comment card-body px-0 pt-0 pb-2">
                 <div class="table-responsive p-0">
                     <table class="table table-hover" id="table" style="width: 100%">
@@ -186,9 +248,6 @@
                                 <tr>
                                     <td class="text-left text-uppercase text-secondary text-xs font-weight-bold">
                                         {{ $sentimentData['comment'] }}
-                                    </td>
-                                    <td class="text-left text-uppercase text-secondary text-xs font-weight-bold">
-                                        Sentiment: {{ $sentimentData['sentiment'] }}
                                     </td>
                                 </tr>
                             @endforeach
@@ -205,4 +264,66 @@
         </div>
     </div>
 </div>
+</div>
 @endsection
+
+@section('scripts')
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Convert the criteriaMean collection to array
+    var criteriaMeanArray = @json($criteriaMean->toArray());
+
+    // Get the criteria names, their mean values, and interpretations
+    var criteriaData = Object.entries(criteriaMeanArray);
+
+    function getRandomColor() {
+        var letters = '0123456789ABCDEF';
+        var color = '#';
+        for (var i = 0; i < 6; i++) {
+            color += letters[Math.floor(Math.random() * 16)];
+        }
+        return color;
+    }
+
+    // Pie chart data
+    var pieChartData = {
+        labels: criteriaData.map(entry => entry[0]),
+        datasets: [{
+            data: criteriaData.map(entry => entry[1]),
+            backgroundColor: criteriaData.map(entry => getRandomColor()),
+            borderColor: 'rgba(255, 255, 255, 1)',
+            borderWidth: 5,
+        }]
+    };
+
+    // Pie chart options
+    var pieChartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'left',
+                align: 'end',
+                labels: {
+                    boxWidth: 20, 
+                },
+            }
+        }
+    };
+
+    // Get the canvas element
+    var ctx = document.getElementById('myPieChart').getContext('2d');
+
+    // Create the pie chart
+    var myPieChart = new Chart(ctx, {
+        type: 'pie',
+        data: pieChartData,
+        options: pieChartOptions
+    });
+</script>
+
+
+@endsection
+

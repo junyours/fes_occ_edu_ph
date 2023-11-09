@@ -86,6 +86,7 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::get('/user/{user}/archive', [UserController::class, 'archive'])->name('users.archive');
     Route::post('/send-credentials/{id_number}', [UserController::class, 'sendUserCredentialsEmail']);
     Route::post('/send-all', [UserController::class, 'sendCredentialsToAll'])->name('send');
+    Route::post('/selected', [UserController::class, 'sendCredentialsToSelected'])->name('selected.credentials');
     //Route::post('/send-sms/{id_number}', [SMSController::class, 'sendSmsToUser'])->name('send-sms');
 });
 

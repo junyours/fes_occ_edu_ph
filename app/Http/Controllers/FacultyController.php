@@ -44,6 +44,7 @@ class FacultyController extends Controller
             ->select('class_list.faculty', 'class_list.program')
             ->where('evaluation.status', 1)
             ->groupBy('class_list.faculty', 'class_list.program')
+            ->orderBy('class_list.faculty')
             ->get();
 
         return view('components.faculty.faculty', compact('faculties'));

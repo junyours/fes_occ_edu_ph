@@ -37,6 +37,7 @@ class EvaluationController extends Controller
             // Update the status for related records in the eval_question table
             $evaluation->question()->update(['status' => 1]);
             $evaluation->update(['statuspub' => 1]);
+            $evaluation->update(['status' => 1]);
 
             return response()->json(['message' => 'Status updated successfully']);
         }
