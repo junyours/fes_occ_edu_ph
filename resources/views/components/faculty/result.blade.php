@@ -225,6 +225,42 @@
                     </div>
                 </div>
             </div>
+            <div class="col-md-8" style="margin-top: 20px;">
+                <div class="box">
+                    <div class="analytics card-body px-0 pt-0 pb-2">
+                    <div class="card-header" style="margin-bottom: 10px;">
+                            <h6>Average Per Section</h6>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="meanSection"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4" style="margin-top: 20px;">
+                <div class="box">
+                    <div class="analytics card-body px-0 pt-0 pb-2">
+                        <div class="card-header" style="margin-bottom: 10px;">
+                            <h6>Number of Students Entry</h6>
+                        </div>
+                        <div class="chart-container d-flex justify-content-center align-items-center">
+                            <div class="circle">
+                                {{ $countStudent }}
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="card-header" style="margin-bottom: 30px;">
+                            <h6>Transactions</h6>
+                        </div>
+                        <div class="chart-container">
+                            <div class="trans">
+                                <strong>See here the transactions 👉</strong>
+                                <a href="{{ route('transactions', ['facultyName' => $facultyId, 'subjectName' => $subjectId]) }}">Click Me</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="box" style="margin-top: 20px;">
@@ -272,58 +308,83 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-    // Convert the criteriaMean collection to array
-    var criteriaMeanArray = @json($criteriaMean->toArray());
+var criteriaMeanArray = @json($criteriaMean->toArray());
 
-    // Get the criteria names, their mean values, and interpretations
-    var criteriaData = Object.entries(criteriaMeanArray);
+var criteriaData = Object.entries(criteriaMeanArray);
 
-    function getRandomColor() {
-        var letters = '0123456789ABCDEF';
-        var color = '#';
-        for (var i = 0; i < 6; i++) {
-            color += letters[Math.floor(Math.random() * 16)];
-        }
-        return color;
+function getRandomColor() {
+    var letters = '0123456789ABCDEF';
+    var color = '#';
+    for (var i = 0; i < 6; i++) {
+        color += letters[Math.floor(Math.random() * 16)];
     }
+    return color;
+}
 
-    // Pie chart data
-    var pieChartData = {
-        labels: criteriaData.map(entry => entry[0]),
-        datasets: [{
-            data: criteriaData.map(entry => entry[1]),
-            backgroundColor: criteriaData.map(entry => getRandomColor()),
-            borderColor: 'rgba(255, 255, 255, 1)',
-            borderWidth: 5,
-        }]
-    };
+// Pie chart data
+var pieChartData = {
+    labels: criteriaData.map(entry => entry[0]),
+    datasets: [{
+        data: criteriaData.map(entry => entry[1]),
+        backgroundColor: criteriaData.map(entry => getRandomColor()),
+        borderColor: 'rgba(255, 255, 255, 1)',
+        borderWidth: 5,
+    }]
+};
 
-    // Pie chart options
-    var pieChartOptions = {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-            legend: {
-                position: 'left',
-                align: 'end',
-                labels: {
-                    boxWidth: 20, 
-                },
-            }
+var pieChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+        legend: {
+            position: 'left',
+            align: 'end',
+            labels: {
+                boxWidth: 20, 
+            },
         }
-    };
+    }
+};
 
-    // Get the canvas element
-    var ctx = document.getElementById('myPieChart').getContext('2d');
+var ctx = document.getElementById('myPieChart').getContext('2d');
 
-    // Create the pie chart
-    var myPieChart = new Chart(ctx, {
-        type: 'pie',
-        data: pieChartData,
-        options: pieChartOptions
-    });
+var myPieChart = new Chart(ctx, {
+    type: 'pie',
+    data: pieChartData,
+    options: pieChartOptions
+});
 </script>
 
+
+<script>
+var sectionMeans = {!! json_encode($sectionMeans) !!};
+var sectionLabels = {!! json_encode($sectionLabels) !!};
+
+var ctxBar = document.getElementById('meanSection').getContext('2d');
+var sectionMeanChart = new Chart(ctxBar, {
+    type: 'bar',
+    data: {
+        labels: sectionLabels,
+        datasets: [{
+            label: 'Section',
+            data: sectionMeans,
+            backgroundColor: sectionLabels.map(entry => getRandomColor()),
+            borderWidth: 2,
+        }]
+    },
+    options: {
+        scales: {
+            x: {
+                beginAtZero: true
+            },
+            y: {
+                beginAtZero: true,
+                reverse: false,
+            }
+        }
+    }
+});
+</script>
 
 @endsection
 

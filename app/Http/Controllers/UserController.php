@@ -65,7 +65,7 @@ class UserController extends Controller
     {
         $request->validate([
             'current_password' => 'required',
-            'newpassword' => 'required|confirmed|min:12',
+            'newpassword' => 'required|confirmed|min:8',
         ]);
     
         $user = Auth::user();
@@ -86,7 +86,7 @@ class UserController extends Controller
     {
         $request->validate([
             'current_password' => 'required',
-            'newpassword' => 'required|confirmed|min:12',
+            'newpassword' => 'required|confirmed|min:8',
         ]);
     
         $user = Auth::user();

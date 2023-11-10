@@ -19,12 +19,12 @@ class ReportController extends Controller
      */
 
      private function compressComment($comment)
-{
-    // Split the comment into words
-    $words = preg_split('/\s+/', $comment);
+    {
+        // Split the comment into words
+        $words = preg_split('/\s+/', $comment);
 
-    return $words;
-}
+        return $words;
+    }
 
     public function index($facultyName, $subjectName)
     {
@@ -103,6 +103,37 @@ class ReportController extends Controller
 
         $overallMean = $numQuestions > 0 ? $totalMean / $numQuestions : 0; //Question (i used this one)
 
+        $sectionMeans = DB::table('answers')
+            ->select('class_list.section', DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
+            ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.subject', $subjectId)
+            ->where('evaluation.status', 1)
+            ->groupBy('class_list.section')
+            ->get();
+
+        // Calculate the mean for each section
+        $sectionMeans = $sectionMeans->groupBy('section')
+            ->map(function ($groupedItems) {
+                return $groupedItems->avg('Mean');
+            });
+
+        $sectionLabels = $sectionMeans->keys()->all();
+
+        $studentSubmission = DB::table('answers')
+            ->select(DB::raw('COUNT(class_list.id_no) AS noOfStudents'))
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.subject', $subjectId)
+            ->where('evaluation.status', 1)
+            ->groupBy('class_list.id_no')
+            ->get();
+            
+        $countStudent = $studentSubmission->count();
+
 
         $comments = DB::table('comments')
         ->select('comment')
@@ -130,8 +161,66 @@ class ReportController extends Controller
             }
         }
 
+ 
+    return view('components.faculty.result', compact('facultyId', 'subjectId', 'reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'comments', 'sentiments', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent'));
+}
 
-    // // Extract and combine repeated words from all comments
+
+    
+    public function nonSubmitted()
+    {
+
+        $non_submitted = DB::table('student_list as sl')
+        ->leftJoin('restriction_list as rl', 'sl.student_id', '=', 'rl.student_id')
+        ->leftJoin('subjects as s', 'rl.subject_id', '=', 's.subject_id')
+        ->leftJoin('answers as a', 'rl.restriction_id', '=', 'a.restriction_id')
+        ->whereNull('a.answer_id')
+        ->groupBy('sl.stud_firstname', 'sl.stud_middlename', 'sl.stud_lastname')
+        ->select('sl.stud_firstname', 'sl.stud_middlename', 'sl.stud_lastname', DB::raw("GROUP_CONCAT(s.subject_code, ' - ', s.subject_name) as subjects"))
+        ->get();
+
+        return view('components.report.non_submitted', compact('non_submitted'));
+    }
+
+    public function submitted()
+    {
+        $lists = DB::table('class_list')
+            ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
+            ->leftJoin('answers', function ($join) {
+                $join->on('class_list.cl_id', '=', 'answers.cl_id');
+            })
+            ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
+            ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->havingRaw('total_subjects = answered_subjects')
+            ->get();
+        
+        return view('components.report.view_liststud', compact('lists'));
+    }
+
+
+    public function exportPdf(Request $request)
+    {
+        $lists = DB::table('class_list')
+            ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
+            ->leftJoin('answers', function ($join) {
+                $join->on('class_list.cl_id', '=', 'answers.cl_id');
+            })
+            ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
+            ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->havingRaw('total_subjects = answered_subjects')
+            ->get();
+
+        $pdf = PDF::loadView('components.report.export_submitted', compact('lists'));
+
+        return $pdf->download('exported_data.pdf');
+    }
+    
+}
+
+
+// // Extract and combine repeated words from all comments
     // $allWords = [];
     // foreach ($comments as $comment) {
     //     $words = $this->compressComment($comment->comment);
@@ -154,61 +243,3 @@ class ReportController extends Controller
     //         // The comment is neutral or mixed
     //     }
     // }
- 
-    return view('components.faculty.result', compact('reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'comments', 'sentiments', 'criteriaLabels'));
-}
-
-
-    
-    public function nonSubmitted()
-    {
-
-        $non_submitted = DB::table('student_list as sl')
-        ->leftJoin('restriction_list as rl', 'sl.student_id', '=', 'rl.student_id')
-        ->leftJoin('subjects as s', 'rl.subject_id', '=', 's.subject_id')
-        ->leftJoin('answers as a', 'rl.restriction_id', '=', 'a.restriction_id')
-        ->whereNull('a.answer_id')
-        ->groupBy('sl.stud_firstname', 'sl.stud_middlename', 'sl.stud_lastname')
-        ->select('sl.stud_firstname', 'sl.stud_middlename', 'sl.stud_lastname', DB::raw("GROUP_CONCAT(s.subject_code, ' - ', s.subject_name) as subjects"))
-        ->get();
-    
-    
-
-        return view('components.report.non_submitted', compact('non_submitted'));
-    }
-
-    public function submitted()
-    {
-        $lists = DB::table('class_list')
-            ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
-            ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
-            ->leftJoin('answers', function ($join) {
-                $join->on('class_list.cl_id', '=', 'answers.cl_id');
-            })
-            ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
-            ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
-            ->havingRaw('total_subjects = answered_subjects')
-            ->get();
-        
-        return view('components.report.view_liststud', compact('lists'));
-    }
-
-    public function exportPdf(Request $request)
-    {
-        $lists = DB::table('class_list')
-            ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
-            ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
-            ->leftJoin('answers', function ($join) {
-                $join->on('class_list.cl_id', '=', 'answers.cl_id');
-            })
-            ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
-            ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
-            ->havingRaw('total_subjects = answered_subjects')
-            ->get();
-
-        $pdf = PDF::loadView('components.report.export_submitted', compact('lists'));
-
-        return $pdf->download('exported_data.pdf');
-    }
-    
-}

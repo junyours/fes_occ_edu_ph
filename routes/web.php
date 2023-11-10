@@ -66,8 +66,11 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::put('/faculty/{faculty}', [FacultyController::class, 'update'])->name('faculties.update');
     Route::get('/faculty/{faculty}/archive', [FacultyController::class, 'archive'])->name('faculties.archive');
     Route::get('/faculty/subjects/{faculty}/{program}', [FacultyController::class, 'showSubjects'])->name('faculty.subjects');
+    Route::get('/transaction-list/{facultyName}/{subjectName}', [FacultyController::class, 'transaction'])->name('transactions');
+    Route::get('/transaction/{transactionNum}', [FacultyController::class, 'transDetails'])->name('transaction.details');
     //STUDENT
     Route::get('/student', [StudentController::class, 'index'])->name('students.index');
+    Route::put('/student/{stud_id}', [StudentController::class, 'update'])->name('students.update');
     //REPORT
     Route::get('/report/{facultyName}/{subjectName}', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/submitted', [ReportController::class, 'submitted'])->name('list');
@@ -95,7 +98,6 @@ Route::middleware(['auth', 'role:Student'])->group(function () {
     Route::get('/eval', [StudEvalController::class, 'index'])->name('studeval.index');
     //Route::get('/faculty-details', [StudEvalController::class, 'facultyDetails'])->name('eval.faculty');
 
-    
     Route::get('/eval_questionnaire/{evaluation}/{faculty}/{sub}', [StudEvalQuestController::class, 'index'])->name('eval.index');
     Route::get('/done-eval', [StudEvalQuestController::class, 'done'])->name('done');
     Route::post('/submit_evaluation', [StudEvalQuestController::class, 'submitEvaluation'])->name('submit_evaluation');

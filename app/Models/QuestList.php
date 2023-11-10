@@ -41,4 +41,9 @@ class QuestList extends Model
     {
         return $this->belongsTo(Category::class, 'criteria_id');
     }
+
+    public function answers()
+    {
+        return $this->hasMany(Answer::class, 'question_id', 'question_id');
+    }
 }

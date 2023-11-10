@@ -209,7 +209,7 @@
     </div>
 </div>
 
-<!-- EDIT DEPARTMENT MODAL -->
+<!-- EDIT EVALUATION MODAL -->
 <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">

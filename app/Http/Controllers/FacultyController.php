@@ -6,7 +6,10 @@ use App\Models\Faculty;
 use App\Models\Department;
 use App\Models\Subject;
 use App\Models\ClassList;
+use App\Models\QuestList;
+use App\Models\Answer;
 use Illuminate\Http\Request;
+use DB;
 
 class FacultyController extends Controller
 {
@@ -117,6 +120,50 @@ class FacultyController extends Controller
             ->get();
 
         return view('components.faculty.subload', ['faculty' => $faculty, 'program' => $program, 'subjects' => $subjects]);
+    }
+
+
+    public function transaction($facultyName, $subjectName)
+    {
+        $faculty = ClassList::where('faculty', $facultyName)
+        ->first();
+
+        $subject = ClassList::where('subject', $subjectName)
+        ->first();
+
+        if (!$faculty || $subject) {
+            // Handle the case where the faculty and subject is not found
+        }
+
+        $facultyId = $faculty->faculty;
+        $subjectId = $subject->subject;
+
+        $transactions = DB::table('answers')
+            ->select('answers.transaction_number')
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.subject', $subjectId)
+            ->where('evaluation.status', 1)
+            ->groupBy('answers.transaction_number')
+            ->get();
+
+
+        return view('components.faculty.transaction', ['transactions' => $transactions]);
+    }
+
+    public function transDetails($transactionNum)
+    {
+        $details = DB::table('answers')
+            ->select('answers.transaction_number')
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->where('answers.transaction_number', $transactionNum)
+            ->where('evaluation.status', 1)
+            ->groupBy('answers.transaction_number')
+            ->first();
+
+        return view('components.faculty.trans_details', ['details' => $details]);
     }
 
         

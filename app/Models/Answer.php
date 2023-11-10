@@ -17,6 +17,7 @@ class Answer extends Model
         'cl_id',
         'question_id',
         'answer',
+        'transaction_number',
     ];
 
     public function restriction()

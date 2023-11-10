@@ -38,3 +38,15 @@ span {
 
     text-align: left;
 }
+
+.circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background-color: #3498db; /* You can change the background color */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white; /* You can change the text color */
+    font-size: 30px; /* You can change the font size */
+}

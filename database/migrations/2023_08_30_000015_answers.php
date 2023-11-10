@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('cl_id');
             $table->foreignId('question_id');
             $table->string('answer');
+            $table->string('transaction_number')->nullable();
             $table->timestamps();
 
             $table->foreign('cl_id')->references('cl_id')->on('class_list')->onDelete('cascade')->onUpdate('cascade');

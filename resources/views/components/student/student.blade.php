@@ -22,6 +22,7 @@
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Student Name</th>
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Email</th>
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Course</th>
+                        <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -32,12 +33,72 @@
                         <td class="text-center text-secondary text-s font-weight-bold">{{ $student->stud_lastname }}, {{ $student->stud_firstname }} {{ $student->stud_middlename }}</td>
                         <td class="text-center text-lowercase text-secondary text-s font-weight-bold">{{ $student->email_add }}</td>
                         <td class="text-center text-secondary text-s font-weight-bold">{{ $student->program }}</td>
+                        <td class="text-center text-secondary text-s font-weight-bold">
+                        <button type="button" class="btn btn-sm btn-rounded btn-outline-warning edit-student" data-toggle="modal" data-target="#editModal" data-id-number="{{ $student->id_no }}" data-first-name="{{ $student->stud_firstname }}" data-middle-name="{{ $student->stud_middlename }}" data-last-name="{{ $student->stud_lastname }}" data-email="{{ $student->email_add }}" title="Edit">
+                            <span class="btn-icon-center text-warning"></span>
+                            <i class="fa fa-pen color-danger"></i>
+                        </button>
+                        </td>
                         </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
         </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- EDIT EVALUATION MODAL -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Edit Department</h5>
+                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
+            </div>
+            <div class="alert alert-success" style="display: none; width: 100%;">
+                <!-- Success message-->
+            </div>
+
+            <div class="alert alert-danger" style="display: none; width: 100%;">
+                <!-- Error message-->
+            </div>
+            <div class="modal-body">
+                <form id="editForm" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="id_no" id="edit-id-number">
+                    <div class="mb-3">
+                        <label for="edit-id-no" class="col-form-label">ID Number:</label>
+                        <input type="text" class="form-control" id="edit-id-no" name="id_no" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-first-name" class="col-form-label">First Name:</label>
+                        <input type="text" class="form-control" id="edit-first-name" name="stud_firstname" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-middle-name" class="col-form-label">Middle Name:</label>
+                        <input type="text" class="form-control" id="edit-middle-name" name="stud_middlename" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-last-name" class="col-form-label">Last Name:</label>
+                        <input type="text" class="form-control" id="edit-last-name" name="stud_lastname" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-email" class="col-form-label">Email:</label>
+                        <input type="text" class="form-control" id="edit-email" name="email_add" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary" id="editBtn">
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span> 
+                            Update
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </div>
@@ -56,6 +117,54 @@
             "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 50%; height: 50%; justify-content: center;'>"
     }
 });
+
+// Add click event listener for edit button
+$('.edit-student').on('click', function () {
+    const studId = $(this).data('id-number');
+    const firstName = $(this).data('first-name');
+    const middleName = $(this).data('middle-name');
+    const lastName = $(this).data('last-name');
+    const email = $(this).data('email');
+
+    // Populate form fields with selected student's data
+    $('#edit-id-number').val(studId);
+    $('#edit-id-no').val(studId);
+    $('#edit-first-name').val(firstName);
+    $('#edit-middle-name').val(middleName);
+    $('#edit-last-name').val(lastName);
+    $('#edit-email').val(email);
+    // Populate other form fields with data
+
+    // Show the modal
+    $('#editModal').modal('show');
+});
+
+    // Add submit event listener for the update form
+    $('#editForm').on('submit', function (e) {
+        e.preventDefault();
+
+        $('#editBtn .spinner-border').show();
+
+        // Submit the form via AJAX
+        $.ajax({
+            type: 'POST',
+            url: '{{ route('students.update', ['stud_id' => '__id_no__']) }}'.replace('__id_no__', $('#edit-id-number').val()),
+            data: $(this).serialize(),
+            success: function (response) {
+                $('#editBtn .spinner-border').hide();
+                $(".alert-success").show().html("Student Details updated successfully!");
+                setTimeout(function () {
+                // Redirect to the actual page
+                window.location.href = '/student';
+            }, 1000);
+            },
+            error: function (error) {
+                console.error(error);
+                $('#editBtn .spinner-border').hide();
+                $(".alert-danger").show().html('Error updating student details');
+            }
+        });
     });
+});
 </script>
 @endsection

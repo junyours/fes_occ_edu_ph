@@ -45,6 +45,8 @@ class StudEvalQuestController extends Controller
         'comment' => 'nullable|string|max:255',
     ]);
 
+    $transactionNum = 'NMB-EVAL-' . uniqid();
+
     // Get the restriction ID from the form data
     $restrictionId = $request->input('cl_id');
     $comment = $validatedData['comment'];
@@ -72,6 +74,7 @@ class StudEvalQuestController extends Controller
             'cl_id' => $restrictionId,
             'question_id' => $questionId,
             'answer' => $rating,
+            'transaction_number' => $transactionNum,
         ]);
     }
 
