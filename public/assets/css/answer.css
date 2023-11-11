@@ -1,0 +1,487 @@
+/* Default styles for larger screens */
+.container {
+    padding: 15px;
+    background-color: white;
+    border-radius: 10px;
+}
+
+.info {
+    font-family: Arial, sans-serif;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+}
+
+h6 {
+    margin: 0;
+    padding: 10px;
+}
+
+.rating{
+    background-color: white;
+}
+
+p{
+    margin-top: 10px;
+    margin-left: 100px;
+    margin-right: 100px;
+}
+
+h5{
+    font-size: 15px;
+    margin-left: 50px;
+    margin-right: 50px;
+}
+
+
+.criterias {
+    margin-top: 5px;
+}
+
+.criteria-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: rgb(199, 196, 196);
+}
+
+.criteria-label {
+    flex: 1;
+    font-weight: bold;
+    color: black;
+    margin-left: 10px;
+}
+
+.number {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end; /* Align numbers to the right side */
+    font-weight: bold;
+    font-size: 15px; /* Adjust font size for numbers */
+    color: black;
+}
+
+.number span {
+    margin-bottom: 1px; /* Add spacing between numbers */
+    margin-right: 54px;
+}
+
+.question-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-right: 15px;
+    margin-bottom: 5px;
+    width: 100%;
+}
+
+.question-text {
+    flex: 1;
+    margin-right: 5px;
+    margin-left: 10px;
+}
+
+.radio-buttons {
+    display: flex;
+    align-items: center;
+}
+
+.radio-buttons label {
+    display: inline-block;
+    margin-right: 44.5px;
+    position: relative;
+}
+
+.radio-buttons input[type="radio"] {
+    margin-top: 10px;
+    width: 19px; /* Adjust the width as needed */
+    height: 15px; /* Adjust the height as needed */
+}
+
+.questions ul li {
+    border-bottom: 1px solid #ccc; /* Adjust the color and thickness as needed */
+    margin-bottom: 5px; /* Add some margin between questions */
+    margin-left: 20px;
+    width: 98%;
+}
+
+.questions ul{
+    margin-left: -25px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    margin-right: 20px; /* Adjust the spacing between labels and values */
+}
+
+h6 {
+    margin: 0;
+    font-weight: bold;
+}
+
+span {
+    margin-left: 0px; /* Adjust the spacing between labels and values */
+}
+
+.instruction{
+    margin-top: -15px; 
+    margin-left: -80px;
+    margin-right: -30px;
+}
+
+.rating_container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: rgb(153, 207, 247);
+    margin-bottom: 10px;
+    border-radius: 10px;
+}
+
+.ratings {
+    display: flex;
+    align-items: center;
+    margin-right: 20px; /* Adjust the spacing between labels and values */
+}
+
+.modal-confirm {		
+	color: #636363;
+	width: 400px;
+}
+.modal-confirm .modal-content {
+	padding: 20px;
+	border-radius: 5px;
+	border: none;
+	text-align: center;
+	font-size: 14px;
+}
+.modal-confirm .modal-header {
+	border-bottom: none;   
+	position: relative;
+}
+.modal-confirm h4 {
+	text-align: center;
+	font-size: 26px;
+	margin: 30px 0 -10px;
+}
+.modal-confirm .close {
+	position: absolute;
+	top: -5px;
+	right: -2px;
+}
+.modal-confirm .modal-body {
+	color: #999;
+}
+.modal-confirm .modal-footer {
+	border: none;
+	text-align: center;		
+	border-radius: 5px;
+	font-size: 13px;
+	padding: 10px 15px 25px;
+}
+.modal-confirm .modal-footer a {
+	color: #999;
+}		
+.modal-confirm .icon-box {
+	width: 80px;
+	height: 80px;
+	margin: 0 auto;
+	border-radius: 50%;
+	z-index: 9;
+	text-align: center;
+	border: 3px solid #4af773;
+}
+.modal-confirm .icon-box i {
+	color: #4af773;
+	font-size: 46px;
+	display: inline-block;
+	margin-top: 1px;
+}
+.modal-confirm .btn, .modal-confirm .btn:active {
+	color: #fff;
+	border-radius: 4px;
+	background: #60c7c1;
+	text-decoration: none;
+	transition: all 0.4s;
+	line-height: normal;
+	min-width: 120px;
+	border: none;
+	min-height: 40px;
+	border-radius: 3px;
+	margin: 0 5px;
+}
+.modal-confirm .btn-secondary {
+	background: #c1c1c1;
+}
+.modal-confirm .btn-secondary:hover, .modal-confirm .btn-secondary:focus {
+	background: #a8a8a8;
+}
+.modal-confirm .btn-danger {
+	background: #4af773;
+}
+.modal-confirm .btn-danger:hover, .modal-confirm .btn-danger:focus {
+	background: #4af773;
+}
+.trigger-btn {
+	display: inline-block;
+	margin: 100px auto;
+}
+
+.box {
+    border: 1px solid #ccc;
+    margin-left: 20%;
+    border-radius: 10px; 
+    margin-top: 5%;
+
+}
+
+
+@media (max-width: 768px) {
+    .container {
+        padding: 0px;
+    }
+
+    .criteria-content {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        justify-content: space-between;
+        background-color: rgb(199, 196, 196);
+    }
+
+    .criteria-label {
+        font-size: 12px; /* Adjust font size for criteria labels */
+    }
+
+    .number {
+        display: flex;
+        flex-direction: row;
+        font-weight: bold;
+        color: black;
+        margin-left: 110px;
+    }
+
+    .number span {
+        font-size: 10px;
+        margin-right: 125px;
+    }
+
+    .question-item {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        margin-bottom: 5px;
+        margin-top: 5px;
+        width: 100%;
+    }
+
+    .question-text {
+        font-size: 12px; /* Adjust font size for question text */
+    }
+
+    .radio-buttons {
+        display: flex;
+        align-items: center;
+        margin-left: 100px;
+    }
+
+    .radio-buttons label {
+        margin-right: 118px; /* Reduce spacing between radio labels */
+    }
+
+    .radio-buttons input[type="radio"] {
+        margin: 0;
+        width: auto; /* Adjust the width of radio buttons */
+        height: auto; /* Adjust the height of radio buttons */
+    }
+
+    .questions ul li {
+        margin-bottom: 3px; /* Reduce margin between questions */
+    }
+
+    .card-header {
+        flex-direction: column; /* Stack header items for smaller screens */
+        align-items: flex-start;
+        margin-bottom: 10px;
+    }
+
+    .detail-item {
+        margin-right: 0;
+    }
+
+    .rating_container {
+        display: flex;
+        justify-content: space-between;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 10px;
+        margin-top: 5px;
+        border-radius: 10px;
+    }
+
+    .ratings {
+        margin-right: 5px; /* Reduce spacing between ratings */
+        font-size: 10px;
+    }
+
+    .ratings h6{
+        font-size: 10px;
+    }
+
+    .modal-confirm {
+        width: 100%; /* Make the modal full-width for small screens */
+    }
+
+    .modal-confirm .modal-content {
+        padding: 10px;
+    }
+
+    .comment-section {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .comment-section h6 {
+        font-size: 14px;
+    }
+
+    .comment-section textarea {
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    .gif-header img{
+        width: 150%;
+    }
+}
+
+@media (max-width: 568px) {
+    .container {
+        padding: 0px;
+    }
+
+    .criteria-content {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        justify-content: space-between;
+        background-color: rgb(199, 196, 196);
+    }
+
+    .criteria-label {
+        font-size: 12px; /* Adjust font size for criteria labels */
+    }
+
+    .number {
+        display: flex;
+        flex-direction: row;
+        font-weight: bold;
+        color: black;
+        margin-left: 45px;
+    }
+
+    .number span {
+        font-size: 10px;
+        margin-right: 55px;
+    }
+
+    .question-item {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        margin-bottom: 5px;
+        margin-top: 5px;
+        width: 100%;
+    }
+
+    .question-text {
+        font-size: 12px; /* Adjust font size for question text */
+    }
+
+    .radio-buttons {
+        display: flex;
+        align-items: center;
+        margin-left: 35px;
+    }
+
+    .radio-buttons label {
+        margin-right: 50px; /* Reduce spacing between radio labels */
+    }
+
+    .radio-buttons input[type="radio"] {
+        margin: 0;
+        width: auto; /* Adjust the width of radio buttons */
+        height: auto; /* Adjust the height of radio buttons */
+    }
+
+    .questions ul li {
+        margin-bottom: 3px; /* Reduce margin between questions */
+    }
+
+    .card-header {
+        flex-direction: column; /* Stack header items for smaller screens */
+        align-items: flex-start;
+        margin-bottom: 10px;
+        align-items: center;
+    }
+
+    .detail-item {
+        margin-right: 0;
+    }
+
+    .rating_container {
+        display: flex;
+        justify-content: space-between;
+        flex-direction: column;
+        align-items: center;
+        border-radius: 10px;
+    }
+
+    .ratings {
+        margin-right: 5px; /* Reduce spacing between ratings */
+        font-size: 10px;
+        margin-top: -5px;
+        margin-bottom: -5px;
+    }
+
+    .ratings h6{
+        font-size: 10px;
+    }
+
+    .modal-confirm {
+        width: 100%; /* Make the modal full-width for small screens */
+    }
+
+    .modal-confirm .modal-content {
+        padding: 10px;
+    }
+
+    .comment-section {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .comment-section h6 {
+        font-size: 14px;
+    }
+
+    .comment-section textarea {
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    .gif-header img{
+        width: 100%;
+    }
+}

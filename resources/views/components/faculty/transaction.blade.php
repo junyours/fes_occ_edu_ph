@@ -13,11 +13,22 @@
                         <p style="font-size: 13px;"><strong>NOTE: </strong>Click the transaction number to view its details.</p>
                     </div>
                     <div class="row">
-                        @foreach($transactions as $transaction)
-                        <div class="col-md-4" style="margin-top: 15px;">
-                            <p class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7"><a href="{{ route('transaction.details', ['transactionNum' => $transaction->transaction_number]) }}">NMB-EVAL-{{ $transaction->transaction_number }}</a></p>
+                        @forelse ($transactions as $transaction)
+                            <div class="col-md-4" style="margin-top: 15px;">
+                                <p class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7">
+                                    <a href="{{ route('transaction.details', ['transactionNum' => $transaction->transaction_number]) }}">
+                                        NMB-EVAL-{{ $transaction->transaction_number }}
+                                    </a>
+                                </p>
+                                <!-- Add other transaction details here if needed -->
+                            </div>
+                        @empty
+                        <div class="row d-flex align-items-center justify-content-center">
+                            <div class="col-md-4" style="margin-top: 10px;">
+                                <img src="{{ asset('assets/images/nodata.jpg') }}" alt="No Data" style="width: 100%; height: 100%;">
+                            </div>
                         </div>
-                        @endforeach
+                        @endforelse
                     </div>
                 </div>
             </div>

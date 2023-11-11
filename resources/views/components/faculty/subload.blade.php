@@ -40,13 +40,62 @@
             </div>
         </div>
     </div>
-    <div class="col-lg-12" style="margin-top: 20px;">
-        <div class="card">
-            <div class="card-header pb-0" style="margin-bottom: 20px;">
-                <h6>Overview</h6>
+    <div class="row">
+        <div class="col-md-6" style="margin-top: 20px;">
+            <div class="card">
+                <div class="card-header pb-0" style="margin-bottom: 20px;">
+                    <h6>Mean Per Subject</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="pieChart" width="400" height="300"></canvas>
+                </div>
             </div>
-            <div class="card-body">
-                <canvas id="sectionLineChart" width="400" height="200"></canvas>
+        </div>
+        <div class="col-md-6" style="margin-top: 20px;">
+            <div class="card">
+                <div class="card-header pb-0" style="margin-bottom: 20px;">
+                    <h6>Subject Tabulation</h6>
+                </div>
+                <div class="card-body">
+                        <div class="table card-body px-0 pt-0 pb-2">
+                            <div class="mean-table">
+                                <table class="table table-bordered" style="margin-top: 20px;">
+                                    <thead>
+                                        <tr class="table-secondary">
+                                            <th class="text-center" scope="col">Subject</th>
+                                            <th class="text-center" scope="col">Mean</th>
+                                            <th class="text-center" scope="col">Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($meanPerSub as $subject)
+                                            <tr>
+                                                <td class="table-info" style="font-weight: bold;">{{ $subject->subject }}</td>
+                                                <td class="text-center" style="font-weight: bold; color: red;">
+                                                    {{ number_format($subject->Mean, 2) }}
+                                                </td>
+                                                <td class="text-center" style="font-weight: bold; color: red;">
+                                                @if ($subject->Mean >= 4.21 && $subject->Mean <= 5.00)
+                                                    This subject is excelling brilliantly!
+                                                @elseif ($subject->Mean >= 3.41 && $subject->Mean <= 4.20)
+                                                    This subject is performing very well!
+                                                @elseif ($subject->Mean >= 2.61 && $subject->Mean <= 3.40)
+                                                    This subject is doing a good job!
+                                                @elseif ($subject->Mean >= 1.81 && $subject->Mean <= 2.60)
+                                                    This subject is showing improvement!
+                                                @elseif ($subject->Mean >= 1.00 && $subject->Mean <= 1.80)
+                                                    This subject has areas for improvement, keep working!
+                                                @else
+                                                    Invalid Range
+                                                @endif
+                                            </td>
+                                            </tr>
+                                        
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                </div>
             </div>
         </div>
     </div>
@@ -106,6 +155,47 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+<script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Extract data for labels and means
+            var subjects = @json($meanPerSub->pluck('subject')->toArray());
+            var means = @json($meanPerSub->pluck('Mean')->toArray());
 
-
+            // Create a regular pie chart
+            var ctx = document.getElementById('pieChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: subjects,
+                    datasets: [{
+                        data: means,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.6)',
+                            'rgba(54, 162, 235, 0.6)',
+                            'rgba(255, 206, 86, 0.6)',
+                            'rgba(75, 192, 192, 0.6)',
+                            'rgba(153, 102, 255, 0.6)',
+                        ],
+                        hoverBackgroundColor: [
+                            'rgba(255, 99, 132, 0.8)',
+                            'rgba(54, 162, 235, 0.8)',
+                            'rgba(255, 206, 86, 0.8)',
+                            'rgba(75, 192, 192, 0.8)',
+                            'rgba(153, 102, 255, 0.8)',
+                        ],
+                    }]
+                },
+                options: {
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                        },
+                    },
+                    responsive: true,
+                    maintainAspectRatio: false,
+                }
+            });
+        });
+    </script>
 @endsection

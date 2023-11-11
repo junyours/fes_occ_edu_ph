@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Faculty;
 use App\Models\Department;
-use App\Models\Subject;
+use App\Models\Comment;
 use App\Models\ClassList;
 use App\Models\QuestList;
 use App\Models\Answer;
@@ -119,7 +119,18 @@ class FacultyController extends Controller
             ->groupBy('class_list.faculty', 'class_list.program', 'class_list.subject')
             ->get();
 
-        return view('components.faculty.subload', ['faculty' => $faculty, 'program' => $program, 'subjects' => $subjects]);
+        $meanPerSub = DB::table('answers')
+            ->select('class_list.subject', 
+            DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->where('class_list.faculty', $faculty)
+            ->where('class_list.program', $program)
+            ->where('evaluation.status', 1)
+            ->groupBy('class_list.subject')
+            ->get();
+
+        return view('components.faculty.subload', ['faculty' => $faculty, 'program' => $program, 'subjects' => $subjects, 'meanPerSub' => $meanPerSub]);
     }
 
 
@@ -163,7 +174,13 @@ class FacultyController extends Controller
             ->groupBy('answers.transaction_number')
             ->first();
 
-        return view('components.faculty.trans_details', ['details' => $details]);
+
+        $datas = QuestList::join('answers', 'eval_question.question_id', '=', 'answers.question_id')->where('answers.transaction_number', $transactionNum)->get();
+
+        $comments = Comment::whereIn('cl_id', $datas->pluck('cl_id'))->get();
+
+
+        return view('components.faculty.trans_details', ['details' => $details], compact('datas', 'comments'));
     }
 
         

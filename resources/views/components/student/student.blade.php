@@ -14,7 +14,7 @@
 </div>
     <div class="card-body px-0 pt-0 pb-2">
         <div class="table-responsive p-0">
-            <table class="table table-hover" id="table" style="width: 100%">
+            <table class="table table-hover" id="" style="width: 100%">
                 <thead>
                         <tr>
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
