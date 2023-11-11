@@ -44,9 +44,9 @@ class FacultyController extends Controller
         // $departments = Department::all();
 
         $faculties = ClassList::join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-            ->select('class_list.faculty', 'class_list.program')
+            ->select('class_list.faculty')
             ->where('evaluation.status', 1)
-            ->groupBy('class_list.faculty', 'class_list.program')
+            ->groupBy('class_list.faculty')
             ->orderBy('class_list.faculty')
             ->get();
 
@@ -109,15 +109,22 @@ class FacultyController extends Controller
             return redirect()->back()->with('success', 'Faculty archived successfully!');
         }
 
-        public function showSubjects($faculty, $program)
+        public function showSubjects($faculty)
     {
         $subjects = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
             ->select('class_list.faculty', 'class_list.program', 'class_list.subject')
-            ->where('class_list.program', $program)
             ->where('class_list.faculty', $faculty)
             ->where('evaluation.status', 1)
             ->groupBy('class_list.faculty', 'class_list.program', 'class_list.subject')
             ->get();
+
+        $sy = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->select('evaluation.school_year', 'evaluation.semester')
+            ->where('class_list.faculty', $faculty)
+            ->where('evaluation.status', 1)
+            ->groupBy('evaluation.school_year', 'evaluation.semester')
+            ->get();
+ 
 
         $meanPerSub = DB::table('answers')
             ->select('class_list.subject', 
@@ -125,12 +132,11 @@ class FacultyController extends Controller
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
             ->where('class_list.faculty', $faculty)
-            ->where('class_list.program', $program)
             ->where('evaluation.status', 1)
             ->groupBy('class_list.subject')
             ->get();
 
-        return view('components.faculty.subload', ['faculty' => $faculty, 'program' => $program, 'subjects' => $subjects, 'meanPerSub' => $meanPerSub]);
+        return view('components.faculty.subload', ['faculty' => $faculty, 'subjects' => $subjects, 'meanPerSub' => $meanPerSub, 'sy' => $sy]);
     }
 
 

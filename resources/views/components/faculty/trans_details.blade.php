@@ -10,7 +10,7 @@
             <div class="card-header" style="margin-bottom: 20px;">
                 <div class="detail-item" style="margin-bottom: -10px;">
                     <h6>Transaction Number:</h6>
-                    <span style="margin-bottom: 10px; font-weight: bold;">{{ $details->transaction_number }}</span>
+                    <span class="text-uppercase" style="margin-bottom: 10px; font-weight: bold;">{{ $details->transaction_number }}</span>
                 </div>
             </div>
 

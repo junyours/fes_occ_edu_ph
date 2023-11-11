@@ -65,7 +65,7 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::post('/faculty', [FacultyController::class, 'store'])->name('faculties.store');
     Route::put('/faculty/{faculty}', [FacultyController::class, 'update'])->name('faculties.update');
     Route::get('/faculty/{faculty}/archive', [FacultyController::class, 'archive'])->name('faculties.archive');
-    Route::get('/faculty/subjects/{faculty}/{program}', [FacultyController::class, 'showSubjects'])->name('faculty.subjects');
+    Route::get('/faculty/subjects/{faculty}', [FacultyController::class, 'showSubjects'])->name('faculty.subjects');
     Route::get('/transaction-list/{facultyName}/{subjectName}', [FacultyController::class, 'transaction'])->name('transactions');
     Route::get('/transaction/{transactionNum}', [FacultyController::class, 'transDetails'])->name('transaction.details');
     //STUDENT
@@ -74,6 +74,7 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     //REPORT
     Route::get('/report/{facultyName}/{subjectName}', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/submitted', [ReportController::class, 'submitted'])->name('list');
+    Route::get('/nonsubmitted', [ReportController::class, 'nonSubmitted'])->name('nonSubmitted');
     Route::get('/export/pdf', [ReportController::class, 'exportPdf'])->name('export-pdf');
     // Route::get('/generate-pdf/{facultyName}/{middle}/{lastname}/{subjectcode}/{subjectName}', [ReportController::class, 'generatePDF'])->name('generate-pdf');
     //BIN

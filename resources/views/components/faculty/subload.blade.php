@@ -23,7 +23,6 @@
                                     <div class="col-xl-4 col-sm-4 border-right-1 prf-col">
                                         <div class="profile-name" style="margin-right: -50px;">
                                             <h4 class="text-primary">{{ $faculty }}</h4>
-                                            <p>{{ $program }}</p>
                                         </div>
                                     </div>
                                     <!-- <div class="col-xl-4 col-sm-4 border-right-1 prf-col">
@@ -41,7 +40,16 @@
         </div>
     </div>
     <div class="row">
-        <div class="col-md-6" style="margin-top: 20px;">
+        <div class="col-md-12" style="margin-top: 20px;">
+            <div class="card">
+                <div class="card-header pb-0">
+                @foreach($sy as $schoolyr)
+                    <h6><strong>Evaluation: </strong>{{ $schoolyr->school_year }} - {{ $schoolyr->semester }} Semester</h6>
+                @endforeach
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6" style="margin-top: 5px;">
             <div class="card">
                 <div class="card-header pb-0" style="margin-bottom: 20px;">
                     <h6>Mean Per Subject</h6>
@@ -51,9 +59,9 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-6" style="margin-top: 20px;">
+        <div class="col-md-6" style="margin-top: 5px;">
             <div class="card">
-                <div class="card-header pb-0" style="margin-bottom: 20px;">
+                <div class="card-header pb-0" style="margin-bottom: 10px;">
                     <h6>Subject Tabulation</h6>
                 </div>
                 <div class="card-body">
@@ -118,6 +126,7 @@
                                                     <tr>
                                                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
                                                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Subject</th>
+                                                        <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Department</th>
                                                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Action</th>
                                                     </tr>
                                                 </thead>
@@ -126,6 +135,7 @@
                                                     <tr>
                                                         <td class="text-center text-secondary text-s font-weight-bold">{{ $loop->iteration }}</td>
                                                         <td class="text-center text-uppercase text-secondary text-s font-weight-bold">{{ $subject->subject }}</td>
+                                                        <td class="text-center text-uppercase text-secondary text-s font-weight-bold">{{ $subject->program }}</td>
                                                         <td class="text-center text-secondary text-s font-weight-bold">
                                                         <a href="{{ route('reports.index', ['facultyName' => $subject->faculty,
                                                                 'subjectName' => $subject->subject]) }}" 

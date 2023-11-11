@@ -2,7 +2,7 @@
 
 @section('content')
 <link href="{{asset('assets/css/card.css')}}" rel="stylesheet">
-<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
 <!-- row -->
 <div class="container-fluid">
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4">
@@ -54,7 +54,7 @@
                 <div class="d-flex align-items-center">
                     <div>
                         <p class="mb-0 text-secondary" style="font-size: 14px;">Non-Submitted Evaluation</p>
-                        <a href=""><h4 class="my-1 text-danger">{{ $totalnonSubmitted }}</h4></a>
+                        <a href="{{ route('nonSubmitted') }}"><h4 class="my-1 text-danger">{{ $totalnonSubmitted }}</h4></a>
                     </div>
                     <div class="widgets-icons-2 rounded-circle bg-gradient-blooker text-white ms-auto"><i class="fa fa-users-slash"></i>
                     </div>
@@ -66,15 +66,26 @@
 </div>
     <!-- /# column -->
 </div>
+@if($evaluations)
 <div class="chart-container" style="margin-left: 30px; margin-right: 30px;">
     <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Insight (Ranking)</h4>
+                </div>
+                <div class="card-body">
+                    <canvas id="meanFacultyChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
         <div class="col-lg-6">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title">Number of Student in each courses Overview</h4>
+                    <h4 class="card-title">Enrolled Students</h4>
                 </div>
                 <div class="card-body">
-                    <div id="donut_chart_div" style="width: 100%; height: 400px;"></div>
+                    <canvas id="programChart" width="400" height="250"></canvas>
                 </div>
             </div>
         </div>
@@ -89,28 +100,88 @@
             </div>
         </div>
     </div>
+    @endif
 </div>
 </div>
+</div>
 
-<script type="text/javascript">
-    google.charts.load('current', { 'packages': ['corechart'] });
-    google.charts.setOnLoadCallback(drawChart);
+@endsection
 
-    function drawChart() {
-        var data = google.visualization.arrayToDataTable(<?php echo $jsonData; ?>);
 
-        var options = {
-            pieHole: 0.4,
-            slices: {
-                0: { color: 'yellow' },
-                1: { color: 'maroon' },
-                2: { color: 'blue' },
-            }
-        };
+@section('scripts')
 
-        var chart = new google.visualization.PieChart(document.getElementById('donut_chart_div'));
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-        chart.draw(data, options);
+<script>
+    // Extract data for labels and means
+    var faculties = @json($meanFac->pluck('faculty'));
+    var means = @json($meanFac->pluck('Mean'));
+
+    function getRandomColor() {
+        var letters = '0123456789ABCDEF';
+        var color = '#';
+        for (var i = 0; i < 6; i++) {
+            color += letters[Math.floor(Math.random() * 16)];
+        }
+        return color;
     }
+
+    // Create a bar chart
+    var ctx = document.getElementById('meanFacultyChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: faculties,
+            datasets: [{
+                label: 'Total Average',
+                data: means,
+                backgroundColor: faculties.map(entry => getRandomColor()),
+                borderWidth: 1
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+
+
+<script>
+    // Extract data for labels and student counts
+    var programs = @json($courses->pluck('program'));
+    var students = @json($courses->pluck('student'));
+
+    // Create an area chart
+    var ctx = document.getElementById('programChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: programs,
+            datasets: [{
+                label: 'Student Enrolled',
+                data: students,
+                backgroundColor: programs.map(entry => getRandomColor()),
+                borderWidth: 1,
+                fill: true,
+                pointRadius: 10
+            }]
+        },
+        options: {
+            scales: {
+                x: {
+                    type: 'category',
+                    labels: programs
+                },
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
 </script>
 @endsection

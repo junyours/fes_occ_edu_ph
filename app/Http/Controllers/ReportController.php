@@ -170,27 +170,37 @@ class ReportController extends Controller
     public function nonSubmitted()
     {
 
-        $non_submitted = DB::table('student_list as sl')
-        ->leftJoin('restriction_list as rl', 'sl.student_id', '=', 'rl.student_id')
-        ->leftJoin('subjects as s', 'rl.subject_id', '=', 's.subject_id')
-        ->leftJoin('answers as a', 'rl.restriction_id', '=', 'a.restriction_id')
-        ->whereNull('a.answer_id')
-        ->groupBy('sl.stud_firstname', 'sl.stud_middlename', 'sl.stud_lastname')
-        ->select('sl.stud_firstname', 'sl.stud_middlename', 'sl.stud_lastname', DB::raw("GROUP_CONCAT(s.subject_code, ' - ', s.subject_name) as subjects"))
-        ->get();
+        $non_submitted = DB::table('class_list')
+            ->select('id_no', 'program', 'section', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->selectRaw("GROUP_CONCAT(DISTINCT subject) as subjects_with_no_answer")
+            ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
+            ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
+            ->leftJoin('answers', 'class_list.cl_id', '=', 'answers.cl_id')
+            ->orderBy('stud_lastname')
+            ->groupBy('id_no', 'program', 'section', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->havingRaw('total_subjects > answered_subjects OR answered_subjects IS NULL')
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('answers')
+                    ->whereRaw('answers.cl_id = class_list.cl_id');
+            })
+            ->get();
 
-        return view('components.report.non_submitted', compact('non_submitted'));
+    
+    
+
+            return view('components.report.non_submitted', compact('non_submitted'));
     }
 
     public function submitted()
     {
         $lists = DB::table('class_list')
             ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
-            ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
+            ->selectRaw('COUNT(subject) as total_subjects')
             ->leftJoin('answers', function ($join) {
                 $join->on('class_list.cl_id', '=', 'answers.cl_id');
             })
-            ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
+            ->selectRaw('COUNT(answers.question_id) as answered_subjects')
             ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
             ->havingRaw('total_subjects = answered_subjects')
             ->get();
@@ -201,7 +211,7 @@ class ReportController extends Controller
 
     public function exportPdf(Request $request)
     {
-        $lists = DB::table('class_list')
+        $lists = DB::table('class_list') 
             ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
             ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
             ->leftJoin('answers', function ($join) {

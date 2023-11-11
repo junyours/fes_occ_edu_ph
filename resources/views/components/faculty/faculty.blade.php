@@ -40,7 +40,6 @@
                     <tr>
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Faculty Name</th>
-                        <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Department</th>  
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Action</th>
                     </tr>
                 </thead>
@@ -49,10 +48,9 @@
                         <tr>
                         <th scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $loop->iteration }}</th>
                         <td class="text-center text-secondary text-uppercase text-s font-weight-bold">{{ $faculty->faculty }}</td>
-                        <td class="text-center text-secondary text-uppercase text-s font-weight-bold">{{ $faculty->program }}</td>
                         <td class='text-center text-secondary text-s font-weight-bold'>
                         <a type="button" class="btn btn-sm btn-rounded btn-outline-info view-instructor"
-                            href="{{ route('faculty.subjects', ['faculty' => $faculty->faculty, 'program' => $faculty->program]) }}">
+                            href="{{ route('faculty.subjects', ['faculty' => $faculty->faculty]) }}">
                             <span class="btn-icon-center text-danger"></span>
                             <i class="fa fa-eye color-danger"></i>
                             </a>

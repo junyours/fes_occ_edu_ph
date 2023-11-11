@@ -241,7 +241,7 @@
                 <div class="box">
                     <div class="analytics card-body px-0 pt-0 pb-2">
                         <div class="card-header" style="margin-bottom: 10px;">
-                            <h6>Number of Students Entry</h6>
+                            <h6>Number of Evaluation Entry</h6>
                         </div>
                         <div class="chart-container d-flex justify-content-center align-items-center">
                             <div class="circle">
@@ -254,7 +254,7 @@
                         </div>
                         <div class="chart-container">
                             <div class="trans">
-                                <strong>See here the transactions 👉</strong>
+                                <strong>See here the transaction list 👉</strong>
                                 <a href="{{ route('transactions', ['facultyName' => $facultyId, 'subjectName' => $subjectId]) }}">Click Me</a>
                             </div>
                         </div>

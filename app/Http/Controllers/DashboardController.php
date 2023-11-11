@@ -18,11 +18,7 @@ class DashboardController extends Controller
     public function adminDashboard()
     {
 
-        //TOTAL STUDENT
-        // $totalStudent = DB::table('student_list')
-        // ->select(DB::raw('COUNT(student_list.student_id) AS totalStudent'))
-        // ->get();
-
+        $evaluations = Evaluation::where('status', 1)->first();
         $student = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
             ->select(DB::raw('COUNT(id_no) AS totalStudent'))
             ->where('evaluation.status', 1)
@@ -30,11 +26,6 @@ class DashboardController extends Controller
             ->get();
 
         $totalStudents = $student->count();
-
-        // //TOTAL FACULTY
-        // $totalFaculty = DB::table('faculty_list')
-        // ->select(DB::raw('COUNT(faculty_list.faculty_id) AS totalFaculty'))
-        // ->get();
 
 
         $faculty = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
@@ -47,40 +38,25 @@ class DashboardController extends Controller
 
 
         $courses = DB::table('class_list')
-        ->select('program', DB::raw('COUNT(DISTINCT id_no) as student'))
-        ->groupBy('program')
+        ->select('class_list.program', DB::raw('COUNT(DISTINCT class_list.id_no) as student'))
+        ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+        ->where('evaluation.status', 1)
+        ->groupBy('class_list.program')
         ->get();
 
         $counts = $courses->count();
-        // Prepare the data for the Area Chart
-        $data = [
-            ['Program', 'Students'],
-        ];
-
-        foreach ($courses as $course) {
-            $data[] = [$course->program, $course->student];
-        }
-
-        $jsonData = json_encode($data);
-
-        
-
-
-
-        // //TOTAL COURSE
-        // $totalCourse = DB::table('courses')
-        // ->select(DB::raw('COUNT(courses.course_id) AS totalCourse'))
-        // ->get();
 
         //SUBMITTED
         $completedStudents = DB::table('class_list')
-            ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
-            ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
+            ->select('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_lastname', 'class_list.stud_middlename')
+            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->selectRaw('COUNT(class_list.subject) as total_subjects')
             ->leftJoin('answers', function ($join) {
                 $join->on('class_list.cl_id', '=', 'answers.cl_id');
             })
-            ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
-            ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->selectRaw('COUNT(answers.question_id) as answered_subjects')
+            ->where('evaluation.status', 1)
+            ->groupBy('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_lastname', 'class_list.stud_middlename')
             ->havingRaw('total_subjects = answered_subjects')
             ->get();
 
@@ -88,18 +64,33 @@ class DashboardController extends Controller
         
 
         // //FOR NON SUBMITTED EVALUATION
-        $nonsubmitted = DB::table('answers')
-        ->select(DB::raw('COUNT(answers.cl_id) AS nonsubmitted'))
-        ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
-        ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
-        ->where('evaluation.status', 1)
-        ->whereNull('answers.answer_id')
-        ->get();
+        $nonsubmitted = DB::table('class_list')
+            ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->selectRaw('COUNT(subject) as total_subjects')
+            ->leftJoin('answers', function ($join) {
+                $join->on('class_list.cl_id', '=', 'answers.cl_id');
+            })
+            ->selectRaw('COUNT(answers.question_id) as answered_subjects')
+            ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->havingRaw('total_subjects > answered_subjects OR answered_subjects IS NULL')
+            ->get();
+    
 
         // //TOTAL NON SUBMITTED EVALUATION
-        $totalnonSubmitted = $nonsubmitted->sum('nonsubmitted');
+        $totalnonSubmitted = $nonsubmitted->count();
 
-        return view('components.layout.dashboard', compact('totalStudents', 'totalFaculty', 'totalSubmitted', 'totalnonSubmitted', 'jsonData', 'counts'));
+
+        $meanFac = DB::table('answers')
+            ->select('class_list.faculty', 
+            DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->where('evaluation.status', 1)
+            ->groupBy('class_list.faculty')
+            ->get();
+
+
+        return view('components.layout.dashboard', compact('totalStudents', 'totalFaculty', 'totalSubmitted', 'totalnonSubmitted', 'meanFac', 'courses', 'counts', 'evaluations'));
     }
 
         public function studentDashboard()
@@ -136,3 +127,13 @@ class DashboardController extends Controller
     }
 }
 
+
+//TOTAL STUDENT
+        // $totalStudent = DB::table('student_list')
+        // ->select(DB::raw('COUNT(student_list.student_id) AS totalStudent'))
+        // ->get();
+
+   // //TOTAL FACULTY
+        // $totalFaculty = DB::table('faculty_list')
+        // ->select(DB::raw('COUNT(faculty_list.faculty_id) AS totalFaculty'))
+        // ->get();

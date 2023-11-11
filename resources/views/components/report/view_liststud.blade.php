@@ -12,8 +12,8 @@
 <div class="col-12" style="margin-top: 10px;">
     <div class="card mb-4" style="padding: 15px;">
         <div class="card-header pb-0" style="margin-bottom: 20px;">
-            <h6>List of Student Submitted Evaluation</h6>
-</div>
+            <h6><a href="{{ route('admin.dashboard') }}" style="opacity: 7px; margin-right: 25px;">Back</a>List of Student Submitted Evaluation</h6>
+    </div>
     <div class="card-body px-0 pt-0 pb-2">
         <div class="table-responsive p-0">
             <table class="table table-hover" id="table">

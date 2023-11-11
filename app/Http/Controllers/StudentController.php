@@ -14,6 +14,7 @@ class StudentController extends Controller
             ->select('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_middlename', 'class_list.stud_lastname', 'class_list.email_add', 'class_list.program')
             ->where('evaluation.status', 1)
             ->groupBy('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_middlename', 'class_list.stud_lastname', 'class_list.email_add', 'class_list.program')
+            ->orderBy('class_list.stud_lastname', 'ASC')
             ->get();;
 
         return view('components.student.student', compact('students'));
