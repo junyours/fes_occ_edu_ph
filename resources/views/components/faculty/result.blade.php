@@ -270,31 +270,74 @@
             </div>
         </div>
 
-        <div class="box" style="margin-top: 20px;">
-            <div class="comment card-body px-0 pt-0 pb-2">
-                <div class="table-responsive p-0">
-                    <table class="table table-hover" id="table" style="width: 100%">
-                        <thead>
-                            <tr>
-                                <th class="text-left text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Some Comments:</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($sentiments as $sentimentData)
-                                <tr>
-                                    <td class="text-left text-uppercase text-secondary text-xs font-weight-bold">
-                                        {{ $sentimentData['comment'] }}
-                                    </td>
-                                </tr>
-                            @endforeach
+        <div class="row">
+            <div class="col-md-6">
+                <div class="box" style="margin-top: 20px;">
+                    <div class="comment card-body px-0 pt-0 pb-2">
+                        <div class="card-header" style="margin-bottom: 20px;">
+                            <h6>Terminologies</h6>
+                        </div>
+                        <div class="term-container">
+                            <div class="sentiment-container">
+                                <div class="sentiment-category">
+                                    <h6>Positive Words:</h6>
+                                    <div class="positive">
+                                        <div class="comment-row">
+                                            @foreach($positives as $comment)
+                                                @foreach(explode(' ', $comment->word) as $word)
+                                                    <span class="comment-word">{{ $word }}</span>
+                                                @endforeach
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
 
-                            @if (empty($sentiments))
-                                <tr>
-                                    <td class="text-left text-uppercase text-secondary text-xs font-weight-bold">No comments available.</td>
-                                </tr>
-                            @endif
-                        </tbody>
-                    </table>
+                                <div class="sentiment-category">
+                                    <h6>Negative Words:</h6>
+                                    <div class="negative">
+                                        <div class="comment-row">
+                                            @foreach($negatives as $comment)
+                                                @foreach(explode(' ', $comment->word) as $word)
+                                                    <span class="comment-word">{{ $word }}</span>
+                                                @endforeach
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="sentiment-category">
+                                    <h6>Neutral Words:</h6>
+                                    <div class="neutral">
+                                        <div class="comment-row">
+                                            @foreach($neutrals as $comment)
+                                                @foreach(explode(' ', $comment->word) as $word)
+                                                    <span class="comment-word">{{ $word }}</span>
+                                                @endforeach
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="box" style="margin-top: 20px;">
+                    <div class="comment card-body px-0 pt-0 pb-2">
+                        <div class="card-header" style="margin-bottom: 10px;">
+                            <h6>Sentiment Analysis</h6>
+                        </div>
+                        <div class="chart-analysis">
+                            <canvas id="sentimentChart" width="400" height="150"></canvas>
+                        </div>
+                        <div class="analysis" style="margin-top: 10px; border-top: 1px solid">
+                            <div class="text" style="margin-top: 15px;">
+                                <h6>Sentiment:</h6>
+                                <h6>Analysis:</h6>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -385,6 +428,47 @@ var sectionMeanChart = new Chart(ctxBar, {
     }
 });
 </script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Get the counts from the PHP variable
+        var positiveCount = {{ $totalSentiment[0]->positive }};
+        var negativeCount = {{ $totalSentiment[0]->negative }};
+
+        // Get the canvas element
+        var ctx = document.getElementById('sentimentChart').getContext('2d');
+
+        // Create the chart
+        var chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Positive', 'Negative'],
+                datasets: [{
+                    label: 'Sentiment Counts',
+                    data: [positiveCount, negativeCount],
+                    backgroundColor: [
+                        'rgba(75, 192, 192, 0.2)', // Positive color
+                        'rgba(255, 99, 132, 0.2)', // Negative color
+                    ],
+                    borderColor: [
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(255, 99, 132, 1)',
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    });
+</script>
+
 
 @endsection
 

@@ -71,6 +71,8 @@ class DashboardController extends Controller
                 $join->on('class_list.cl_id', '=', 'answers.cl_id');
             })
             ->selectRaw('COUNT(answers.question_id) as answered_subjects')
+            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->where('evaluation.status', 1)
             ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
             ->havingRaw('total_subjects > answered_subjects OR answered_subjects IS NULL')
             ->get();

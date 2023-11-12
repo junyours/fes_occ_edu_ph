@@ -9,6 +9,7 @@ use App\Models\Answer;
 use App\Models\Comment;
 use App\Models\QuestList;
 use App\Models\ClassList;
+use App\Models\Sentiment;
 use Illuminate\Support\Facades\Auth;
 use Stichoza\GoogleTranslate\GoogleTranslate;
 use Text_LanguageDetect;
@@ -63,12 +64,34 @@ class StudEvalQuestController extends Controller
 
     // Store the translated comment in the database
     if (!empty($translatedComment)) {
-        Comment::create([
+        $comment = Comment::create([
             'cl_id' => $restrictionId,
             'comment' => $translatedComment,
         ]);
+    
+        // Extract words from the comment
+        $commentWords = str_word_count($translatedComment, 1);
+    
+        // Filter stop words (you can define your own list)
+        $stopWords = [
+            'a', 'an', 'the',
+            'and', 'or', 'but',
+            'is', 'are', 'am',
+            'in', 'on', 'at',
+            'to', 'from', 'with'
+        ];
+    
+        $filteredWords = array_diff($commentWords, $stopWords);
+    
+        foreach ($filteredWords as $word) {
+            // Store in the sentiments table
+            Sentiment::create([
+                'comment_id' => $comment->comment_id,
+                'word' => $word,
+            ]);
+        }
+    
     }
-
     foreach ($validatedData['ratings'] as $questionId => $rating) {
         Answer::create([
             'cl_id' => $restrictionId,
@@ -77,6 +100,7 @@ class StudEvalQuestController extends Controller
             'transaction_number' => $transactionNum,
         ]);
     }
+
 
     return redirect('/done-eval')->with('success', 'Evaluation submitted successfully.');
 }

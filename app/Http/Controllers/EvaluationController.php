@@ -10,6 +10,7 @@ use App\Models\QuestList;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use Illuminate\Support\Str;
 
 class EvaluationController extends Controller
 {

@@ -48,6 +48,10 @@
     </div>
 </div>
 </div>
+</div>
+</div>
+</div>
+</div>
 
 <div class="modal fade" id="view" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog">

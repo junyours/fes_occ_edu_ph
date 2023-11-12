@@ -50,3 +50,39 @@ span {
     color: white; /* You can change the text color */
     font-size: 30px; /* You can change the font size */
 }
+
+.sentiment-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.sentiment-category {
+    margin-bottom: 30px;
+}
+
+.comment-row {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-top: 10px;
+}
+
+.comment-word {
+    display: inline-block;
+    margin: 2px;
+    padding: 3px;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+.positive .comment-word {
+    background-color: lightgreen;
+}
+
+.negative .comment-word {
+    background-color: lightcoral;
+}
+
+.neutral .comment-word {
+    background-color: lightblue;
+}

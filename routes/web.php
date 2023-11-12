@@ -20,6 +20,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\EvalQuestController;
 use App\Http\Controllers\BinController;
 use App\Http\Controllers\SMSController;
+use App\Http\Controllers\SentimentController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -92,6 +93,10 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::post('/send-all', [UserController::class, 'sendCredentialsToAll'])->name('send');
     Route::post('/selected', [UserController::class, 'sendCredentialsToSelected'])->name('selected.credentials');
     //Route::post('/send-sms/{id_number}', [SMSController::class, 'sendSmsToUser'])->name('send-sms');
+    //SENTIMENT
+    Route::get('/sentiment', [SentimentController::class, 'index'])->name('sentiment.index');
+    Route::post('/sentiment', [SentimentController::class, 'store'])->name('sentiment.store');
+    Route::post('/sentiment-update', [SentimentController::class, 'update'])->name('sentiment.update');
 });
 
 Route::middleware(['auth', 'role:Student'])->group(function () {

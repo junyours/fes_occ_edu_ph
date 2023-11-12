@@ -42,13 +42,15 @@
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">ID Number</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">User Type</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Action</th>
-                                <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Select</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($users as $user)
                             <tr data-department-id="{{ $user->id }}">
-                                <td scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $loop->iteration }}</td>
+                                <td scope="row" class="text-center text-secondary text-s font-weight-bold">
+                                    <input type="checkbox" class="select-checkbox" name="selected_users[]" value="{{ $user->id }}" id="users-{{ $user->id }}" style="margin-right: 10px;">    
+                                    {{ $loop->iteration }}
+                                </td>
                                 <td class="text-center text-secondary text-s font-weight-bold">{{ $user->id_number }}</td>
                                 <td class="text-center text-secondary text-s font-weight-bold">{{ $user->user_type }}</td>
                                 <td class="text-center text-secondary text-s font-weight-bold">
@@ -66,9 +68,6 @@
                                         <span class="btn-icon-center text-danger"></span>
                                         <i class="fa fa-archive color-danger"></i>
                                     </button>
-                                </td>
-                                <td class="text-center text-secondary text-s font-weight-bold">
-                                    <input type="checkbox" class="select-checkbox" name="selected_users[]" value="{{ $user->id }}" id="users-{{ $user->id }}">
                                 </td>
                             </tr>
                             @endforeach

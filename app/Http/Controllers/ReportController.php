@@ -135,34 +135,53 @@ class ReportController extends Controller
         $countStudent = $studentSubmission->count();
 
 
-        $comments = DB::table('comments')
-        ->select('comment')
+        $positives = DB::table('comments')
+        ->select('sentiment.word', 'sentiment.sentiment')
         ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
         ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+        ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
         ->where('class_list.faculty', $facultyId)
         ->where('class_list.subject', $subjectId)
+        ->where('sentiment.sentiment', 1)
         ->where('evaluation.status', 1)
         ->get();
 
+        $negatives = DB::table('comments')
+        ->select('sentiment.word', 'sentiment.sentiment')
+        ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
+        ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+        ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
+        ->where('class_list.faculty', $facultyId)
+        ->where('class_list.subject', $subjectId)
+        ->where('sentiment.sentiment', 2)
+        ->where('evaluation.status', 1)
+        ->get();
 
-        $analyzer = new Analyzer();
+        $neutrals = DB::table('comments')
+        ->select('sentiment.word', 'sentiment.sentiment')
+        ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
+        ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+        ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
+        ->where('class_list.faculty', $facultyId)
+        ->where('class_list.subject', $subjectId)
+        ->where('sentiment.sentiment', 0)
+        ->where('evaluation.status', 1)
+        ->get();
 
-        $sentiments = [];
-
-        foreach ($comments as $comment) {
-            $sentimentScore = $analyzer->getSentiment($comment->comment);
-
-            $commentText = $comment->comment;
-
-            if ($sentimentScore >= 0.2) {
-                $sentiments[] = ['comment' => $commentText, 'sentiment' => 'Good'];
-            } else {
-                $sentiments[] = ['comment' => $commentText, 'sentiment' => 'Bad'];
-            }
-        }
-
+        $totalSentiment = DB::table('comments')
+            ->select(
+                DB::raw('COUNT(CASE WHEN sentiment.sentiment = 1 THEN 1 END) AS positive'),
+                DB::raw('COUNT(CASE WHEN sentiment.sentiment = 2 THEN 1 END) AS negative')
+            )
+            ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
+            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.subject', $subjectId)
+            ->where('evaluation.status', 1)
+            ->get();
  
-    return view('components.faculty.result', compact('facultyId', 'subjectId', 'reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'comments', 'sentiments', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent'));
+    return view('components.faculty.result', compact('facultyId', 'subjectId', 'reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment'));
 }
 
 
@@ -176,6 +195,8 @@ class ReportController extends Controller
             ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
             ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
             ->leftJoin('answers', 'class_list.cl_id', '=', 'answers.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->where('evaluation.status', 1)
             ->orderBy('stud_lastname')
             ->groupBy('id_no', 'program', 'section', 'stud_firstname', 'stud_lastname', 'stud_middlename')
             ->havingRaw('total_subjects > answered_subjects OR answered_subjects IS NULL')
@@ -253,3 +274,20 @@ class ReportController extends Controller
     //         // The comment is neutral or mixed
     //     }
     // }
+
+
+        // $analyzer = new Analyzer();
+
+        // $sentiments = [];
+
+        // foreach ($comments as $comment) {
+        //     $sentimentScore = $analyzer->getSentiment($comment->comment);
+
+        //     $commentText = $comment->comment;
+
+        //     if ($sentimentScore >= 0.2) {
+        //         $sentiments[] = ['comment' => $commentText, 'sentiment' => 'Good'];
+        //     } else {
+        //         $sentiments[] = ['comment' => $commentText, 'sentiment' => 'Bad'];
+        //     }
+        // }
