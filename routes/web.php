@@ -69,20 +69,24 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::put('/faculty/{faculty}', [FacultyController::class, 'update'])->name('faculties.update');
     Route::get('/faculty/{faculty}/archive', [FacultyController::class, 'archive'])->name('faculties.archive');
     Route::get('/faculty/subjects/{faculty}', [FacultyController::class, 'showSubjects'])->name('faculty.subjects');
-    Route::get('/transaction-list/{facultyName}/{subjectName}', [FacultyController::class, 'transaction'])->name('transactions');
-    Route::get('/transaction/{transactionNum}', [FacultyController::class, 'transDetails'])->name('transaction.details');
+    Route::get('/report/{facultyName}/{subjectName}/{program}', [FacultyController::class, 'report'])->name('reports.report');
+    Route::get('/transaction-list/{facultyName}/{subjectName}/{program}', [FacultyController::class, 'transaction'])->name('transactions');
+    Route::get('/transaction/{transactionNum}/{evaluation}/{faculty}/{sub}', [FacultyController::class, 'transDetails'])->name('transaction.details');
     //STUDENT
     Route::get('/student', [StudentController::class, 'index'])->name('students.index');
     Route::put('/student/{stud_id}', [StudentController::class, 'update'])->name('students.update');
     //REPORT
-    Route::get('/report/{facultyName}/{subjectName}', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/submitted', [ReportController::class, 'submitted'])->name('list');
     Route::get('/nonsubmitted', [ReportController::class, 'nonSubmitted'])->name('nonSubmitted');
     Route::get('/export/pdf', [ReportController::class, 'exportPdf'])->name('export-pdf');
     Route::get('/reports', [ReportController::class, 'report'])->name('reports');
     Route::get('/reportDetail/{sy}/{sem}', [ReportController::class, 'reportDetails'])->name('reportDetails');
     Route::get('/fac_list/{sy}/{sem}', [ReportController::class, 'fac_list'])->name('fac_list');
+    Route::get('/student/list/{sy}/{sem}', [ReportController::class, 'student_list'])->name('student_list');
     Route::get('/fac_load/{faculty}/{sy}/{sem}', [ReportController::class, 'subject_list'])->name('subject_list');
+    Route::get('/sub_detail/{facultyName}/{subjectName}/{sy}/{sem}/{program}', [ReportController::class, 'subDetails'])->name('subDetail');
+    Route::get('/transaction/list/{facultyName}/{subjectName}/{program}/{sy}/{sem}', [ReportController::class, 'trans_list'])->name('trans_list');
+    Route::get('/transaction/details/{transactionNum}/{evaluation}/{faculty}/{sub}/{sy}/{sem}/{program}', [ReportController::class, 'trans_list_details'])->name('trans_details');
     // Route::get('/generate-pdf/{facultyName}/{middle}/{lastname}/{subjectcode}/{subjectName}', [ReportController::class, 'generatePDF'])->name('generate-pdf');
     //BIN
     Route::get('/bin', [BinController::class, 'criteria'])->name('bin.criteria');

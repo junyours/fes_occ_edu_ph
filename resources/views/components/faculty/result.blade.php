@@ -19,6 +19,7 @@
                         @foreach($details as $detail)
                             <p>{{ $detail->semester }} Semester - {{ $detail->school_year }}</p>
                         @endforeach
+                        <p>{{ $program }}</p>
                 </div>
             </div>
             <hr>
@@ -255,7 +256,7 @@
                         <div class="chart-container">
                             <div class="trans">
                                 <strong>See here the transaction list 👉</strong>
-                                <a href="{{ route('transactions', ['facultyName' => $facultyId, 'subjectName' => $subjectId]) }}">Click Me</a>
+                                <a href="{{ route('transactions', ['facultyName' => $facultyId, 'subjectName' => $subjectId, 'program' => $programId]) }}">Click Me</a>
                             </div>
                         </div>
                     </div>

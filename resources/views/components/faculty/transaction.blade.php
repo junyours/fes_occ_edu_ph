@@ -16,8 +16,8 @@
                         @forelse ($transactions as $transaction)
                             <div class="col-md-4" style="margin-top: 15px;">
                                 <p class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7">
-                                    <a href="{{ route('transaction.details', ['transactionNum' => $transaction->transaction_number]) }}">
-                                        NMB-EVAL-{{ $transaction->transaction_number }}
+                                    <a href="{{ route('transaction.details', ['transactionNum' => $transaction->transaction_number, 'evaluation' => $transaction->evaluation_id, 'faculty' => $transaction->faculty, 'sub' => $transaction->subject]) }}">
+                                        {{ $transaction->transaction_number }}
                                     </a>
                                 </p>
                                 <!-- Add other transaction details here if needed -->

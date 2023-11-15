@@ -131,8 +131,8 @@
                                                         <td class="text-center text-uppercase text-secondary text-s font-weight-bold">{{ $subject->subject }}</td>
                                                         <td class="text-center text-uppercase text-secondary text-s font-weight-bold">{{ $subject->program }}</td>
                                                         <td class="text-center text-secondary text-s font-weight-bold">
-                                                        <a href="{{ route('reports.index', ['facultyName' => $subject->faculty,
-                                                                'subjectName' => $subject->subject]) }}" 
+                                                        <a href="{{ route('subDetail', ['facultyName' => $subject->faculty,
+                                                                'subjectName' => $subject->subject, 'sy' => $subject->school_year, 'sem' => $subject->semester, 'program' => $subject->program]) }}" 
                                                                 type="button" class="btn btn-sm btn-rounded btn-outline-info">Result</a>
                                                         </td>
                                                     </tr>

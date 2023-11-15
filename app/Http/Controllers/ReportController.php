@@ -7,6 +7,7 @@ use App\Models\ClassList;
 use App\Models\Evaluation;
 use App\Models\Faculty;
 use App\Models\QuestList;
+use App\Models\Comment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Sentiment\Analyzer;
@@ -18,181 +19,6 @@ class ReportController extends Controller
     /**
      * Display a listing of the resource.
      */
-
-     private function compressComment($comment)
-    {
-        // Split the comment into words
-        $words = preg_split('/\s+/', $comment);
-
-        return $words;
-    }
-
-    public function index($facultyName, $subjectName)
-    {
-        $reports = Report::all();
-
-        // Fetch the faculty and subject based on their names
-        $faculty = ClassList::where('faculty', $facultyName)
-        ->first();
-
-        $subject = ClassList::where('subject', $subjectName)
-        ->first();
-
-        if (!$faculty || $subject) {
-            // Handle the case where the subject is not found
-        }
-
-        // Use the subject ID to fetch questions and means
-        $facultyId = $faculty->faculty;
-        $subjectId = $subject->subject;
-
-        // Fetch the questions and their means
-        $mean = DB::table('answers')
-            ->select('evaluation.school_year', 'evaluation.semester', 'eval_question.question', 'eval_question.criteria', 
-            DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
-            ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
-            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
-            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-            ->where('class_list.faculty', $facultyId)
-            ->where('class_list.subject', $subjectId)
-            ->where('evaluation.status', 1)
-            ->groupBy('eval_question.criteria', 'eval_question.question', 'evaluation.school_year', 'evaluation.semester')
-            ->get();
-
-        //school year and semester for summary report
-        $details = DB::table('answers')
-            ->select('evaluation.school_year', 'evaluation.semester')
-            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
-            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-            ->where('class_list.faculty', $facultyId)
-            ->where('class_list.subject', $subjectId)
-            ->where('evaluation.status', 1)
-            ->groupBy('evaluation.school_year', 'evaluation.semester')
-            ->get();
-
-        //for comment
-        $responses = DB::table('answers')
-            ->select('comments.comment')
-            ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
-            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
-            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-            ->join('comments', 'class_list.cl_id', '=', 'comments.cl_id')
-            ->where('class_list.faculty', $facultyId)
-            ->where('class_list.subject', $subjectId)
-            ->where('evaluation.status', 1)
-            ->groupBy('comments.comment')
-            ->get();
-
-        // Calculate the mean for each question
-        $totalMean = $mean->sum('Mean');
-        $numQuestions = $mean->count();
-
-        // Calculate the mean for each criteria
-        $criteriaMean = $mean->groupBy('criteria')
-            ->map(function ($groupedItems) {
-                return $groupedItems->avg('Mean');
-            });
-
-        $criteriaLabels = $mean->pluck('criteria')->unique()->values()->all();
-
-
-        $sumMean = $criteriaMean->sum();
-        $countMean = $criteriaMean->count();
-        
-        // Calculate the overall mean
-        $overallMeanCriteria = $countMean > 0 ? $sumMean / $countMean : 0; //Criteria
-
-        $overallMean = $numQuestions > 0 ? $totalMean / $numQuestions : 0; //Question (i used this one)
-
-        $sectionMeans = DB::table('answers')
-            ->select('class_list.section', DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
-            ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
-            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
-            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
-            ->where('class_list.faculty', $facultyId)
-            ->where('class_list.subject', $subjectId)
-            ->where('evaluation.status', 1)
-            ->groupBy('class_list.section')
-            ->get();
-
-        // Calculate the mean for each section
-        $sectionMeans = $sectionMeans->groupBy('section')
-            ->map(function ($groupedItems) {
-                return $groupedItems->avg('Mean');
-            });
-
-        $sectionLabels = $sectionMeans->keys()->all();
-
-        $studentSubmission = DB::table('answers')
-            ->select(DB::raw('COUNT(class_list.id_no) AS noOfStudents'))
-            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
-            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
-            ->where('class_list.faculty', $facultyId)
-            ->where('class_list.subject', $subjectId)
-            ->where('evaluation.status', 1)
-            ->groupBy('class_list.id_no')
-            ->get();
-            
-        $countStudent = $studentSubmission->count();
-
-
-        $positives = DB::table('comments')
-        ->select('sentiment.word', 'sentiment.sentiment')
-        ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
-        ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-        ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
-        ->where('class_list.faculty', $facultyId)
-        ->where('class_list.subject', $subjectId)
-        ->where('sentiment.sentiment', 1)
-        ->where('evaluation.status', 1)
-        ->groupBy('sentiment.word')
-        ->groupBy('sentiment.sentiment')
-        ->get();
-
-        $negatives = DB::table('comments')
-        ->select('sentiment.word', 'sentiment.sentiment')
-        ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
-        ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-        ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
-        ->where('class_list.faculty', $facultyId)
-        ->where('class_list.subject', $subjectId)
-        ->where('sentiment.sentiment', 2)
-        ->where('evaluation.status', 1)
-        ->groupBy('sentiment.word')
-        ->groupBy('sentiment.sentiment')
-        ->get();
-
-        $neutrals = DB::table('comments')
-        ->select('sentiment.word', 'sentiment.sentiment')
-        ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
-        ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-        ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
-        ->where('class_list.faculty', $facultyId)
-        ->where('class_list.subject', $subjectId)
-        ->where('sentiment.sentiment', 0)
-        ->where('evaluation.status', 1)
-        ->groupBy('sentiment.word')
-        ->groupBy('sentiment.sentiment')
-        ->get();
-
-        $totalSentiment = DB::table('comments')
-            ->select(
-                DB::raw('COUNT(CASE WHEN sentiment.sentiment = 1 THEN 1 END) AS positive'),
-                DB::raw('COUNT(CASE WHEN sentiment.sentiment = 2 THEN 1 END) AS negative')
-            )
-            ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
-            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
-            ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
-            ->where('class_list.faculty', $facultyId)
-            ->where('class_list.subject', $subjectId)
-            ->where('evaluation.status', 1)
-            ->get();
-
-            $concludeSentiment = $totalSentiment->first()->positive - $totalSentiment->first()->negative;
- 
-    return view('components.faculty.result', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment'));
-}
-
 
     
     public function nonSubmitted()
@@ -216,10 +42,7 @@ class ReportController extends Controller
             })
             ->get();
 
-    
-    
-
-            return view('components.report.non_submitted', compact('non_submitted'));
+        return view('components.report.non_submitted', compact('non_submitted'));
     }
 
     public function submitted()
@@ -257,7 +80,8 @@ class ReportController extends Controller
         return $pdf->download('exported_data.pdf');
     }
 
-
+//REPORT PER SY AND SEMESTER
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     public function report()
     {
         $evaluation = DB::table('answers')
@@ -267,7 +91,7 @@ class ReportController extends Controller
         ->groupBy('evaluation.school_year', 'evaluation.semester')
         ->get();
 
-        return view('components.report.report', compact('evaluation'));
+        return view('components.report_per_yr.report', compact('evaluation'));
     }
 
     public function reportDetails($sy, $sem)
@@ -369,8 +193,17 @@ class ReportController extends Controller
 
         $totalFaculty = $faculty->count();
 
+        $student = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->select(DB::raw('COUNT(id_no) AS totalStudent'))
+            ->where('evaluation.status', 1)
+            ->groupBy('class_list.id_no')
+            ->get();
+
+        $totalStudents = $student->count();
+
+
         
-        return view('components.report.report_detail', ['lowestFaculty' => $lowestFaculty, 'highestFaculty' => $highestFaculty, 'totalSubmitted' => $totalSubmitted, 'totalnonSubmitted' => $totalnonSubmitted] ,compact('evalDel', 'school_yr', 'semester', 'meanFac', 'courses', 'totalFaculty'));
+        return view('components.report_per_yr.report_detail', ['lowestFaculty' => $lowestFaculty, 'highestFaculty' => $highestFaculty, 'totalSubmitted' => $totalSubmitted, 'totalnonSubmitted' => $totalnonSubmitted] ,compact('evalDel', 'school_yr', 'semester', 'meanFac', 'courses', 'totalFaculty', 'totalStudents'));
     }
 
     public function fac_list($sy, $sem)
@@ -395,7 +228,7 @@ class ReportController extends Controller
             ->get();
 
 
-        return view('components.report.fac_list', compact('faculties', 'school_yr', 'semester'));
+        return view('components.report_per_yr.fac_list', compact('faculties', 'school_yr', 'semester'));
     }
 
     public function subject_list($faculty, $sy, $sem)
@@ -411,11 +244,11 @@ class ReportController extends Controller
         }
 
         $subjects = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
-            ->select('class_list.faculty', 'class_list.program', 'class_list.subject')
+            ->select('class_list.faculty', 'class_list.program', 'class_list.subject', 'evaluation.school_year', 'evaluation.semester')
             ->where('class_list.faculty', $faculty)
             ->whereIn('evaluation.school_year', $school_yr)
             ->whereIn('evaluation.semester', $semester)
-            ->groupBy('class_list.faculty', 'class_list.program', 'class_list.subject')
+            ->groupBy('class_list.faculty', 'class_list.program', 'class_list.subject', 'evaluation.school_year', 'evaluation.semester')
             ->get();
 
         $sy = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
@@ -438,9 +271,281 @@ class ReportController extends Controller
             ->groupBy('class_list.subject')
             ->get();
 
-        return view('components.report.fac_load', ['faculty' => $faculty, 'subjects' => $subjects, 'meanPerSub' => $meanPerSub, 'sy' => $sy]);
+        return view('components.report_per_yr.fac_load', ['faculty' => $faculty, 'subjects' => $subjects, 'meanPerSub' => $meanPerSub, 'sy' => $sy]);
     }
 
+    public function subDetails($facultyName, $subjectName, $sy, $sem, $program)
+    {
+        // Fetch the faculty and subject based on their names
+        $faculty = ClassList::where('faculty', $facultyName)
+        ->first();
+
+        $subject = ClassList::where('subject', $subjectName)
+        ->first();
+
+        $programs = ClassList::where('program', $program)
+        ->first();
+
+        $school_yr = Evaluation::where('school_year', $sy)
+        ->first();
+
+        $semester = Evaluation::where('semester', $sem)
+        ->first();
+
+        if (!$faculty || !$subject || !$programs || !$school_yr || !$semester) {
+            // Handle the case where the subject is not found
+        }
+
+        // Use the subject ID to fetch questions and means
+        $facultyId = $faculty->faculty;
+        $subjectId = $subject->subject;
+        $syId = $school_yr->school_year;
+        $semId = $semester->semester;
+        $programId = $programs->program;
+
+
+        // Fetch the questions and their means
+        $mean = DB::table('answers')
+            ->select('evaluation.school_year', 'evaluation.semester', 'eval_question.question', 'eval_question.criteria', 
+            DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
+            ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.subject', $subjectId)
+            ->where('evaluation.school_year', $syId)
+            ->where('evaluation.semester', $semId)
+            ->where('class_list.program', $programId)
+            ->groupBy('eval_question.criteria', 'eval_question.question', 'evaluation.school_year', 'evaluation.semester')
+            ->get();
+
+        //school year and semester for summary report
+        $details = DB::table('answers')
+            ->select('evaluation.school_year', 'evaluation.semester')
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.subject', $subjectId)
+            ->where('evaluation.school_year', $syId)
+            ->where('evaluation.semester', $semId)
+            ->where('class_list.program', $programId)
+            ->groupBy('evaluation.school_year', 'evaluation.semester')
+            ->get();
+
+        //for comment
+        $responses = DB::table('answers')
+            ->select('comments.comment')
+            ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->join('comments', 'class_list.cl_id', '=', 'comments.cl_id')
+            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.subject', $subjectId)
+            ->where('evaluation.school_year', $syId)
+            ->where('evaluation.semester', $semId)
+            ->where('class_list.program', $programId)
+            ->groupBy('comments.comment')
+            ->get();
+
+        // Calculate the mean for each question
+        $totalMean = $mean->sum('Mean');
+        $numQuestions = $mean->count();
+
+        // Calculate the mean for each criteria
+        $criteriaMean = $mean->groupBy('criteria')
+            ->map(function ($groupedItems) {
+                return $groupedItems->avg('Mean');
+            });
+
+        $criteriaLabels = $mean->pluck('criteria')->unique()->values()->all();
+
+
+        $sumMean = $criteriaMean->sum();
+        $countMean = $criteriaMean->count();
+        
+        // Calculate the overall mean
+        $overallMeanCriteria = $countMean > 0 ? $sumMean / $countMean : 0; //Criteria
+
+        $overallMean = $numQuestions > 0 ? $totalMean / $numQuestions : 0; //Question (i used this one)
+
+        $sectionMeans = DB::table('answers')
+            ->select('class_list.section', DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
+            ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.subject', $subjectId)
+            ->where('evaluation.school_year', $syId)
+            ->where('evaluation.semester', $semId)
+            ->where('class_list.program', $programId)
+            ->groupBy('class_list.section')
+            ->get();
+
+        // Calculate the mean for each section
+        $sectionMeans = $sectionMeans->groupBy('section')
+            ->map(function ($groupedItems) {
+                return $groupedItems->avg('Mean');
+            });
+
+        $sectionLabels = $sectionMeans->keys()->all();
+
+        $studentSubmission = DB::table('answers')
+            ->select(DB::raw('COUNT(class_list.id_no) AS noOfStudents'))
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.subject', $subjectId)
+            ->where('evaluation.school_year', $syId)
+            ->where('evaluation.semester', $semId)
+            ->where('class_list.program', $programId)
+            ->groupBy('class_list.id_no')
+            ->get();
+            
+        $countStudent = $studentSubmission->count();
+
+
+        $positives = DB::table('comments')
+        ->select('sentiment.word', 'sentiment.sentiment')
+        ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
+        ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+        ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
+        ->where('class_list.faculty', $facultyId)
+        ->where('class_list.subject', $subjectId)
+        ->where('sentiment.sentiment', 1)
+        ->where('evaluation.school_year', $syId)
+        ->where('evaluation.semester', $semId)
+        ->where('class_list.program', $programId)
+        ->groupBy('sentiment.word')
+        ->groupBy('sentiment.sentiment')
+        ->get();
+
+        $negatives = DB::table('comments')
+        ->select('sentiment.word', 'sentiment.sentiment')
+        ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
+        ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+        ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
+        ->where('class_list.faculty', $facultyId)
+        ->where('class_list.subject', $subjectId)
+        ->where('sentiment.sentiment', 2)
+        ->where('evaluation.school_year', $syId)
+        ->where('evaluation.semester', $semId)
+        ->where('class_list.program', $programId)
+        ->groupBy('sentiment.word')
+        ->groupBy('sentiment.sentiment')
+        ->get();
+
+        $neutrals = DB::table('comments')
+        ->select('sentiment.word', 'sentiment.sentiment')
+        ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
+        ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+        ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
+        ->where('class_list.faculty', $facultyId)
+        ->where('class_list.subject', $subjectId)
+        ->where('sentiment.sentiment', 0)
+        ->where('evaluation.school_year', $syId)
+        ->where('evaluation.semester', $semId)
+        ->where('class_list.program', $programId)
+        ->groupBy('sentiment.word')
+        ->groupBy('sentiment.sentiment')
+        ->get();
+
+        $totalSentiment = DB::table('comments')
+            ->select(
+                DB::raw('COUNT(CASE WHEN sentiment.sentiment = 1 THEN 1 END) AS positive'),
+                DB::raw('COUNT(CASE WHEN sentiment.sentiment = 2 THEN 1 END) AS negative')
+            )
+            ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
+            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.subject', $subjectId)
+            ->where('evaluation.school_year', $syId)
+            ->where('evaluation.semester', $semId)
+            ->where('class_list.program', $programId)
+            ->get();
+
+            $concludeSentiment = $totalSentiment->first()->positive - $totalSentiment->first()->negative;
+ 
+    return view('components.report_per_yr.sub_detail', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'syId', 'semId', 'facultyName', 'subjectName', 'program', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment'));
+}
+
+    public function trans_list($facultyName, $subjectName, $program, $sy, $sem)
+    {
+
+        $faculty = ClassList::where('faculty', $facultyName)->first();
+        $subject = ClassList::where('subject', $subjectName)->first();
+        $programs = ClassList::where('program', $program)->first();
+        $school_yr = Evaluation::where('school_year', $sy)->first();
+        $semester = Evaluation::where('semester', $sem)->first();
+
+        if (!$faculty || !$subject || !$programs || !$school_yr || !$semester) {
+            // Handle the case where the subject is not found
+        }
+
+        // Use the subject ID to fetch questions and means
+        $facultyId = $faculty->faculty;
+        $subjectId = $subject->subject;
+        $programId = $programs->program;
+        $syId = $school_yr->school_year;
+        $semId = $semester->semester;
+
+        $transactions = DB::table('answers')
+            ->select('answers.transaction_number', 'evaluation.evaluation_id', 'class_list.faculty', 'class_list.subject', 'class_list.program', 'evaluation.school_year', 'evaluation.semester')
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.subject', $subjectId)
+            ->where('class_list.program', $programId)
+            ->where('evaluation.school_year', $syId)
+            ->where('evaluation.semester', $semId)
+            ->groupBy('answers.transaction_number', 'evaluation.evaluation_id', 'class_list.faculty', 'class_list.subject', 'class_list.program', 'evaluation.school_year', 'evaluation.semester')
+            ->get();
+
+        return view('components.report_per_yr.trans_list', ['transactions' => $transactions]);
+    }
+
+
+    public function trans_list_details($transactionNum, $evaluation, $faculty, $sub, $program, $sy, $sem)
+    {
+        $details = DB::table('answers')
+            ->select('answers.transaction_number')
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->where('answers.transaction_number', $transactionNum)
+            ->groupBy('answers.transaction_number')
+            ->first();
+
+
+        $datas = QuestList::join('answers', 'eval_question.question_id', '=', 'answers.question_id')
+            ->join('evaluation', 'eval_question.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->where('answers.transaction_number', $transactionNum)
+            ->where('eval_question.evaluation_id', $evaluation)
+            ->get();
+
+        $comments = Comment::whereIn('cl_id', $datas->pluck('cl_id'))->get();
+
+
+        return view('components.report_per_yr.trans_detail', ['details' => $details, 'evaluation' => $evaluation, 'faculty' => $faculty, 'sub' => $sub, 'program' => $program, 'sy' => $sy, 'sem' => $sem], compact('datas', 'comments'));
+    }
+
+    public function student_list($sy, $sem)
+    {
+        $school_yr = Evaluation::where('school_year', $sy)->first();
+        $semester = Evaluation::where('semester', $sem)->first();
+
+        if (!$school_yr || !$semester) {
+        }
+
+        $students = ClassList::join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->select('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_middlename', 'class_list.stud_lastname', 'class_list.email_add', 'class_list.program')
+            ->whereIn('evaluation.school_year', $school_yr)
+            ->whereIn('evaluation.semester', $semester)
+            ->groupBy('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_middlename', 'class_list.stud_lastname', 'class_list.email_add', 'class_list.program')
+            ->orderBy('class_list.stud_lastname', 'ASC')
+            ->paginate(20);
+
+        return view('components.report_per_yr.student_list', compact('students'));
+    }
 
 
 

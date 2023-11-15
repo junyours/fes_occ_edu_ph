@@ -29,21 +29,21 @@ class Faculty extends Model
     return $this->belongsTo(Department::class, 'department_id');
 }
 
-public function subjects()
-    {
-        return $this->hasManyThrough(
-            Subject::class,
-            Restriction::class,
-            'faculty_id', // Foreign key on the restriction_list table that links to faculty_list
-            'subject_id', // Foreign key on the subjects table
-            'faculty_id', // Local key on the faculty_list table
-            'subject_id' // Local key on the restriction_list table
-        );
-    }
+// public function subjects()
+//     {
+//         return $this->hasManyThrough(
+//             Subject::class,
+//             Restriction::class,
+//             'faculty_id', // Foreign key on the restriction_list table that links to faculty_list
+//             'subject_id', // Foreign key on the subjects table
+//             'faculty_id', // Local key on the faculty_list table
+//             'subject_id' // Local key on the restriction_list table
+//         );
+//     }
 
-    public function restrictions()
-{
-    return $this->hasMany(Restriction::class, 'faculty_id');
-}
+//     public function restrictions()
+// {
+//     return $this->hasMany(Restriction::class, 'faculty_id');
+// }
     
 }

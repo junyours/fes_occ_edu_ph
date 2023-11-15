@@ -33,7 +33,7 @@
                     <hr>
                 </div>
                 <div class="row">
-                    <div class="col-lg-6" style="height: 10%;">
+                    <div class="col-md-6" style="height: 10%;">
                         <div class="card">
                             <div class="card-header">
                                 <h4 class="card-title">Evaluation Entry</h4>
@@ -43,23 +43,32 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-6">
+                    <div class="col-md-6">
                         <div class="card">
                             <div class="card-header">
                                 <h4 class="card-title">Enrolled Students</h4>
                             </div>
                             <div class="card-body" style="margin-bottom: 5px;">
-                                <canvas id="programChart" width="400" height="250"></canvas>
+                                <canvas id="programChart" width="400" height="200"></canvas>
                             </div>
-                            <div class="card-header">
-                                <h4 class="card-title">Total Faculty</h4>
-                            </div>
-                            <div class="card-body d-flex justify-content-center align-items-center">
-                            
-                                <div class="circle">
-                                    <a href="{{ route('fac_list', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}">{{ $totalFaculty }}</a>
+                        </div>
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-space-between align-items-center">
+                                    <h4 class="card-title" style="margin-left: 50px;">Total Faculty</h4>
+                                    <h4 class="card-title" style="margin-right: 50px;">Total Student</h4>
                                 </div>
-                            
+                                <div class="row">
+                                    <div class="card-body d-flex justify-content-center align-items-center">
+                                        <div class="circle">
+                                            <a href="{{ route('fac_list', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}">{{ $totalFaculty }}</a>
+                                        </div>
+                                    </div>
+                                    <div class="card-body d-flex justify-content-center align-items-center">
+                                        <div class="circle">
+                                            <a href="{{ route('student_list', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}">{{ $totalStudents }}</a>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
