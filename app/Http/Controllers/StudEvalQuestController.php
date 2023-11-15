@@ -52,58 +52,88 @@ class StudEvalQuestController extends Controller
     $restrictionId = $request->input('cl_id');
     $comment = $validatedData['comment'];
 
-    // Initialize the GoogleTranslate object
-    $translate = new GoogleTranslate();
+    // Check if a comment with the same cl_id already exists
+    $existingComment = Comment::where('cl_id', $restrictionId)->first();
 
-    // Set the source language to auto-detect and target language to English
-    $translate->setSource('auto');
-    $translate->setTarget('en');
+    if (!$existingComment) {
+        // Initialize the GoogleTranslate object
+        $translate = new GoogleTranslate();
 
-    // Translate the comment to English
-    $translatedComment = $translate->translate($comment);
+        // Set the source language to auto-detect and target language to English
+        $translate->setSource('auto');
+        $translate->setTarget('en');
 
-    // Store the translated comment in the database
-    if (!empty($translatedComment)) {
-        $comment = Comment::create([
-            'cl_id' => $restrictionId,
-            'comment' => $translatedComment,
-        ]);
-    
-        // Extract words from the comment
-        $commentWords = str_word_count($translatedComment, 1);
-    
-        // Filter stop words (you can define your own list)
-        $stopWords = [
-            'a', 'an', 'the',
-            'and', 'or', 'but',
-            'is', 'are', 'am',
-            'in', 'on', 'at',
-            'to', 'from', 'with'
-        ];
-    
-        $filteredWords = array_diff($commentWords, $stopWords);
-    
-        foreach ($filteredWords as $word) {
-            // Store in the sentiments table
-            Sentiment::create([
-                'comment_id' => $comment->comment_id,
-                'word' => $word,
+        // Translate the comment to English
+        $translatedComment = $translate->translate($comment);
+
+        // Store the translated comment in the database
+        if (!empty($translatedComment)) {
+            $commentModel = Comment::create([
+                'cl_id' => $restrictionId,
+                'comment' => $translatedComment,
+            ]);
+
+            // Extract words from the comment
+            $commentWords = str_word_count($translatedComment, 1);
+
+            // Filter stop words (you can define your own list)
+            $stopWords = [
+                'a', 'an', 'the',
+                'and', 'or', 'but',
+                'is', 'are', 'am',
+                'in', 'on', 'at',
+                'to', 'from', 'with'
+            ];
+
+            $filteredWords = array_diff($commentWords, $stopWords);
+
+            foreach ($filteredWords as $word) {
+                // Check if the word already exists in sentiments
+                $existingSentiment = Sentiment::where('word', $word)->first();
+
+                if ($existingSentiment) {
+                    // Update sentiment of the new data based on the existing word
+                    Sentiment::create([
+                        'comment_id' => $commentModel->comment_id,
+                        'word' => $word,
+                        'sentiment' => $existingSentiment->sentiment,
+                    ]);
+                } else {
+                    // Add word to sentiments table with default sentiment
+                    Sentiment::create([
+                        'comment_id' => $commentModel->comment_id,
+                        'word' => $word,
+                        'sentiment' => 0,
+                    ]);
+                }
+            }
+        }
+        } else {
+            // Comment with the same cl_id already exists, show an alert
+            return redirect()->back()->with('error', 'Evaluation for this subject has already been submitted.');
+        }
+
+    // Check if an answer with the same cl_id already exists
+    $existingAnswer = Answer::where('cl_id', $restrictionId)->first();
+
+    if (!$existingAnswer) {
+        foreach ($validatedData['ratings'] as $questionId => $rating) {
+            Answer::create([
+                'cl_id' => $restrictionId,
+                'question_id' => $questionId,
+                'answer' => $rating,
+                'transaction_number' => $transactionNum,
             ]);
         }
-    
+        } else {
+            // Answer with the same cl_id already exists, show an alert
+            return redirect()->back()->with('error', 'Evaluation for this subject has already been submitted.');
     }
-    foreach ($validatedData['ratings'] as $questionId => $rating) {
-        Answer::create([
-            'cl_id' => $restrictionId,
-            'question_id' => $questionId,
-            'answer' => $rating,
-            'transaction_number' => $transactionNum,
-        ]);
-    }
-
 
     return redirect('/done-eval')->with('success', 'Evaluation submitted successfully.');
 }
+
+
     
     private function translateCommentToEnglish($comment)
     {
@@ -124,6 +154,18 @@ class StudEvalQuestController extends Controller
         $translatedComment = $translate->translate($comment);
     
         return $translatedComment;
+    }
+
+
+    public function translate(Request $request)
+    {
+        $text = $request->input('comment');
+        $targetLanguage = 'en'; // Set your target language
+
+        $translator = new GoogleTranslate();
+        $translation = $translator->setSource('auto')->setTarget($targetLanguage)->translate($text);
+
+        return response()->json(['translation' => $translation]);
     }
 
 

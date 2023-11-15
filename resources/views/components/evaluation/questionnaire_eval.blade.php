@@ -1,7 +1,7 @@
 @extends('components.layout.home')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('assets/css/quest.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/eval_quest.css') }}">
 
 <div class="container-fluid py-4">
 

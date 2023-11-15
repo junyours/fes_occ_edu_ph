@@ -39,6 +39,11 @@
             <img src="{{asset('assets/images/analysis.jpg')}}" alt="" style="width: 50%; height: 100%; margin-left: 130px;">
         </div>
     </div>
+    <div class="col-12" style="margin-bottom: 10px;">
+        <div class="search-bar">
+            <input type="search" class="form-control" placeholder="Find sentiment here" name="search" style="width: 30%; border-radius: 20px;">
+        </div>
+    </div>
     <div class="row">
         <div class="col-4" style="margin-top: 10px;">
             <div class="card mb-4" style="padding: 15px;">
@@ -56,10 +61,10 @@
                         <tbody class="text-center">
                         @foreach($positive as $good)
                         <tr>
-                            <td scope="row" class='text-left text-secondary text-s font-weight-bold' id="word-{{ $good->sentiment_id }}">{{ $good->word }}</td>
+                            <td scope="row" class='text-left text-secondary text-s font-weight-bold' id="word-{{ $good->word }}">{{ $good->word }}</td>
                             <td scope="row" class='text-center text-secondary text-s font-weight-bold'>
-                                <button class="btn btn-sm btn-info ml-2" onclick="updateSentiment('{{ $good->sentiment_id }}', '2')">- Negative</button>
-                                <button class="btn btn-sm btn-info ml-2" onclick="updateSentiment('{{ $good->sentiment_id }}', '0')">= Neutral</button>
+                                <button class="btn btn-sm btn-info ml-2" onclick="updateSentiment('{{ $good->word }}', '2')">- Negative</button>
+                                <button class="btn btn-sm btn-info ml-2" onclick="updateSentiment('{{ $good->word }}', '0')">= Neutral</button>
                             </td>
                         </tr>
                         @endforeach
@@ -84,10 +89,10 @@
                         <tbody class="text-center">
                         @foreach($negative as $bad)
                         <tr>
-                            <td scope="row" class='text-left text-secondary text-s font-weight-bold' id="word-{{ $bad->sentiment_id }}">{{ $bad->word }}</td>
+                            <td scope="row" class='text-left text-secondary text-s font-weight-bold' id="word-{{ $bad->word }}">{{ $bad->word }}</td>
                             <td scope="row" class='text-center text-secondary text-s font-weight-bold'>
-                                <button class="btn btn-sm btn-info ml-2" onclick="updateSentiment('{{ $bad->sentiment_id }}', '1')">+ Positive</button>
-                                <button class="btn btn-sm btn-info ml-2" onclick="updateSentiment('{{ $bad->sentiment_id }}', '0')">= Neutral</button>
+                                <button class="btn btn-sm btn-info ml-2" onclick="updateSentiment('{{ $bad->word }}', '1')">+ Positive</button>
+                                <button class="btn btn-sm btn-info ml-2" onclick="updateSentiment('{{ $bad->word }}', '0')">= Neutral</button>
                             </td>
                         </tr>
                         @endforeach
@@ -112,10 +117,10 @@
                         <tbody class="text-center">
                         @foreach($neutral as $neut)
                         <tr>
-                            <td scope="row" class='text-left text-secondary text-s font-weight-bold' id="word-{{ $neut->sentiment_id }}">{{ $neut->word }}</td>
+                            <td scope="row" class='text-left text-secondary text-s font-weight-bold' id="word-{{ $neut->word }}">{{ $neut->word }}</td>
                             <td scope="row" class='text-center text-secondary text-s font-weight-bold'>
-                                <button class="btn btn-sm btn-info ml-2" onclick="updateSentiment('{{ $neut->sentiment_id }}', '1')">+ Positive</button>
-                                <button class="btn btn-sm btn-info ml-2" onclick="updateSentiment('{{ $neut->sentiment_id }}', '2')">- Negative</button>
+                                <button class="btn btn-sm btn-info ml-2" onclick="updateSentiment('{{ $neut->word }}', '1')">+ Positive</button>
+                                <button class="btn btn-sm btn-info ml-2" onclick="updateSentiment('{{ $neut->word }}', '2')">- Negative</button>
                             </td>
                         </tr>
                         @endforeach
@@ -154,19 +159,21 @@ function reloadPage() {
 }
 
 
-function updateSentiment(wordId, sentiment) {
+function updateSentiment(word, sentiment) {
     // Make an asynchronous request to update the sentiment
     $.ajax({
         url: `{{ route('sentiment.update') }}`,
         method: 'POST',
         data: {
             _token: '{{ csrf_token() }}',
-            wordId: wordId,
-            sentiment: sentiment
+            wordId: word,
+            sentiment: sentiment,
+            updateAll: true // Set to true to update all instances
         },
         success: function (response) {
             // Update the displayed sentiment on success
-            $('#word-' + wordId).text(response.updatedWord);
+            $('#word-' + word).text(response.updatedWord);
+            $(".alert-success").show().html("Sentiment Term updated successfully!");
             location.reload();
         },
         error: function () {
@@ -174,6 +181,28 @@ function updateSentiment(wordId, sentiment) {
         }
     });
 }
+
+$(document).ready(function () {
+    // Handle the keyup event on the search input
+    $('input[name="search"]').keyup(function () {
+        var searchText = $(this).val().toLowerCase();
+
+        // Loop through each table and filter rows
+        $('.table').each(function () {
+            var table = $(this);
+
+            table.find('tbody tr').each(function () {
+                var row = $(this);
+
+                // Check if the row contains the search text
+                var containsSearchText = row.text().toLowerCase().includes(searchText);
+
+                // Show/hide the row based on the search result
+                row.toggle(containsSearchText);
+            });
+        });
+    });
+});
 </script>
 
 

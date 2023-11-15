@@ -16,7 +16,6 @@ return new class extends Migration
             $table->string('school_year');
             $table->enum('semester', ['First', 'Second', 'Summer']);
             $table->tinyInteger('status')->default(0)->comment('0=Inactive, 1=Active');
-            $table->string('filename')->nullable();
             $table->tinyInteger('statuspub')->default(0)->comment('0=Need to be publish, 1=Published');
             $table->timestamps();
             $table->softDeletes();

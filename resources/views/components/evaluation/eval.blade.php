@@ -80,7 +80,7 @@
                                         @if($publish)
                                             <!--None-->
                                         @else
-                                            <button type="button" class="btn btn-sm btn-rounded btn-outline-primary view-evaluation" data-toggle="modal" data-target="#view" data-evaluation-id="{{ $evaluation->evaluation_id }}" data-filename="{{ $evaluation->filename }}" title="Need to Publish">
+                                            <button type="button" class="btn btn-sm btn-rounded btn-outline-primary view-evaluation" data-toggle="modal" data-target="#view" data-evaluation-id="{{ $evaluation->evaluation_id }}" title="Need to Publish">
                                                 <span class="btn-icon-center text-primary"></span>
                                                 <i class="fa fa-eye color-primary"></i>
                                             </button>
@@ -191,8 +191,9 @@
             <form id="publish" method="POST">
                 <input type="hidden" name="evaluation_id" id="prev-evaluation-id">
                 <label name="filename" class="col-form-label">Filename of Upload Class List:</label>
-                <input id="prev-filename" name="filename" class="form-control" disabled></input>
-
+                <ul id="filename-list">
+                    <!-- Filenames will be displayed here -->
+                </ul>
                 <label name="question" class="col-form-label">Evaluation Questionnaire</label>
                 <ul id="questions-list">
                     <!-- Questions will be displayed here -->
@@ -325,55 +326,74 @@ setTimeout(function () {
 }, 5000);
 
 
-//FOR PREVIEW
 $('#view').on('show.bs.modal', function (event) {
-var button = $(event.relatedTarget);
-var evaluationId = button.data('evaluation-id');
-var filename = button.data('filename');
+    var button = $(event.relatedTarget);
+    var evaluationId = button.data('evaluation-id');
 
-var modal = $(this);
-modal.find('#prev-evaluation-id').val(evaluationId);
-modal.find('#prev-filename').val(filename);
+    var modal = $(this);
+    modal.find('#prev-evaluation-id').val(evaluationId);
 
-// fetch the questions and criteria associated with the evaluation
-$.ajax({
-    url: '/getQuestions/' + evaluationId,
-    method: 'GET',
-    success: function (data) {
-        var questionsList = modal.find('#questions-list');
-        questionsList.empty();
+    // Fetch the filename associated with the evaluation
+    $.ajax({
+        url: '/getFilename/' + evaluationId,
+        method: 'GET',
+        success: function (filenameData) {
+            var filenameList = modal.find('#filename-list');
+            filenameList.empty();
 
-        var criterias = {}; //Group criteria
-
-        data.forEach(function (item) {
-            var question = item.question;
-            var criteria = item.criteria;
-
-            if (!criterias[criteria]) {
-                criterias[criteria] = [];
+            if (filenameData.filenames.length > 0) {
+                filenameData.filenames.forEach(function (filename) {
+                    var filenameListItem = $('<li>').text('- ' + filename);
+                    filenameList.append(filenameListItem);
+                });
+            } else {
+                console.error('Filenames not found.');
             }
+        },
+        error: function () {
+            console.error('Error fetching filenames.');
+        }
+    });
 
-            criterias[criteria].push(question);
-        });
+    // Fetch the questions and criteria associated with the evaluation
+    $.ajax({
+        url: '/getQuestions/' + evaluationId,
+        method: 'GET',
+        success: function (data) {
+            var questionsList = modal.find('#questions-list');
+            questionsList.empty();
 
-        // Display criteria and questions
-        for (var criteria in criterias) {
-            var criteriaListItem = $('<li style="font-weight: bold;">').text(criteria);
-            var questionList = $('<ul>');
+            var criterias = {}; // Group criteria
 
-            criterias[criteria].forEach(function (question) {
-                var questionListItem = $('<li style="font-style: Italic;">').text('- ' + question);
-                questionList.append(questionListItem);
+            data.forEach(function (item) {
+                var question = item.question;
+                var criteria = item.criteria;
+
+                if (!criterias[criteria]) {
+                    criterias[criteria] = [];
+                }
+
+                criterias[criteria].push(question);
             });
 
-            questionsList.append(criteriaListItem);
-            questionsList.append(questionList);
-        }
-    },
-    error: function () {
-    }
-});
+            // Display criteria and questions
+            for (var criteria in criterias) {
+                var criteriaListItem = $('<li style="font-weight: bold;">').text(criteria);
+                var questionList = $('<ul>');
 
+                criterias[criteria].forEach(function (question) {
+                    var questionListItem = $('<li style="font-style: Italic;">').text('- ' + question);
+                    questionList.append(questionListItem);
+                });
+
+                questionsList.append(criteriaListItem);
+                questionsList.append(questionList);
+            }
+        },
+        error: function () {
+            console.error('Error fetching questions.');
+        }
+    });
 // Handle form submission for publish (status)
 modal.find('#publish').submit(function (e) {
     e.preventDefault();

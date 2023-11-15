@@ -5,8 +5,21 @@
 
 <link rel="stylesheet" href="{{ asset('assets1/css/questionnaire.css') }}">
 
-<div class="container-fluid py-4">
 
+@if(session('success'))
+    <div class="alert alert-success" id="success-alert">
+        {{ session('success') }}
+    </div>
+@endif
+
+<!-- Show error message --> 
+@if(session('error'))
+    <div class="alert alert-danger" id="error-alert">
+        {{ session('error') }}
+    </div>
+@endif
+
+<div class="container-fluid py-4">
     <div class="col-12" style="margin-top: 10px;">
         <div class="card mb-4" style="padding: 15px;">
             <div class="txt-title" style="text-align: center; font-weight: bold; font-size: 20px;">Student's Assessment of Faculty Teaching Performance</div>
@@ -90,7 +103,7 @@
                     @endforeach
                     <div class="comment-section">
                         <h6>Leave some comment here. (NOTE: As much as possible use English)</h6>
-                        <textarea name="comment" id="comment-area" cols="128" rows="2" placeholder="Input weak and strong characteristics..." required></textarea>
+                        <textarea name="comment" id="comment-area" cols="140" rows="2" placeholder="Input weak and strong characteristics..." required></textarea>
                     </div>
                 </div>
                 <div class="d-flex justify-content-end" style="margin-top: 20px;">
@@ -105,7 +118,19 @@
 
 @section('scripts')
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/stichoza/google-translate-php/translate.js"></script>
+<script src="{{ asset('js/translate.js') }}"></script>
+
+<script>
+    setTimeout(function() {
+        $("#success-alert").fadeOut("slow");
+    }, 1000);
+
+    setTimeout(function() {
+        $("#error-alert").fadeOut("slow");
+    }, 1000);
+</script>
 
 <script>
     $(document).ready(function() {

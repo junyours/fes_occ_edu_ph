@@ -42,8 +42,10 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::post('/evaluation', [EvaluationController::class, 'store'])->name('evaluations.store');
     Route::post('/evaluation/class-list', [EvaluationController::class, 'classList'])->name('evaluations.classList');
     Route::put('/evaluation/{evaluation}', [EvaluationController::class, 'update'])->name('evaluations.update');
+    //Route::get('/evaluation/grouped/{schoolYear}/{semester}', [EvaluationController::class, 'updateGrouped']);
     Route::get('/evaluation/{evaluation}/archive', [EvaluationController::class, 'archive'])->name('evaluations.archive');
     Route::get('/getQuestions/{evaluationId}', [EvaluationController::class, 'getQuestions']);
+    Route::get('/getFilename/{evaluationId}', [EvaluationController::class, 'getFilename']);
     Route::put('/updateStatus/{evaluationId}', [EvaluationController::class, 'updateStatus']);
     // CRITERIA
     Route::get('/criteria', [CategoryController::class, 'index'])->name('criterias.index');
@@ -77,6 +79,10 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::get('/submitted', [ReportController::class, 'submitted'])->name('list');
     Route::get('/nonsubmitted', [ReportController::class, 'nonSubmitted'])->name('nonSubmitted');
     Route::get('/export/pdf', [ReportController::class, 'exportPdf'])->name('export-pdf');
+    Route::get('/reports', [ReportController::class, 'report'])->name('reports');
+    Route::get('/reportDetail/{sy}/{sem}', [ReportController::class, 'reportDetails'])->name('reportDetails');
+    Route::get('/fac_list/{sy}/{sem}', [ReportController::class, 'fac_list'])->name('fac_list');
+    Route::get('/fac_load/{faculty}/{sy}/{sem}', [ReportController::class, 'subject_list'])->name('subject_list');
     // Route::get('/generate-pdf/{facultyName}/{middle}/{lastname}/{subjectcode}/{subjectName}', [ReportController::class, 'generatePDF'])->name('generate-pdf');
     //BIN
     Route::get('/bin', [BinController::class, 'criteria'])->name('bin.criteria');
@@ -109,6 +115,8 @@ Route::middleware(['auth', 'role:Student'])->group(function () {
     Route::post('/submit_evaluation', [StudEvalQuestController::class, 'submitEvaluation'])->name('submit_evaluation');
     Route::get('/evaluation-done/{evaluation}/{faculty}/{sub}', [StudEvalController::class, 'show'])->name('evaluation_done');
     //Route::get('/translate-comment', [StudEvalQuestController::class, 'translateComment'])->name('translate_comment');
+    Route::post('/translate', [StudEvalQuestController::class, 'translate'])->name('translate');
+
 
     //PROFILE
     Route::get('/stud-profile', [ProfileController::class ,'index'])->name('profile.index');

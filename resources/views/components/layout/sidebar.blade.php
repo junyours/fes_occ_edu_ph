@@ -68,6 +68,9 @@
                     <li><a href="{{ route('sentiment.index') }}" aria-expanded="false"><i class="fas fa-fw fa-comment">
                     </i><span class="nav-text" style="margin-left: 15px;">Sentiment Term</span></a>
                     </li>
+                    <li><a href="{{ route('reports') }}" aria-expanded="false"><i class="fas fa-fw fa-file">
+                    </i><span class="nav-text" style="margin-left: 15px;">Report</span></a>
+                    </li>
                     <li><a href="{{ route('bin.criteria') }}" aria-expanded="false"><i class="fas fa-fw fa-trash">
                     </i><span class="nav-text" style="margin-left: 15px;">Recycle Bin</span></a>
                     </li>

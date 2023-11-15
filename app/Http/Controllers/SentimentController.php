@@ -9,9 +9,9 @@ class SentimentController extends Controller
 {
     public function index()
     {
-        $positive = Sentiment::where('sentiment', 1)->get();
-        $negative = Sentiment::where('sentiment', 2)->get();
-        $neutral = Sentiment::where('sentiment', 0)->get();
+        $positive = Sentiment::select('word')->where('sentiment', 1)->groupBy('word')->get();
+        $negative = Sentiment::select('word')->where('sentiment', 2)->groupBy('word')->get();
+        $neutral = Sentiment::select('word')->where('sentiment', 0)->groupBy('word')->get();
         return view('components.sentiment.sentiment', compact('positive', 'negative', 'neutral'));
     }
 
@@ -32,20 +32,24 @@ class SentimentController extends Controller
 
     public function update(Request $request)
     {
-        $wordId = $request->input('wordId');
+        $word = $request->input('wordId');
         $sentiment = $request->input('sentiment');
 
-        // Update the sentiment in the database
-        $word = Sentiment::find($wordId);
+        // Find all words with the given text
+        $words = Sentiment::where('word', $word)->get();
 
-        if (!$word) {
-            return response()->json(['error' => 'Word not found.']);
+        if ($words->isEmpty()) {
+            return response()->json(['error' => 'Words not found.']);
         }
 
-        $word->sentiment = $sentiment;
-        $word->save();
+        // Update the sentiment for each word
+        foreach ($words as $wordInstance) {
+            $wordInstance->sentiment = $sentiment;
+            $wordInstance->save();
+        }
 
         // Return the updated word
-        return response()->json(['updatedWord' => $word->word]);
+        return response()->json(['updatedWord' => $word]);
     }
+
 }

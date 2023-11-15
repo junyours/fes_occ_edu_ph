@@ -7,6 +7,12 @@
 
 <div class="container-fluid py-4">
 
+<div class="col-12" style="margin-bottom: 10px;">
+    <div class="search-bar">
+        <input type="search" class="form-control" placeholder="Find student here" name="search" style="width: 30%; border-radius: 20px;">
+    </div>
+</div>
+
 <div class="col-12" style="margin-top: 10px;">
     <div class="card mb-4" style="padding: 15px;">
         <div class="card-header pb-0" style="margin-bottom: 20px;">
@@ -43,6 +49,9 @@
                         @endforeach
                     </tbody>
                 </table>
+                <div class="d-flex justify-content-center">
+                    {{ $students->links('components.default') }}
+                </div>
             </div>
         </div>
         </div>
@@ -108,15 +117,9 @@
 
 @section('scripts')
 <!-- DataTables Script -->
-<script src="//cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script>
-    $(document).ready(function () {
-        $('#table').DataTable({
-        "language": {
-            "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 50%; height: 50%; justify-content: center;'>"
-    }
-});
 
 // Add click event listener for edit button
 $('.edit-student').on('click', function () {
@@ -163,6 +166,27 @@ $('.edit-student').on('click', function () {
                 $('#editBtn .spinner-border').hide();
                 $(".alert-danger").show().html('Error updating student details');
             }
+        });
+    });
+
+$(document).ready(function () {
+    // Handle the keyup event on the search input
+    $('input[name="search"]').keyup(function () {
+        var searchText = $(this).val().toLowerCase();
+
+        // Loop through each table and filter rows
+        $('.table').each(function () {
+            var table = $(this);
+
+            table.find('tbody tr').each(function () {
+                var row = $(this);
+
+                // Check if the row contains the search text
+                var containsSearchText = row.text().toLowerCase().includes(searchText);
+
+                // Show/hide the row based on the search result
+                row.toggle(containsSearchText);
+            });
         });
     });
 });

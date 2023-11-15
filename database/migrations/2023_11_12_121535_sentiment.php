@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('sentiment', function (Blueprint $table) {
             $table->id('sentiment_id');
             $table->foreignId('comment_id')->nullable();
-            $table->string('word')->unique();
+            $table->string('word');
             $table->tinyInteger('sentiment')->default(0)->comment('0=Neutral, 1=Postive, 2=Negative');
             $table->timestamps();
 

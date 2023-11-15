@@ -69,13 +69,32 @@
 @if($evaluations)
 <div class="chart-container" style="margin-left: 30px; margin-right: 30px;">
     <div class="row">
-        <div class="col-lg-12">
+        <div class="col-lg-8">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title">Insight (Ranking)</h4>
+                    <h4 class="card-title">Insight</h4>
                 </div>
                 <div class="card-body">
-                    <canvas id="meanFacultyChart" width="400" height="200"></canvas>
+                    <canvas id="meanFacultyChart" width="400" height="205"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header" style="background-color: #AFEEEE">
+                    <span><i class="fas fa-solid fa-thumbtack"></i></span>
+                </div>
+                <div class="card-body" style="font-size: 18px; text-align: justify; text-indent: 20px;">
+                    <p>In the school year of <strong style="font-style: italic;">{{ $evaluations->school_year }} - {{ $evaluations->semester }} Semester</strong> Student’s Assessment of Faculty Teaching Performance, 
+                    @if ($highestFaculty)
+                    <strong style="font-style: italic;">{{ $highestFaculty->faculty }}</strong> 
+                    @endif
+                    received the highest recognition for exceptional teaching methods and subject mastery. On the flip side, 
+                    @if ($lowestFaculty)
+                    <strong style="font-style: italic;">{{ $lowestFaculty->faculty }}</strong> 
+                    @endif
+                    was identified with areas for improvement in teaching strategies. These assessments guide our commitment to ongoing improvement and academic excellence.
+                    </p>
                 </div>
             </div>
         </div>
@@ -92,10 +111,10 @@
         <div class="col-lg-6">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title">Number of Student in each courses Overview</h4>
+                    <h4 class="card-title">Evaluation Entry</h4>
                 </div>
                 <div class="card-body">
-                    <div id="donut_chart_div" style="width: 100%; height: 400px;"></div>
+                    <canvas id="polarAreaChart"></canvas>
                 </div>
             </div>
         </div>
@@ -178,6 +197,38 @@
                     labels: programs
                 },
                 y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+
+<script>
+    var totalSubmitted = {{ $totalSubmitted }};
+    var totalNonSubmitted = {{ $totalnonSubmitted }};
+
+    var ctx = document.getElementById('polarAreaChart').getContext('2d');
+    var polarAreaChart = new Chart(ctx, {
+        type: 'polarArea',
+        data: {
+            labels: ['Total Submitted', 'Total Non-Submitted'],
+            datasets: [{
+                data: [totalSubmitted, totalNonSubmitted],
+                backgroundColor: [
+                    'rgba(75, 192, 192, 0.5)',
+                    'rgba(255, 99, 132, 0.5)',
+                ],
+                borderColor: [
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(255, 99, 132, 1)',
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scale: {
+                ticks: {
                     beginAtZero: true
                 }
             }

@@ -7,8 +7,9 @@ use App\Models\Questionnaire;
 use App\Models\ClassList;
 use App\Models\User;
 use App\Models\QuestList;
+use App\Models\Filename;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+//use Illuminate\Support\Facades\Hash;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Illuminate\Support\Str;
 
@@ -17,7 +18,7 @@ class EvaluationController extends Controller
 
         public function index()
         {
-            $evaluations = Evaluation::with('question')->get();
+            $evaluations = Evaluation::with('question', 'filename')->get();
             $questions = Questionnaire::all();
 
             return view('components.evaluation.eval', compact('evaluations', 'questions'));
@@ -30,6 +31,20 @@ class EvaluationController extends Controller
 
             return response()->json($questions);
         }
+
+        public function getFilename($evaluationId)
+        {
+            $evaluation = Evaluation::findOrFail($evaluationId);
+            $filenames = $evaluation->filename()->pluck('filename')->toArray();
+
+            if (!empty($filenames)) {
+                return response()->json(['filenames' => $filenames]);
+            } else {
+                return response()->json(['filenames' => []]);
+            }
+        }
+
+
 
         public function updateStatus($evaluationId)
         {
@@ -153,7 +168,7 @@ class EvaluationController extends Controller
                 $filename = $file->getClientOriginalName();
                 $evaluationId = $request->input('evaluation_id');
                 
-                $original = Evaluation::updateOrCreate(['evaluation_id' => $evaluationId], ['filename' => $filename]);
+                $original = Filename::create(['evaluation_id' => $evaluationId, 'filename' => $filename]);
                 $duplicateRows = [];
                 
                 $spreadsheet = IOFactory::load($file);
@@ -244,4 +259,3 @@ class EvaluationController extends Controller
     //     return response()->json(['status' => 'success', 'newStatus' => $newStatus]);
     // }
 }
-

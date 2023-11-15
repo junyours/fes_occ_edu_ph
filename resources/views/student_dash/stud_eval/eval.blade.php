@@ -92,9 +92,6 @@
 @endsection
 
 @section('scripts')
-<!-- Include SweetAlert CSS and JS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.20/dist/sweetalert2.min.css">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.20/dist/sweetalert2.all.min.js"></script>
 <!-- DataTables Script -->
 <!-- Include DataTables JavaScript -->
 <!-- jQuery -->

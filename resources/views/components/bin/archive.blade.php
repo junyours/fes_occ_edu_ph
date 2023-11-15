@@ -33,6 +33,7 @@
                             <tr>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Criteria</th>
+                                <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Date</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Action</th>
                             </tr>
                         </thead>
@@ -41,6 +42,7 @@
                             <tr>
                                 <td scope="row" class='text-center text-secondary text-s font-weight-bold'>{{ $loop->iteration }}</td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>{{ $criteria->criteria }}</td>
+                                <td class='text-center text-secondary text-s font-weight-bold'>{{ $criteria->deleted_at }}</td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>
                                     <button type="button" class="btn btn-sm btn-rounded btn-outline-danger restore-criteria" data-toggle="modal" data-target="#restoreModal" data-criteria-id="{{ $criteria->criteria_id }}" title="Restore">
                                         <span class="btn-icon-center text-danger"></span>
@@ -71,6 +73,7 @@
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Criteria</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Question</th>
+                                <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Date</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Action</th>
                             </tr>
                         </thead>
@@ -80,6 +83,7 @@
                                 <td scope="row" class='text-center text-secondary text-s font-weight-bold'>{{ $loop->iteration }}</td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>{{ $question->criteria->criteria }}</td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>{{ $question->question }}</td>
+                                <td class='text-center text-secondary text-s font-weight-bold'>{{ $question->deleted_at }}</td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>
                                     <button type="button" class="btn btn-sm btn-rounded btn-outline-danger restore-question" data-toggle="modal" data-target="#questModal" data-question-id="{{ $question->question_id }}" title="Restore">
                                         <span class="btn-icon-center text-danger"></span>
@@ -110,6 +114,7 @@
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">School Year</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Semester</th>
+                                <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Date</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Action</th>
                             </tr>
                         </thead>
@@ -119,6 +124,7 @@
                                 <td scope="row" class='text-center text-secondary text-s font-weight-bold'>{{ $loop->iteration }}</td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>{{ $evaluation->school_year }}</td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>{{ $evaluation->semester }}</td>
+                                <td class='text-center text-secondary text-s font-weight-bold'>{{ $evaluation->deleted_at }}</td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>
                                     <button type="button" class="btn btn-sm btn-rounded btn-outline-danger restore-evaluation" data-toggle="modal" data-target="#evalModal" data-evaluation-id="{{ $evaluation->evaluation_id }}" title="Restore">
                                         <span class="btn-icon-center text-danger"></span>
@@ -149,6 +155,7 @@
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">ID Number</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">User Type</th>
+                                <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Date</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Action</th>
                             </tr>
                         </thead>
@@ -158,6 +165,7 @@
                                 <td scope="row" class='text-center text-secondary text-s font-weight-bold'>{{ $loop->iteration }}</td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>{{ $user->id_number }}</td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>{{ $user->user_type }}</td>
+                                <td class='text-center text-secondary text-s font-weight-bold'>{{ $user->deleted_at }}</td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>
                                     <button type="button" class="btn btn-sm btn-rounded btn-outline-danger restore-user" data-toggle="modal" data-target="#userModal" data-user-id="{{ $user->id }}" title="Restore">
                                         <span class="btn-icon-center text-danger"></span>

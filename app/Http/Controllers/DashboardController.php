@@ -89,10 +89,20 @@ class DashboardController extends Controller
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
             ->where('evaluation.status', 1)
             ->groupBy('class_list.faculty')
+            ->orderBy('Mean', 'asc') 
             ->get();
 
+       // Initialize variables with default values
+        $lowestFaculty = null;
+        $highestFaculty = null;
 
-        return view('components.layout.dashboard', compact('totalStudents', 'totalFaculty', 'totalSubmitted', 'totalnonSubmitted', 'meanFac', 'courses', 'counts', 'evaluations'));
+        if ($meanFac->isNotEmpty()) {
+            $lowestFaculty = $meanFac->first();
+            $highestFaculty = $meanFac->last();
+        }
+        
+
+        return view('components.layout.dashboard',['lowestFaculty' => $lowestFaculty, 'highestFaculty' => $highestFaculty, 'totalSubmitted' => $totalSubmitted, 'totalnonSubmitted' => $totalnonSubmitted] , compact('totalStudents', 'totalFaculty', 'totalSubmitted', 'totalnonSubmitted', 'meanFac', 'courses', 'counts', 'evaluations'));
     }
 
         public function studentDashboard()
@@ -106,7 +116,21 @@ class DashboardController extends Controller
 
         $evaluations = Evaluation::where('status', 1)->get();
 
-        return view('student_dash.stud_dashboard', compact('info', 'evaluations', 'user'));
+        $complete = DB::table('class_list')
+            ->select('evaluation.status', 'evaluation.school_year', 'evaluation.semester')
+            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->selectRaw('COUNT(class_list.subject) as total_subjects')
+            ->leftJoin('answers', function ($join) {
+                $join->on('class_list.cl_id', '=', 'answers.cl_id');
+            })
+            ->selectRaw('COUNT(answers.question_id) as answered_subjects')
+            ->where('evaluation.status', 1)
+            ->where('class_list.id_no', $users)
+            ->groupBy('evaluation.status', 'evaluation.school_year', 'evaluation.semester')
+            ->havingRaw('total_subjects = answered_subjects')
+            ->get();
+
+        return view('student_dash.stud_dashboard', compact('info', 'evaluations', 'user', 'complete'));
     }
 
         public function departmentDashboard()

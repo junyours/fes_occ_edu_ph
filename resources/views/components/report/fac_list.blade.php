@@ -1,0 +1,72 @@
+@extends('components.layout.home')
+
+@section('content')
+<link rel="stylesheet" href="//cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="{{asset('assets/css/faculty.css')}}">
+
+<div class="container-fluid py-4">
+
+<div class="col-12" style="margin-top: 10px;">
+    <div class="card mb-4" style="padding: 15px;">
+        <div class="card-header pb-0" style="margin-bottom: 20px; justify-content: space-between">
+            <h6>Faculty List</h6> 
+            <h6>SY: {{ $school_yr->school_year }} - {{ $semester->semester }} Semester</h6>
+</div>
+    <div class="card-body px-0 pt-0 pb-2">
+        <div class="table-responsive p-0">
+            <table class="table table-hover" id="table" style="width: 100%">
+                <thead>
+                    <tr>
+                        <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
+                        <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Faculty Name</th>
+                        <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Action</th>
+                    </tr>
+                </thead>
+                    <tbody>
+                    @foreach($faculties as $faculty)
+                        <tr>
+                        <th scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $loop->iteration }}</th>
+                        <td class="text-center text-secondary text-uppercase text-s font-weight-bold">{{ $faculty->faculty }}</td>
+                        <td class='text-center text-secondary text-s font-weight-bold'>
+                        <a type="button" class="btn btn-sm btn-rounded btn-outline-info view-instructor"
+                            href="{{ route('subject_list', ['faculty' => $faculty->faculty, 'sy' => $faculty->school_year, 'sem' => $faculty->semester]) }}">
+                            <span class="btn-icon-center text-danger"></span>
+                            <i class="fa fa-eye color-danger"></i>
+                            </a>
+                        </td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+                
+@endsection
+
+
+@section('scripts')
+<!-- DataTables Script -->
+<!-- Include DataTables JavaScript -->
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- DataTables -->
+<script>
+
+$(document).ready(function () {
+    $('#table').DataTable({
+    "language": {
+        "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 50%; height: 50%; justify-content: center;'>"
+}
+});
+});
+
+</script>
+
+@endsection
