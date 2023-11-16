@@ -14,7 +14,7 @@
                 <hr>
             </div>
             <div class="intro-report" style="text-align: justify; text-indent: 50px;">
-                <h6>This report presents the consolidated results of the Student Assessment of Faculty Teaching Performance. Through a systematic analysis of student feedback, this document aims to provide a comprehensive overview of faculty teaching effectiveness. The findings herein offer valuable insights into the strengths and areas for improvement in the educational experiences facilitated by our esteemed faculty members.</h6>
+                <h6>This report presents the consolidated results of the Student Assessment of Faculty Teaching Performance. Through a systematic analysis of student feedback, this document aims to provide a comprehensive overview of faculty teaching effectiveness.</h6>
                 <hr>
             </div>
             <div class="card-body px-0 pt-0 pb-2">
@@ -39,7 +39,11 @@
                                 <h4 class="card-title">Evaluation Entry</h4>
                             </div>
                             <div class="card-body">
-                                <canvas id="polarAreaChart"canvas>
+                                <canvas id="polarAreaChart"></canvas>
+                                <hr>
+                                <div class="card-header">
+                                    <a href="{{ route('lists', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}">Submitted and Non-Submitted List</a>
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -29,6 +29,11 @@ class Evaluation extends Model
         return $this->hasMany(QuestList::class, 'evaluation_id', 'evaluation_id');
     }
 
+    public function evaluation()
+    {
+        return $this->hasOne(QuestList::class, 'evaluation_id', 'evaluation_id');
+    }
+
     public function filename()
     {
         return $this->hasOne(Filename::class, 'evaluation_id');

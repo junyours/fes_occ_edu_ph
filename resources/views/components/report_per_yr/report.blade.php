@@ -8,9 +8,7 @@
 <div class="col-12" style="margin-top: 10px;">
         <div class="card mb-4" style="padding: 15px;">
             <div class="card-header pb-0" style="margin-bottom: 20px; justify-content: space-between;">
-                <h6>Evaluation Questionnaire</h6>
-                <p style="font-size: 13px;">(Note: The GREEN color indicates that it has been published, while
-                    the BLUE color means it has not been published yet.)</p>
+                <h6>Evaluation Report</h6>
             </div>
             @if ($evaluation->isEmpty())
             <div class="text-center">

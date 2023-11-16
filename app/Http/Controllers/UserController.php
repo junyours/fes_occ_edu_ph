@@ -94,6 +94,7 @@ class UserController extends Controller
         if (Hash::check($request->input('current_password'), $user->password)) {
             $user->update([
                 'password' => Hash::make($request->input('newpassword')),
+                'pass_stats' => 1,
             ]);
     
             return redirect()->route('profile.department')->with('success', 'Password changed successfully.');

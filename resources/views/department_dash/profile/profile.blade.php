@@ -2,17 +2,8 @@
 
 @section('content')
 <link rel="stylesheet" href="{{ asset('assets1/css/dash.css') }}">
-<div class="pagetitle">
-    <h1>Profile</h1>
-    <nav>
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="index.html">Home</a></li>
-            <li class="breadcrumb-item">Users</li>
-            <li class="breadcrumb-item active">Profile</li>
-        </ol>
-    </nav>
-</div><!-- End Page Title -->
 
+<div class="container-fluid py-4">
 @if(session('success'))
     <div class="alert alert-success" id="success-alert">
         {{ session('success') }}
@@ -26,7 +17,6 @@
     </div>
 @endif
 
-<section class="section profile">
     <div class="row">
         <div class="col-xl-4">
             <div class="card">
@@ -47,15 +37,15 @@
                     <ul class="nav nav-tabs" id="myTabs">
 
                         <li class="nav-item" role="presentation">
-                            <a class="nav-link active" id="overview-tab" data-bs-toggle="tab" href="#profile-overview" role="tab" aria-controls="profile-overview" aria-selected="true">Overview</a>
+                            <a class="nav-link active" id="overview-tab" data-toggle="tab" href="#profile-overview" role="tab" aria-controls="profile-overview" aria-selected="true">Overview</a>
                         </li>
 
                         <li class="nav-item" role="presentation">
-                            <a class="nav-link" id="edit-tab" data-bs-toggle="tab" href="#profile-edit" role="tab" aria-controls="profile-edit" aria-selected="false">Edit Profile</a>
+                            <a class="nav-link" id="edit-tab" data-toggle="tab" href="#profile-edit" role="tab" aria-controls="profile-edit" aria-selected="false">Edit Profile</a>
                         </li>
 
                         <li class="nav-item" role="presentation">
-                            <a class="nav-link" id="change-password-tab" data-bs-toggle="tab" href="#profile-change-password" role="tab" aria-controls="profile-change-password" aria-selected="false">Change Password</a>
+                            <a class="nav-link" id="change-password-tab" data-toggle="tab" href="#profile-change-password" role="tab" aria-controls="profile-change-password" aria-selected="false">Change Password</a>
                         </li>
 
                     </ul>
@@ -63,11 +53,11 @@
 
                     @if(Auth::check() && Auth::user()->user_type === 'Program Head')
                         <div class="tab-pane fade show active profile-overview" id="profile-overview" role="tabpanel" aria-labelledby="overview-tab">
-                            <h5 class="card-title">Profile Details</h5>
+                            <h4 class="card-title" style="margin-top: 20px;">Profile Details</h4>
 
                             <div class="row">
                             @if(Auth::user()->program_head)
-                                <div class="col-lg-3 col-md-4 label ">Full Name:</div>
+                                <div class="col-lg-3 col-md-4 label"><h6>Full Name:</h6></div>
                                 <div class="col-lg-9 col-md-8">{{ Auth::user()->program_head->dh_firstname }} {{ Auth::user()->program_head->dh_middlename }} {{ Auth::user()->program_head->dh_lastname }}</div>
                             </div>
                         @endif
@@ -81,7 +71,7 @@
                             @method('PUT')
                             
                             <!-- First Name -->
-                            <div class="row mb-3">
+                            <div class="form-group row">
                                 <label for="dh_firstname" class="col-md-4 col-lg-3 col-form-label">First Name:</label>
                                 <div class="col-md-8 col-lg-9">
                                     <input type="text" class="form-control" id="dh_firstname" name="dh_firstname">
@@ -89,15 +79,15 @@
                             </div>
 
                             <!-- Middle Name -->
-                            <div class="row mb-3">
-                                <label for "dh_middlename" class="col-md-4 col-lg-3 col-form-label">Middle Name:</label>
+                            <div class="form-group row">
+                                <label for="dh_middlename" class="col-md-4 col-lg-3 col-form-label">Middle Name:</label>
                                 <div class="col-md-8 col-lg-9">
                                     <input type="text" class="form-control" id="dh_middlename" name="dh_middlename">
                                 </div>
                             </div>
 
                             <!-- Last Name -->
-                            <div class="row mb-3">
+                            <div class="form-group row">
                                 <label for="dh_lastname" class="col-md-4 col-lg-3 col-form-label">Last Name:</label>
                                 <div class="col-md-8 col-lg-9">
                                     <input type="text" class="form-control" id="dh_lastname" name="dh_lastname">
@@ -116,34 +106,45 @@
                             @csrf
                             @method('PUT')
 
-                            <div class="row mb-3">
+                            <div class="form-group row">
                                 <label for="current_password" class="col-md-4 col-lg-3 col-form-label">Current Password</label>
                                 <div class="col-md-8 col-lg-9">
                                     <div class="input-group">
                                         <input name="current_password" type="password" class="form-control" id="current_password" required>
-                                        <button class="btn btn-outline-secondary" type="button" id="toggle-current-password">
-                                            <i class="fas fa-eye-slash"></i>
-                                        </button>
+                                        <div class="input-group-append">
+                                            <button class="btn btn-outline-secondary" type="button" id="toggle-current-password">
+                                                <i class="fas fa-eye-slash"></i>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="row mb-3">
+                            <div class="form-group row">
                                 <label for="newPassword" class="col-md-4 col-lg-3 col-form-label">New Password</label>
                                 <div class="col-md-8 col-lg-9">
                                     <div class="input-group">
                                         <input name="newpassword" type="password" class="form-control" id="newPassword" required>
-                                        <button class="btn btn-outline-secondary" type="button" id="toggle-current-password">
-                                            <i class="fas fa-eye-slash"></i>
-                                        </button>
+                                        <div class="input-group-append">
+                                            <button class="btn btn-outline-secondary" type="button" id="toggle-new-password">
+                                                <i class="fas fa-eye-slash"></i>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="row mb-3">
+                            <div class="form-group row">
                                 <label for="newpassword_confirmation" class="col-md-4 col-lg-3 col-form-label">Re-enter New Password</label>
                                 <div class="col-md-8 col-lg-9">
-                                    <input name="newpassword_confirmation" type="password" class="form-control" id="newpassword_confirmation" required>
+                                    <div class="input-group">
+                                        <input name="newpassword_confirmation" type="password" class="form-control" id="newpassword_confirmation" required>
+                                        <div class="input-group-append">
+                                            <button class="btn btn-outline-secondary" type="button" id="toggle-confirm-password">
+                                                <i class="fas fa-eye-slash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -156,7 +157,11 @@
             </div>
         </div>
     </div>
-</section>
+</div>
+</div>
+</div>
+</div>
+</div>
 @endsection
 
 @section('scripts')
@@ -174,11 +179,30 @@
 
     // JavaScript to toggle password visibility
     const toggleCurrentPassword = document.getElementById('toggle-current-password');
-    const currentPasswordInput = document.getElementById('newPassword');
+    const currentPasswordInput = document.getElementById('current_password');
 
     toggleCurrentPassword.addEventListener('click', function () {
         const isCurrentPasswordVisible = currentPasswordInput.getAttribute('type') === 'text';
         currentPasswordInput.setAttribute('type', isCurrentPasswordVisible ? 'password' : 'text');
+        this.innerHTML = isCurrentPasswordVisible ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+    });
+
+    // Additional JavaScript to toggle new password visibility
+    const toggleNewPassword = document.getElementById('toggle-new-password');
+    const newPasswordInput = document.getElementById('newPassword');
+
+    toggleNewPassword.addEventListener('click', function () {
+        const isNewPasswordVisible = newPasswordInput.getAttribute('type') === 'text';
+        newPasswordInput.setAttribute('type', isNewPasswordVisible ? 'password' : 'text');
+        this.innerHTML = isNewPasswordVisible ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+    });
+
+    const toggleConfirmPassword = document.getElementById('toggle-confirm-password');
+    const confirmPasswordInput = document.getElementById('newpassword_confirmation');
+
+    toggleConfirmPassword.addEventListener('click', function () {
+        const isCurrentPasswordVisible = confirmPasswordInput.getAttribute('type') === 'text';
+        confirmPasswordInput.setAttribute('type', isCurrentPasswordVisible ? 'password' : 'text');
         this.innerHTML = isCurrentPasswordVisible ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
     });
 </script>

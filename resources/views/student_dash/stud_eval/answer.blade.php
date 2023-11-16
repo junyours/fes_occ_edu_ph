@@ -2,7 +2,7 @@
 
 @section('content')
 
-<link rel="stylesheet" href="{{ asset('assets1/css/questionnaire.css') }}">
+<link rel="stylesheet" href="{{ asset('assets1/css/answer.css') }}">
 
 <div class="container-fluid py-4">
 

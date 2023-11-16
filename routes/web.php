@@ -57,6 +57,9 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::post('/question', [QuestionnaireController::class, 'store'])->name('questions.store');
     Route::put('/questionnaire/{question}', [QuestionnaireController::class, 'update'])->name('questions.update');
     Route::get('/questions/{question}/archive', [QuestionnaireController::class, 'archive'])->name('questions.archive');
+
+    Route::post('/store-questionnaire', [EvalQuestController::class, 'store'])->name('storeQuestionnaire');
+
     //RESTRICTION
     Route::get('/restriction', [RestrictionController::class, 'index'])->name('restrictions.index');
     Route::post('/restriction', [RestrictionController::class, 'store'])->name('restrictions.store');
@@ -68,7 +71,7 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::post('/faculty', [FacultyController::class, 'store'])->name('faculties.store');
     Route::put('/faculty/{faculty}', [FacultyController::class, 'update'])->name('faculties.update');
     Route::get('/faculty/{faculty}/archive', [FacultyController::class, 'archive'])->name('faculties.archive');
-    Route::get('/faculty/subjects/{faculty}', [FacultyController::class, 'showSubjects'])->name('faculty.subjects');
+    Route::get('/faculty/subjects/{faculty}/{program}', [FacultyController::class, 'showSubjects'])->name('faculty.subjects');
     Route::get('/report/{facultyName}/{subjectName}/{program}', [FacultyController::class, 'report'])->name('reports.report');
     Route::get('/transaction-list/{facultyName}/{subjectName}/{program}', [FacultyController::class, 'transaction'])->name('transactions');
     Route::get('/transaction/{transactionNum}/{evaluation}/{faculty}/{sub}', [FacultyController::class, 'transDetails'])->name('transaction.details');
@@ -87,6 +90,7 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::get('/sub_detail/{facultyName}/{subjectName}/{sy}/{sem}/{program}', [ReportController::class, 'subDetails'])->name('subDetail');
     Route::get('/transaction/list/{facultyName}/{subjectName}/{program}/{sy}/{sem}', [ReportController::class, 'trans_list'])->name('trans_list');
     Route::get('/transaction/details/{transactionNum}/{evaluation}/{faculty}/{sub}/{sy}/{sem}/{program}', [ReportController::class, 'trans_list_details'])->name('trans_details');
+    Route::get('/sub/non/list/{sy}/{sem}', [ReportController::class, 'lists'])->name('lists');
     // Route::get('/generate-pdf/{facultyName}/{middle}/{lastname}/{subjectcode}/{subjectName}', [ReportController::class, 'generatePDF'])->name('generate-pdf');
     //BIN
     Route::get('/bin', [BinController::class, 'criteria'])->name('bin.criteria');
@@ -134,7 +138,7 @@ Route::middleware(['auth', 'role:Program Head'])->group(function () {
     Route::put('/profile',  [DepartmentController::class ,'update'])->name('profile.update');
     Route::get('/faculty_list',  [DepartmentController::class ,'facultyList'])->name('facultyList.faculty');
     Route::get('/faculty_sub/{faculty}/{program}',  [DepartmentController::class ,'subjects'])->name('subjects.faculty');
-    Route::get('/faculty_result/{facultyName}/{subjectName}',  [DepartmentController::class ,'result'])->name('result.faculty');
+    Route::get('/faculty_result/{facultyName}/{subjectName}/{program}',  [DepartmentController::class ,'result'])->name('result.faculty');
     Route::put('/dep-profile', [UserController::class, 'depchangepass'])->name('profile.depchangepass');
 });
 

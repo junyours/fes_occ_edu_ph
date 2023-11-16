@@ -6,9 +6,13 @@
 <div class="container-fluid py-4">
 
 <div class="d-flex justify-content-end">
-<button type="button" class="btn btn-rounded btn-primary" style="margin-bottom: 20px; margin-right: 20px;" data-toggle="modal" data-target="#question">
+    <button type="button" class="btn btn-rounded btn-primary" style="margin-bottom: 20px; margin-right: 20px;" data-toggle="modal" data-target="#question">
         <span class="btn-icon-left text-info"><i class="fa fa-plus color-info"></i></span>
         Add Evaluation Questionnaire
+    </button>
+    <button type="button" class="btn btn-rounded btn-primary" style="margin-bottom: 20px; margin-right: 20px;" data-toggle="modal" data-target="#used_question">
+        <span class="btn-icon-left text-info"><i class="fa fa-plus color-info"></i></span>
+        Used Evaluation Questionnaire
     </button>
 </div>
 
@@ -98,16 +102,6 @@
                             <label class="form-check-label" for="select-all-checkbox">Select All</label>
                         </div>
                     </div>
-                        <!-- <label for="evaluation" class="col-form-label">Or</label> -->
-                    <!-- <div class="mb-3">
-                        <label for="evaluation" class="col-form-label">Select Used Questionnaire:</label>
-                        @foreach($used as $use)
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="evaluations[]" value="{{ $use->evaluation_id }}" id="usedquest-{{ $use->evaluation_id }}">
-                            <label class="form-check-label" for="usedquest-{{ $use->evaluation_id }}">{{ $use->school_year }} - {{ $use->semester }} Semester</label>
-                        </div>
-                        @endforeach
-                    </div> -->
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                         <button type="submit" class="btn btn-primary">
@@ -121,6 +115,52 @@
 </div>
 </div>
 
+
+
+<!-- USED QUESTIONS -->
+<div class="modal fade" id="used_question" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Used the published questionnaire</h5>
+                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ route('storeQuestionnaire') }}" method="POST">
+                    @csrf
+                    <div class="mb-3">
+                        <label for="evaluation" class="col-form-label">Evaluation Year:</label>
+                        <select class="form-control" name="evaluation" id="evaluation" required>
+                            <option value="" disabled selected>Select Evaluation</option>
+                            @foreach ($adds as $evaluation)
+                                <option value="{{ $evaluation->evaluation_id }}">
+                                    {{ $evaluation->school_year }} - {{ $evaluation->semester }} Semester
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="school_year" class="col-form-label">Used Questionnaire:</label>
+                        <select class="form-control" name="school_year" id="school_year" required>
+                            <option value="" disabled selected>Select Used Questionnaire</option>
+                            @foreach ($used as $use)
+                                <option value="{{ $use->evaluation_id }}">
+                                    {{ $use->school_year }} - {{ $use->semester }} Semester
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">
+                            Submit
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 
 
 

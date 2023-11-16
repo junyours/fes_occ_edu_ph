@@ -96,10 +96,6 @@ class AddEvalController extends Controller
         return redirect('/add')->with('success', 'Evaluation Questionnaire added successfully!');
     }
 
-    
-
-        
-
         public function update(Request $request, $evaluationId)
         {
             // Validate the incoming request data

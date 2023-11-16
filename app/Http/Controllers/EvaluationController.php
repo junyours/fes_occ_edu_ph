@@ -12,6 +12,8 @@ use Illuminate\Http\Request;
 //use Illuminate\Support\Facades\Hash;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+
 
 class EvaluationController extends Controller
 {
@@ -48,16 +50,29 @@ class EvaluationController extends Controller
 
         public function updateStatus($evaluationId)
         {
-            $evaluation = Evaluation::findOrFail($evaluationId);
-            
-            // Update the status for related records in the eval_question table
-            $evaluation->question()->update(['status' => 1]);
-            $evaluation->update(['statuspub' => 1]);
-            $evaluation->update(['status' => 1]);
+            DB::beginTransaction();
 
-            return response()->json(['message' => 'Status updated successfully']);
+            try {
+                // Find the evaluation with the given ID
+                $evaluation = Evaluation::findOrFail($evaluationId);
+
+                // Deactivate all evaluations
+                Evaluation::where('evaluation_id', '<>', $evaluation->evaluation_id)->update(['status' => 0]);
+
+                // Activate the selected evaluation
+                $evaluation->question()->update(['status' => 1]);
+                $evaluation->update(['statuspub' => 1, 'status' => 1]);
+
+                DB::commit();
+
+                return response()->json(['message' => 'Status updated successfully']);
+            } catch (\Exception $e) {
+                // An error occurred, rollback the transaction
+                DB::rollback();
+
+                return response()->json(['error' => 'Failed to update status']);
+            }
         }
-
 
 
         public function store(Request $request)
@@ -68,25 +83,22 @@ class EvaluationController extends Controller
                 'semester' => 'required|in:First,Second,Summer',
             ]);
 
+            // Check if an evaluation with the same school_year and semester already exists
+            $existingEvaluation = Evaluation::where('school_year', $validatedData['school_year'])
+                ->where('semester', $validatedData['semester'])
+                ->first();
+
+            if ($existingEvaluation) {
+                return redirect('/evaluation')->with('error', 'Evaluation for the selected school year and semester already exists.');
+            }
+
+            // If no existing evaluation, create and save the new evaluation
             $evaluation = new Evaluation();
             $evaluation->school_year = $validatedData['school_year'];
             $evaluation->semester = $validatedData['semester'];
             $evaluation->save();
-        
-            // // Extract school_year and semester from the validated data
-            // $schoolYear = $validatedData['school_year'];
-            // $semesterId = $validatedData['semester'];
 
-        
-            // // Loop through selected questions and create an Evaluation record for each
-            // foreach ($selectedCriterias as $criteriaId) {
-            //     $evaluation = new Evaluation();
-            //     $evaluation->school_year = $schoolYear;
-            //     $evaluation->sem_id = $semesterId;
-            //     $evaluation->save();
-            // }
-        
-            return redirect('/evaluation')->with('success', 'Evaluations added successfully!');
+            return redirect('/evaluation')->with('success', 'Evaluation added successfully!');
         }
 
         public function update(Request $request, $evaluationId)
@@ -258,4 +270,17 @@ class EvaluationController extends Controller
 
     //     return response()->json(['status' => 'success', 'newStatus' => $newStatus]);
     // }
+
+    // // Extract school_year and semester from the validated data
+            // $schoolYear = $validatedData['school_year'];
+            // $semesterId = $validatedData['semester'];
+
+        
+            // // Loop through selected questions and create an Evaluation record for each
+            // foreach ($selectedCriterias as $criteriaId) {
+            //     $evaluation = new Evaluation();
+            //     $evaluation->school_year = $schoolYear;
+            //     $evaluation->sem_id = $semesterId;
+            //     $evaluation->save();
+            // }
 }

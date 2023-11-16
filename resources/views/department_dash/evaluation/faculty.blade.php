@@ -4,22 +4,11 @@
 <link rel="stylesheet" href="//cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
 <link rel="stylesheet" href="{{ asset('assets1/css/eval.css') }}">
 
-<div class="pagetitle">
-      <h1>Faculty Details</h1>
-      <nav>
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a href="{{ route('student.dashboard') }}">Home</a></li>
-          <li class="breadcrumb-item active">Faculty</li>
-        </ol>
-      </nav>
-    </div><!-- End Page Title -->
-
-    <hr>
-
+<div class="container-fluid py-4">
     <div class="card">
             <div class="card-body">
               <h5 class="card-title">Faculty List</h5>
-              <table class="table datatable">
+              <table class="table table-hover" id="table" style="width: 100%">
                 <thead>
                   <tr>
                     <th scope="col">#</th>
@@ -47,6 +36,7 @@
 
             </div>
           </div>
+</div>  
 </div>
 
 
@@ -84,16 +74,21 @@
 @endsection
 
 @section('scripts')
-<!-- Include SweetAlert CSS and JS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.20/dist/sweetalert2.min.css">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.20/dist/sweetalert2.all.min.js"></script>
-<!-- DataTables Script -->
-<!-- Include DataTables JavaScript -->
-<!-- jQuery -->
+
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <!-- DataTables -->
 <script src="//cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 
+<script>
+  //DATA TABLE
+$(document).ready(function () {
+    $('#table').DataTable({
+        "language": {
+            "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 50%; height: 50%; justify-content: center;'>"
+        }
+    });
+});
+</script>
 @endsection

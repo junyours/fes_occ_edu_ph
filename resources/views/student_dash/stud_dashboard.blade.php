@@ -1,31 +1,23 @@
 @extends('student_dash.stud_home', ['class' => 'g-sidenav-show bg-gray-100'])
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('assets1/css/dash.css') }}">
+<link href="{{asset('assets/css/card.css')}}" rel="stylesheet">
 
-<div class="pagetitle">
-    <h1>Dashboard</h1>
-    <nav>
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item active">Dashboard</li>
-        </ol>
-    </nav>
-</div><!-- End Page Title -->
-
-<section class="section dashboard">
+<!-- row -->
+<div class="container-fluid">
     <div class="row">
-        @foreach ($evaluations as $evaluation)
+    @foreach ($evaluations as $evaluation)
             @if ($evaluation->status == 1)
-                <div class="col-xxl-12 col-md-6">
+                <div class="col-lg-12">
                     <div class="card info-card sales-card">
                         <div class="card-body">
-                            <h5 class="card-title">Academic School Year:
+                            <h4 class="card-title">Academic School Year:
                                 @if ($evaluation->school_year)
                                 {{ $evaluation->school_year }}
                                 @else
                                 No evaluation in this school year
                                 @endif
-                            </h5>
+                            </h4>
                             <div class="d-flex align-items-center">
                                 <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
                                     <i class="bi bi-clipboard-fill"></i>
@@ -50,7 +42,7 @@
             @endif
         @endforeach
 
-        @if ($evaluations->where('status', 1)->isEmpty())
+     @if ($evaluations->where('status', 1)->isEmpty())
             <!-- Display a card with a message when there is no active evaluation -->
             <div class="col-xxl-12 col-md-6">
                 <div class="card">
@@ -65,7 +57,9 @@
             </div>
         @endif
     </div>
-</section>
+</div>
+    <!-- /# column -->
+</div>
 
 @if($user->pass_stats === 0)
 <script>
@@ -101,10 +95,9 @@
 
 @endsection
 
+
 @section('scripts')
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 @endsection

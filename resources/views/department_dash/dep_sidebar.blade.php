@@ -1,108 +1,44 @@
-<!-- ======= Sidebar ======= -->
-<aside id="sidebar" class="sidebar">
+<div class="quixnav">
+            <div class="quixnav-scroll">
+                <ul class="metismenu" id="menu">
+                    <li class="nav-label first" style="color: white;">Main Menu</li>
+                    <li><a href="{{ route('ph.dashboard')}}" aria-expanded="false"><i class="fas fa-fw fa-desktop"></i><span
+                                class="nav-text" style="margin-left: 15px;">Dashboard</span></a></li>
 
-<ul class="sidebar-nav" id="sidebar-nav">
+                    <!-- <li class="nav-label" style="color: white;">Academic</li>
+                    <li><a class="has-arrow" href="javascript:void()" aria-expanded="false"><i
+                                class="icon icon-app-store"></i><span class="nav-text">Academic Courses</span></a>
+                        <ul aria-expanded="false">
+                            <li><a href="">Department</a></li>
+                            <li><a href="">Course</a></li>
+                            <li><a href="">Semester</a></li>
+                            <li><a href="">Year Level</a></li>
+                            <li><a href="">Section</a></li>
+                            <li><a href="">Subject</a></li>
+                        </ul>
+                    </li> -->
 
-<li class="nav-heading">Main Menu</li>
+                    <!-- <li><a class="has-arrow" href="javascript:void()" aria-expanded="false"><i
+                                class="icon icon-chart-bar-33"></i><span class="nav-text">Charts</span></a>
+                        <ul aria-expanded="false">
+                            <li><a href="./chart-flot.html">Flot</a></li>
+                            <li><a href="./chart-morris.html">Morris</a></li>
+                            <li><a href="./chart-chartjs.html">Chartjs</a></li>
+                            <li><a href="./chart-chartist.html">Chartist</a></li>
+                            <li><a href="./chart-sparkline.html">Sparkline</a></li>
+                            <li><a href="./chart-peity.html">Peity</a></li>
+                        </ul>
+                    </li> -->
 
-  <li class="nav-item">
-    <a class="nav-link " href="{{ route('ph.dashboard')}}">
-      <i class="bi bi-grid"></i>
-      <span>Dashboard</span>
-    </a>
-  </li><!-- End Dashboard Nav -->
+                    <li class="nav-label" style="color: white;">Evaluation</li>
+                    <li><a href="{{ route('facultyList.faculty')}}" aria-expanded="false"><i class="fas fa-fw fa-folder">
+                    </i><span class="nav-text" style="margin-left: 15px;">Evaluation</span></a>
+                    </li>
 
-  <hr>
-
-  <!-- <li class="nav-item">
-    <a class="nav-link collapsed" data-bs-target="#components-nav" data-bs-toggle="collapse" href="#">
-      <i class="bi bi-menu-button-wide"></i><span>Components</span><i class="bi bi-chevron-down ms-auto"></i>
-    </a>
-    <ul id="components-nav" class="nav-content collapse " data-bs-parent="#sidebar-nav">
-      <li>
-        <a href="components-alerts.html">
-          <i class="bi bi-circle"></i><span>Alerts</span>
-        </a>
-      </li>
-      <li>
-        <a href="components-accordion.html">
-          <i class="bi bi-circle"></i><span>Accordion</span>
-        </a>
-      </li>
-      <li>
-        <a href="components-badges.html">
-          <i class="bi bi-circle"></i><span>Badges</span>
-        </a>
-      </li>
-      <li>
-        <a href="components-breadcrumbs.html">
-          <i class="bi bi-circle"></i><span>Breadcrumbs</span>
-        </a>
-      </li>
-      <li>
-        <a href="components-buttons.html">
-          <i class="bi bi-circle"></i><span>Buttons</span>
-        </a>
-      </li>
-      <li>
-        <a href="components-cards.html">
-          <i class="bi bi-circle"></i><span>Cards</span>
-        </a>
-      </li>
-      <li>
-        <a href="components-carousel.html">
-          <i class="bi bi-circle"></i><span>Carousel</span>
-        </a>
-      </li>
-      <li>
-        <a href="components-list-group.html">
-          <i class="bi bi-circle"></i><span>List group</span>
-        </a>
-      </li>
-      <li>
-        <a href="components-modal.html">
-          <i class="bi bi-circle"></i><span>Modal</span>
-        </a>
-      </li>
-      <li>
-        <a href="components-tabs.html">
-          <i class="bi bi-circle"></i><span>Tabs</span>
-        </a>
-      </li>
-      <li>
-        <a href="components-pagination.html">
-          <i class="bi bi-circle"></i><span>Pagination</span>
-        </a>
-      </li>
-      <li>
-        <a href="components-progress.html">
-          <i class="bi bi-circle"></i><span>Progress</span>
-        </a>
-      </li>
-      <li>
-        <a href="components-spinners.html">
-          <i class="bi bi-circle"></i><span>Spinners</span>
-        </a>
-      </li>
-      <li>
-        <a href="components-tooltips.html">
-          <i class="bi bi-circle"></i><span>Tooltips</span>
-        </a>
-      </li>
-    </ul>
-  </li>End Components Nav -->
+            </div>
 
 
-  <li class="nav-heading">Evaluation</li>
-
-  <li class="nav-item">
-    <a class="nav-link collapsed" href="{{ route('facultyList.faculty')}}">
-      <i class="bi bi-folder"></i>
-      <span>Faculty</span>
-    </a>
-  </li><!-- End Profile Page Nav -->
-
-
-</ul>
-
-</aside><!-- End Sidebar-->
+        </div>
+        <!--**********************************
+            Sidebar end
+        ***********************************-->

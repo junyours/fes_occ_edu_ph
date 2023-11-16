@@ -7,30 +7,23 @@
 
 <div class="container-fluid py-4">
 
-<div class="col-12" style="margin-bottom: 10px;">
-    <div class="search-bar">
-        <input type="search" class="form-control" placeholder="Find student here" name="search" style="width: 30%; border-radius: 20px;">
-    </div>
-</div>
-
 <div class="col-12" style="margin-top: 10px;">
     <div class="card mb-4" style="padding: 15px;">
         <div class="card-header pb-0" style="margin-bottom: 20px;">
-            <h6>Student Details</h6> 
+            <h6>Student List</h6> 
 </div>
     <div class="card-body px-0 pt-0 pb-2">
         <div class="table-responsive p-0">
-            <table class="table table-hover" id="" style="width: 100%">
+            <table class="table table-hover" id="table" style="width: 100%">
                 <thead>
-                        <tr>
+                    <tr>
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Student ID</th>
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Student Name</th>
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Email</th>
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Course</th>
-                        <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Action</th>
-                        </tr>
-                    </thead>
+                    </tr>
+                </thead>
                     <tbody>
                         @foreach($students as $student)
                         <tr>
@@ -39,75 +32,12 @@
                         <td class="text-center text-secondary text-s font-weight-bold">{{ $student->stud_lastname }}, {{ $student->stud_firstname }} {{ $student->stud_middlename }}</td>
                         <td class="text-center text-lowercase text-secondary text-s font-weight-bold">{{ $student->email_add }}</td>
                         <td class="text-center text-secondary text-s font-weight-bold">{{ $student->program }}</td>
-                        <td class="text-center text-secondary text-s font-weight-bold">
-                        <button type="button" class="btn btn-sm btn-rounded btn-outline-warning edit-student" data-toggle="modal" data-target="#editModal" data-id-number="{{ $student->id_no }}" data-first-name="{{ $student->stud_firstname }}" data-middle-name="{{ $student->stud_middlename }}" data-last-name="{{ $student->stud_lastname }}" data-email="{{ $student->email_add }}" title="Edit">
-                            <span class="btn-icon-center text-warning"></span>
-                            <i class="fa fa-pen color-danger"></i>
-                        </button>
-                        </td>
                         </tr>
                         @endforeach
                     </tbody>
                 </table>
-                <div class="d-flex justify-content-center">
-                    {{ $students->links('components.default') }}
-                </div>
             </div>
         </div>
-        </div>
-    </div>
-</div>
-
-
-<!-- EDIT EVALUATION MODAL -->
-<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Edit Department</h5>
-                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
-            </div>
-            <div class="alert alert-success" style="display: none; width: 100%;">
-                <!-- Success message-->
-            </div>
-
-            <div class="alert alert-danger" style="display: none; width: 100%;">
-                <!-- Error message-->
-            </div>
-            <div class="modal-body">
-                <form id="editForm" method="POST">
-                    @csrf
-                    @method('PUT')
-                    <input type="hidden" name="id_no" id="edit-id-number">
-                    <div class="mb-3">
-                        <label for="edit-id-no" class="col-form-label">ID Number:</label>
-                        <input type="text" class="form-control" id="edit-id-no" name="id_no" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="edit-first-name" class="col-form-label">First Name:</label>
-                        <input type="text" class="form-control" id="edit-first-name" name="stud_firstname" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="edit-middle-name" class="col-form-label">Middle Name:</label>
-                        <input type="text" class="form-control" id="edit-middle-name" name="stud_middlename" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="edit-last-name" class="col-form-label">Last Name:</label>
-                        <input type="text" class="form-control" id="edit-last-name" name="stud_lastname" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="edit-email" class="col-form-label">Email:</label>
-                        <input type="text" class="form-control" id="edit-email" name="email_add" required>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary" id="editBtn">
-                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span> 
-                            Update
-                        </button>
-                    </div>
-                </form>
-            </div>
         </div>
     </div>
 </div>
@@ -119,75 +49,13 @@
 <!-- DataTables Script -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
 <script>
-
-// Add click event listener for edit button
-$('.edit-student').on('click', function () {
-    const studId = $(this).data('id-number');
-    const firstName = $(this).data('first-name');
-    const middleName = $(this).data('middle-name');
-    const lastName = $(this).data('last-name');
-    const email = $(this).data('email');
-
-    // Populate form fields with selected student's data
-    $('#edit-id-number').val(studId);
-    $('#edit-id-no').val(studId);
-    $('#edit-first-name').val(firstName);
-    $('#edit-middle-name').val(middleName);
-    $('#edit-last-name').val(lastName);
-    $('#edit-email').val(email);
-    // Populate other form fields with data
-
-    // Show the modal
-    $('#editModal').modal('show');
-});
-
-    // Add submit event listener for the update form
-    $('#editForm').on('submit', function (e) {
-        e.preventDefault();
-
-        $('#editBtn .spinner-border').show();
-
-        // Submit the form via AJAX
-        $.ajax({
-            type: 'POST',
-            url: '{{ route('students.update', ['stud_id' => '__id_no__']) }}'.replace('__id_no__', $('#edit-id-number').val()),
-            data: $(this).serialize(),
-            success: function (response) {
-                $('#editBtn .spinner-border').hide();
-                $(".alert-success").show().html("Student Details updated successfully!");
-                setTimeout(function () {
-                // Redirect to the actual page
-                window.location.href = '/student';
-            }, 1000);
-            },
-            error: function (error) {
-                console.error(error);
-                $('#editBtn .spinner-border').hide();
-                $(".alert-danger").show().html('Error updating student details');
-            }
-        });
-    });
-
 $(document).ready(function () {
-    // Handle the keyup event on the search input
-    $('input[name="search"]').keyup(function () {
-        var searchText = $(this).val().toLowerCase();
-
-        // Loop through each table and filter rows
-        $('.table').each(function () {
-            var table = $(this);
-
-            table.find('tbody tr').each(function () {
-                var row = $(this);
-
-                // Check if the row contains the search text
-                var containsSearchText = row.text().toLowerCase().includes(searchText);
-
-                // Show/hide the row based on the search result
-                row.toggle(containsSearchText);
-            });
-        });
+    $('#table').DataTable({
+        "language": {
+            "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 50%; height: 50%; justify-content: center;'>"
+        }
     });
 });
 </script>

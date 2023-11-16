@@ -50,7 +50,7 @@
                         <td class="text-center text-secondary text-uppercase text-s font-weight-bold">{{ $faculty->faculty }}</td>
                         <td class='text-center text-secondary text-s font-weight-bold'>
                         <a type="button" class="btn btn-sm btn-rounded btn-outline-info view-instructor"
-                            href="{{ route('faculty.subjects', ['faculty' => $faculty->faculty]) }}">
+                            href="{{ route('faculty.subjects', ['faculty' => $faculty->faculty, 'program' => $faculty->program]) }}">
                             <span class="btn-icon-center text-danger"></span>
                             <i class="fa fa-eye color-danger"></i>
                             </a>
@@ -84,8 +84,8 @@ $(document).ready(function () {
     $('#table').DataTable({
     "language": {
         "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 50%; height: 50%; justify-content: center;'>"
-}
-});
+        }
+    });
 });
 
 </script>

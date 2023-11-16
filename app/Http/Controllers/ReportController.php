@@ -20,11 +20,10 @@ class ReportController extends Controller
      * Display a listing of the resource.
      */
 
-    
-    public function nonSubmitted()
-    {
 
-        $non_submitted = DB::table('class_list')
+     public function nonSubmitted()
+     {
+            $non_submitted = DB::table('class_list')
             ->select('id_no', 'program', 'section', 'stud_firstname', 'stud_lastname', 'stud_middlename')
             ->selectRaw("GROUP_CONCAT(DISTINCT subject) as subjects_with_no_answer")
             ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
@@ -45,7 +44,7 @@ class ReportController extends Controller
         return view('components.report.non_submitted', compact('non_submitted'));
     }
 
-    public function submitted()
+        public function submitted()
     {
         $lists = DB::table('class_list')
             ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
@@ -54,13 +53,14 @@ class ReportController extends Controller
                 $join->on('class_list.cl_id', '=', 'answers.cl_id');
             })
             ->selectRaw('COUNT(answers.question_id) as answered_subjects')
+            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->where('evaluation.status', 1)
             ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
             ->havingRaw('total_subjects = answered_subjects')
             ->get();
         
         return view('components.report.view_liststud', compact('lists'));
     }
-
 
     public function exportPdf(Request $request)
     {
@@ -195,7 +195,8 @@ class ReportController extends Controller
 
         $student = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
             ->select(DB::raw('COUNT(id_no) AS totalStudent'))
-            ->where('evaluation.status', 1)
+            ->whereIn('evaluation.school_year', $school_yr)
+            ->whereIn('evaluation.semester', $semester)
             ->groupBy('class_list.id_no')
             ->get();
 
@@ -220,7 +221,7 @@ class ReportController extends Controller
 
 
         $faculties = ClassList::join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-            ->select('class_list.faculty', 'evaluation.school_year', 'evaluation.semester')
+            ->select('class_list.faculty', 'evaluation.school_year', 'evaluation.semester', DB::raw('ANY_VALUE(class_list.program) as program'))
             ->whereIn('evaluation.school_year', $school_yr)
             ->whereIn('evaluation.semester', $semester)
             ->groupBy('class_list.faculty', 'evaluation.school_year', 'evaluation.semester')
@@ -261,14 +262,14 @@ class ReportController extends Controller
  
 
         $meanPerSub = DB::table('answers')
-            ->select('class_list.subject',
+            ->select('class_list.subject', 'class_list.program',
             DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
             ->where('class_list.faculty', $faculty)
             ->whereIn('evaluation.school_year', $school_yr)
             ->whereIn('evaluation.semester', $semester)
-            ->groupBy('class_list.subject')
+            ->groupBy('class_list.subject', 'class_list.program')
             ->get();
 
         return view('components.report_per_yr.fac_load', ['faculty' => $faculty, 'subjects' => $subjects, 'meanPerSub' => $meanPerSub, 'sy' => $sy]);
@@ -542,12 +543,49 @@ class ReportController extends Controller
             ->whereIn('evaluation.semester', $semester)
             ->groupBy('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_middlename', 'class_list.stud_lastname', 'class_list.email_add', 'class_list.program')
             ->orderBy('class_list.stud_lastname', 'ASC')
-            ->paginate(20);
+            ->get();
 
         return view('components.report_per_yr.student_list', compact('students'));
     }
 
+    public function lists($sy, $sem)
+    {
 
+        $non_submitted = DB::table('class_list')
+            ->select('id_no', 'program', 'section', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->selectRaw("GROUP_CONCAT(DISTINCT subject) as subjects_with_no_answer")
+            ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
+            ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
+            ->leftJoin('answers', 'class_list.cl_id', '=', 'answers.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->where('evaluation.school_year', $sy)
+            ->where('evaluation.semester', $sem)
+            ->orderBy('stud_lastname')
+            ->groupBy('id_no', 'program', 'section', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->havingRaw('total_subjects > answered_subjects OR answered_subjects IS NULL')
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('answers')
+                    ->whereRaw('answers.cl_id = class_list.cl_id');
+            })
+            ->get();
+
+        $lists = DB::table('class_list')
+            ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->selectRaw('COUNT(subject) as total_subjects')
+            ->leftJoin('answers', function ($join) {
+                $join->on('class_list.cl_id', '=', 'answers.cl_id');
+            })
+            ->selectRaw('COUNT(answers.question_id) as answered_subjects')
+            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->where('evaluation.school_year', $sy)
+            ->where('evaluation.semester', $sem)
+            ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->havingRaw('total_subjects = answered_subjects')
+            ->get();
+
+        return view('components.report_per_yr.sub_non_list', compact('non_submitted', 'lists'));
+    }
 
     
 }
