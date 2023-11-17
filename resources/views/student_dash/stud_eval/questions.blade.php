@@ -103,7 +103,8 @@
                     @endforeach
                     <div class="comment-section">
                         <h6>Leave some comment here. (NOTE: As much as possible use English)</h6>
-                        <textarea name="comment" id="comment-area" cols="140" rows="2" placeholder="Input weak and strong characteristics..." required></textarea>
+                        <textarea name="comment" id="comment-area" cols="138" rows="2" placeholder="Input weak and strong characteristics..." required></textarea>
+                        <!-- <p style="margin-left: -0px;">Translation: <strong id="translated-comment"></strong></p> -->
                     </div>
                 </div>
                 <div class="d-flex justify-content-end" style="margin-top: 20px;">
@@ -119,7 +120,7 @@
 @endsection
 
 @section('scripts')
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/stichoza/google-translate-php/translate.js"></script>
 <script src="{{ asset('js/translate.js') }}"></script>
@@ -136,15 +137,38 @@
 
 <script>
     $(document).ready(function() {
-        $("#comment-area").on("input", function() {
-            var textToTranslate = $(this).val();
+        var delayTimer;
 
-            // Translate the text using the GoogleTranslate package
-            var translator = new googleTranslate();
-            translator.translate({ text: textToTranslate, source: 'auto', target: 'en' }, function(translation) {
-                $("#comment-area").val(translation);
-            });
+        // Attach an event listener to the textarea for input changes
+        $('#comment-area').on('input', function() {
+            // Clear the previous timer
+            clearTimeout(delayTimer);
+
+            // Set a new timer to wait for 1 second (adjust as needed)
+            delayTimer = setTimeout(function() {
+                // Get the comment from the textarea
+                var comment = $('#comment-area').val();
+
+                // Make an AJAX request to your Laravel route for translation
+                $.ajax({
+                    type: 'POST',
+                    url: '/translate-comment',
+                    data: {
+                        '_token': '{{ csrf_token() }}',
+                        'comment': comment
+                    },
+                    success: function(response) {
+                        // Update the textarea with the translated comment on success
+                        $('#comment-area').val(response.translated_comment);
+                    },
+                    error: function(error) {
+                        console.error('Error translating comment:', error);
+                    }
+                });
+            }, 1000); // Adjust the delay time (in milliseconds) as needed
         });
     });
 </script>
+
+
 @endsection

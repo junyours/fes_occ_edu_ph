@@ -43,13 +43,12 @@
         </div>
         @endif
     @endforeach
-
     @if ($evals->where('status', 1)->isEmpty())
         <div class="col">
             <div class="card radius-10 border-start border-0 border-3 border-danger">
                 <div class="card-body">
                     <div class="d-flex align-items-center">
-                        <div>
+                        <div class="detail" style="margin-top: 10px;">
                             <p class="mb-0 text-secondary">No Evaluation</p>
                             <h6 class="my-1 text-warning">There is no active evaluation available at the moment.</h6>
                         </div>
@@ -60,9 +59,21 @@
             </div>
         </div>
         @endif
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Insight</h4>
+                </div>
+                <div class="card-body">
+                    <canvas id="meanFacultyChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
-    <!-- /# column -->
-</div>
+
 
 @if($user->pass_stats === 0)
 <script>
@@ -101,5 +112,42 @@
 @section('scripts')
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Extract data for labels and means
+    var faculties = @json($meanFac->pluck('faculty'));
+    var means = @json($meanFac->pluck('Mean'));
+
+    function getRandomColor() {
+        var letters = '0123456789ABCDEF';
+        var color = '#';
+        for (var i = 0; i < 6; i++) {
+            color += letters[Math.floor(Math.random() * 16)];
+        }
+        return color;
+    }
+
+    // Create a bar chart
+    var ctx = document.getElementById('meanFacultyChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: faculties,
+            datasets: [{
+                label: 'Total Average',
+                data: means,
+                backgroundColor: faculties.map(entry => getRandomColor()),
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
 
 @endsection

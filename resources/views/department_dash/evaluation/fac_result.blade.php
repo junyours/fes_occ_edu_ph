@@ -226,7 +226,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-4" style="margin-top: 20px;">
+            <div class="col-md-6" style="margin-top: 20px;">
                 <div class="box">
                     <div class="analytics card-body px-0 pt-0 pb-2">
                     <div class="card-header" style="margin-bottom: 10px;">
@@ -238,51 +238,15 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-4" style="margin-top: 20px;">
-                <div class="box">
-                    <div class="analytics card-body px-0 pt-0 pb-2">
-                        <div class="card-header" style="margin-bottom: 10px;">
-                            <h6>Number of Evaluation Entry</h6>
-                        </div>
-                        <div class="chart-container d-flex justify-content-center align-items-center">
-                            <div class="circle">
-                                {{ $countStudent }}
-                            </div>
-                        </div>
-                        <hr>
-                        <div class="card-header" style="margin-bottom: 30px;">
-                            <h6>Transactions</h6>
-                        </div>
-                        <div class="chart-container">
-                            <div class="trans">
-                                <strong>See here the transaction list 👉</strong>
-                                <a href="{{ route('transactions', ['facultyName' => $facultyId, 'subjectName' => $subjectId, 'program' => $programId]) }}">Click Me</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4" style="margin-top: 20px;">
-                <div class="box">
-                    <div class="analytics card-body px-0 pt-0 pb-2">
-                    <div class="card-header" style="margin-bottom: 10px;">
-                            <h6>Average Per Section</h6>
-                        </div>
-                        <div class="chart-container">
-                            <canvas id="meanSection"></canvas>
-                        </div>
+            <div class="col-md-6" style="">
+                <div class="box" style="margin-top: 20px;">
+                    <div class="criteria-info" id="recomsug">
+                        <p><strong>Recommendation: </strong></p>
+                        <p><strong>Suggestion: </strong></p>
                     </div>
                 </div>
             </div>
         </div>
-
-        <div class="box" style="margin-top: 20px;">
-            <div class="criteria-info" id="recomsug">
-                <p><strong>Recommendation: </strong></p>
-                <p><strong>Suggestion: </strong></p>
-            </div>
-        </div>
-
         <div class="row">
             <div class="col-md-6">
                 <div class="box" style="margin-top: 20px;">

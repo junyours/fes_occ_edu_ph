@@ -2,6 +2,7 @@
 
 @section('content')
 <link rel="stylesheet" href="{{ asset('assets/css/eval_quest.css') }}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js">
 
 <div class="container-fluid py-4">
 
@@ -19,7 +20,7 @@
             </div>
             <div class="card-body px-0 pt-0 pb-2">
                 <div class="card-header">
-                    <h4 class="card-title">Insight</h4>
+                    <h4 class="card-title">Overall</h4>
                 </div>
                 <div class="card-body">
                     <canvas id="meanFacultyChart" width="400" height="200"></canvas>
@@ -33,17 +34,14 @@
                     <hr>
                 </div>
                 <div class="row">
-                    <div class="col-md-6" style="height: 10%;">
+                    <div class="col-sm-6">
                         <div class="card">
-                            <div class="card-header">
+                            <div class="card-header d-f;ex justify-content-space-between">
                                 <h4 class="card-title">Evaluation Entry</h4>
+                                <a href="{{ route('lists', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}">Submitted and Non-Submitted List</a>
                             </div>
                             <div class="card-body">
-                                <canvas id="polarAreaChart"></canvas>
-                                <hr>
-                                <div class="card-header">
-                                    <a href="{{ route('lists', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}">Submitted and Non-Submitted List</a>
-                                </div>
+                                <canvas id="pieChart"></canvas>
                             </div>
                         </div>
                     </div>
@@ -130,9 +128,9 @@
     var totalSubmitted = {{ $totalSubmitted }};
     var totalNonSubmitted = {{ $totalnonSubmitted }};
 
-    var ctx = document.getElementById('polarAreaChart').getContext('2d');
-    var polarAreaChart = new Chart(ctx, {
-        type: 'polarArea',
+    var ctx = document.getElementById('pieChart').getContext('2d');
+    var pieChart = new Chart(ctx, {
+        type: 'pie', // Change this to 'pie'
         data: {
             labels: ['Total Submitted', 'Total Non-Submitted'],
             datasets: [{
@@ -149,11 +147,7 @@
             }]
         },
         options: {
-            scale: {
-                ticks: {
-                    beginAtZero: true
-                }
-            }
+            // Additional options for the pie chart, if needed
         }
     });
 </script>

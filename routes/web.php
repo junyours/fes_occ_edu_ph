@@ -41,7 +41,7 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::get('/evaluation', [EvaluationController::class, 'index'])->name('evaluations.index');
     Route::post('/evaluation', [EvaluationController::class, 'store'])->name('evaluations.store');
     Route::post('/evaluation/class-list', [EvaluationController::class, 'classList'])->name('evaluations.classList');
-    Route::put('/evaluation/{evaluation}', [EvaluationController::class, 'update'])->name('evaluations.update');
+    Route::put('/evaluation/{evaluationId}', [EvaluationController::class, 'update'])->name('evaluations.update');
     //Route::get('/evaluation/grouped/{schoolYear}/{semester}', [EvaluationController::class, 'updateGrouped']);
     Route::get('/evaluation/{evaluation}/archive', [EvaluationController::class, 'archive'])->name('evaluations.archive');
     Route::get('/getQuestions/{evaluationId}', [EvaluationController::class, 'getQuestions']);
@@ -123,7 +123,7 @@ Route::middleware(['auth', 'role:Student'])->group(function () {
     Route::post('/submit_evaluation', [StudEvalQuestController::class, 'submitEvaluation'])->name('submit_evaluation');
     Route::get('/evaluation-done/{evaluation}/{faculty}/{sub}', [StudEvalController::class, 'show'])->name('evaluation_done');
     //Route::get('/translate-comment', [StudEvalQuestController::class, 'translateComment'])->name('translate_comment');
-    Route::post('/translate', [StudEvalQuestController::class, 'translate'])->name('translate');
+    Route::post('/translate-comment', [StudEvalQuestController::class, 'translateComment'])->name('translate.comment');
 
 
     //PROFILE
@@ -140,6 +140,12 @@ Route::middleware(['auth', 'role:Program Head'])->group(function () {
     Route::get('/faculty_sub/{faculty}/{program}',  [DepartmentController::class ,'subjects'])->name('subjects.faculty');
     Route::get('/faculty_result/{facultyName}/{subjectName}/{program}',  [DepartmentController::class ,'result'])->name('result.faculty');
     Route::put('/dep-profile', [UserController::class, 'depchangepass'])->name('profile.depchangepass');
+
+    Route::get('/dep_report/{sy}/{sem}',  [DepartmentController::class ,'dep_report'])->name('dep_report');
+    Route::get('/faculty/list/report/{sy}/{sem}',  [DepartmentController::class ,'faculty_list'])->name('faculty_list');
+    Route::get('/subject/list/report/{faculty}/{program}/{sy}/{sem}',  [DepartmentController::class ,'subject_load'])->name('subject_load');
+    Route::get('/result/subject/report/{facultyName}/{subjectName}/{program}/{sy}/{sem}',  [DepartmentController::class ,'subject_report'])->name('subject_report');
+
 });
 
 // Add more routes for other roles' dashboards.

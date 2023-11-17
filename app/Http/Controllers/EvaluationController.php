@@ -119,6 +119,10 @@ class EvaluationController extends Controller
         
             // Check if the request is to set the status to active
             if ($validatedData['status'] == 1) {
+                if ($evaluation->statuspub == 0) {
+                
+                    return response()->json(['error' => 'Status cannot be activate because the evaluation need to be publish.'], 422);
+                }
                 // Find other evaluations with active status
                 $otherActiveEvaluations = Evaluation::where('status', 1)->where('evaluation_id', '!=', $evaluationId)->first();
         
@@ -176,7 +180,6 @@ class EvaluationController extends Controller
 
             // Check if the uploaded file has an allowed extension
             if ($extension == 'xlsx' || $extension == 'xls') {
-                // Proceed with the rest of your code for processing Excel files
                 $filename = $file->getClientOriginalName();
                 $evaluationId = $request->input('evaluation_id');
                 
@@ -211,7 +214,6 @@ class EvaluationController extends Controller
                     ])->first();
 
                     if (!$existingRecord) {
-                        // Insert data into the 'class_list'
                             ClassList::create([
                                 'evaluation_id' => $evaluationId,
                                 'program' => $row[0],
@@ -227,15 +229,7 @@ class EvaluationController extends Controller
                                 'contact_no' => $row[10],
                                 'email_add' => $row[11],
                             ]);
-        
-        
-                            // User::updateOrCreate(
-                            //     ['id_number' => $row[5]],
-                            //     [
-                            //         'password' => 'occ_02',
-                            //         'user_type' => 'Student'
-                            //     ]
-                            // );
+    
         
                             
                     } else {

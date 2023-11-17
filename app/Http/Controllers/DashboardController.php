@@ -149,7 +149,28 @@ class DashboardController extends Controller
             ->get();;
 
         $totalFaculty = $faculty->count();
-        return view('department_dash.dep_dashboard', compact('evals', 'totalFaculty', 'user'));
+
+        $meanFac = DB::table('answers')
+            ->select('class_list.faculty', 
+            DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
+            ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->where('evaluation.status', 1)
+            ->where('class_list.program', $users)
+            ->groupBy('class_list.faculty')
+            ->orderBy('Mean', 'asc') 
+            ->get();
+
+       // Initialize variables with default values
+        $lowestFaculty = null;
+        $highestFaculty = null;
+
+        if ($meanFac->isNotEmpty()) {
+            $lowestFaculty = $meanFac->first();
+            $highestFaculty = $meanFac->last();
+        }
+
+        return view('department_dash.dep_dashboard', ['lowestFaculty' => $lowestFaculty, 'highestFaculty' => $highestFaculty], compact('evals', 'totalFaculty', 'user', 'meanFac'));
     }
 }
 

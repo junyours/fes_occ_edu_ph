@@ -157,6 +157,36 @@
             </div>
         </div>
     </div>
+    <div class="col-md-12" style="margin-top: 5px;">
+        <div class="card">
+            <div class="card-header pb-0" style="margin-bottom: 20px;">
+                <h6>Evaluation Report</h6>
+            </div>
+            <div class="card-body">
+            @if ($evaluation->isEmpty())
+            <div class="text-center">
+                <img src="{{ asset('assets/images/nodata.jpg') }}" alt="No Data Image" style="width: 50%; height: 50%"/>
+            </div>
+            @else
+            <div class="row">
+                @foreach ($evaluation as $eval)
+                <div class="col-md-4">
+                    <a href="{{ route('dep_report', ['sy' => $eval->school_year, 'sem' => $eval->semester]) }}">
+                        <div class="eval_card text-center">
+                            <div class="card-icon rounded-circle">
+                                <i class="fas fa-folder-open" style="font-size: 70px;"></i>
+                            </div>
+                            <h6 class="desc" style="font-size: 15px; margin-top: 10px;">
+                                {{ $eval->school_year}} - {{ $eval->semester}} Semester</h6>
+                        </div>
+                    </a>
+                </div>
+                @endforeach
+            </div>
+            @endif
+            </div>
+        </div>
+    </div>
 </div>
 </div>
 </div>
@@ -172,7 +202,6 @@
         $("#success-alert").fadeOut("slow");
     }, 1000);
 
-    // Set a timeout to hide the error message after 1 second (1000 milliseconds)
     setTimeout(function() {
         $("#error-alert").fadeOut("slow");
     }, 1000);

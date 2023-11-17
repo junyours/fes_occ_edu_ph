@@ -217,7 +217,7 @@
             <div class="col-md-6">
                 <div class="box">
                     <div class="analytics card-body px-0 pt-0 pb-2">
-                    <div class="card-header" style="margin-bottom: 10px;">
+                        <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Category</h6>
                         </div>
                         <div class="chart-container">

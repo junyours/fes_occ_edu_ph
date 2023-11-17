@@ -113,18 +113,18 @@ class StudEvalQuestController extends Controller
             return redirect()->back()->with('error', 'Evaluation for this subject has already been submitted.');
         }
 
-    // Check if an answer with the same cl_id already exists
-    $existingAnswer = Answer::where('cl_id', $restrictionId)->first();
+        // Check if an answer with the same cl_id already exists
+        $existingAnswer = Answer::where('cl_id', $restrictionId)->first();
 
-    if (!$existingAnswer) {
-        foreach ($validatedData['ratings'] as $questionId => $rating) {
-            Answer::create([
-                'cl_id' => $restrictionId,
-                'question_id' => $questionId,
-                'answer' => $rating,
-                'transaction_number' => $transactionNum,
-            ]);
-        }
+        if (!$existingAnswer) {
+            foreach ($validatedData['ratings'] as $questionId => $rating) {
+                Answer::create([
+                    'cl_id' => $restrictionId,
+                    'question_id' => $questionId,
+                    'answer' => $rating,
+                    'transaction_number' => $transactionNum,
+                ]);
+            }
         } else {
             // Answer with the same cl_id already exists, show an alert
             return redirect()->back()->with('error', 'Evaluation for this subject has already been submitted.');
@@ -157,15 +157,20 @@ class StudEvalQuestController extends Controller
     }
 
 
-    public function translate(Request $request)
+    public function translateComment(Request $request)
     {
-        $text = $request->input('comment');
-        $targetLanguage = 'en'; // Set your target language
+        // Get the comment from the request
+        $comment = $request->input('comment');
 
-        $translator = new GoogleTranslate();
-        $translation = $translator->setSource('auto')->setTarget($targetLanguage)->translate($text);
+        // Set the target language to English
+        $targetLanguage = 'en';
 
-        return response()->json(['translation' => $translation]);
+        // Perform translation with automatic source language detection
+        $translator = new GoogleTranslate($targetLanguage);
+        $translatedComment = $translator->translate($comment);
+
+        // Return the translated comment or use it as needed
+        return response()->json(['translated_comment' => $translatedComment]);
     }
 
 

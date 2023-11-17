@@ -10,9 +10,6 @@
 <div class="container-fluid py-4">  
     <div class="col-12" style="margin-top: 10px;">
         <div class="card mb-4" style="padding: 15px;">
-            <div class="card-header pb-0" style="margin-bottom: 20px;">
-                <h6></h6>
-            </div>
             <div class="card-body px-0 pt-0 pb-2">
                 <ul class="nav nav-tabs" id="myTabs" role="tablist">
                     <li class="nav-item">

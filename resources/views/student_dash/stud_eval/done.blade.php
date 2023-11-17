@@ -9,8 +9,7 @@
 <div class="col-12" style="margin-top: 10px;">
     <div class="card mb-4" style="padding: 15px;">
         <div class="txt-title" style="text-align: center; font-weight: bold; font-size: 20px;">Student's Assessment of Faculty Teaching Performance</div>
-        <div class="card-header" style="margin-bottom: 20px;">
-        </div>
+
         <div class="gif-header text-center">
             <img src="{{ asset('assets1/img/email-sent.gif') }}" alt="">
         </div>

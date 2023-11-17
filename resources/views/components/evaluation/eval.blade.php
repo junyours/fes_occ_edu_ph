@@ -516,7 +516,11 @@ $('#editForm').submit(function (event) {
         },
         error: function (error) {
             $('#editBtn .spinner-border').hide();
-            $(".alert-danger").show().html("An error occurred!");
+            if (error.responseJSON && error.responseJSON.error) {
+                $(".alert-danger").show().html(error.responseJSON.error);
+            } else {
+                $(".alert-danger").show().html("An error occurred!");
+            }
         }
     });
 });
