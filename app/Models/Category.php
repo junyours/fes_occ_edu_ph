@@ -19,6 +19,8 @@ class Category extends Model
 
     protected $fillable = [
         'criteria',
+        'recommendation',
+        'suggestion',
     ];
 
     protected $dates = ['deleted_at'];

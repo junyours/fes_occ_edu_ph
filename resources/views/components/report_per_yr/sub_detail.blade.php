@@ -226,6 +226,17 @@
                     </div>
                 </div>
             </div>
+            <div class="col-md-12">
+                <div class="box" style="margin-top: 20px;">
+                    <div class="criteria-info" id="recomsug">
+                        <p>In the tabulation of data, the lowest criteria is <strong style="font-style: italic; color: red;">{{ $lowestCriteria }} - {{ number_format($lowestMean, 2) }}%</strong>, and accompanying this finding are the following recommendations and suggestions</p>
+                        <br>
+                        <p><strong>Recommendation: </strong>{{ $recommendation }}</p>
+                        <br>
+                        <p><strong>Suggestion: </strong>{{ $suggestion }}</p>
+                    </div>
+                </div>
+            </div>
             <div class="col-md-8" style="margin-top: 20px;">
                 <div class="box">
                     <div class="analytics card-body px-0 pt-0 pb-2">
@@ -261,13 +272,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <div class="box" style="margin-top: 20px;">
-            <div class="criteria-info" id="recomsug">
-                <p><strong>Recommendation: </strong></p>
-                <p><strong>Suggestion: </strong></p>
             </div>
         </div>
 

@@ -26,11 +26,33 @@ class BinController extends Controller
         return back()->with('success', 'Criteria restore successfully');
     }
 
+    public function criteria_delete($criteriaId)
+    {
+        $criterias = Category::withTrashed()->where('criteria_id', $criteriaId)->first();
+
+        if ($criterias) {
+            $criterias->forceDelete();
+        }
+
+        return back();
+    }
+
     public function question($questionId)
     {
         $questions = Questionnaire::withTrashed()->find($questionId)->restore();
 
         return back()->with('success', 'Question restore successfully');
+    }
+
+    public function question_delete($questionId)
+    {
+        $questions = Questionnaire::withTrashed()->where('question_id', $questionId)->first();
+
+        if ($questions) {
+            $questions->forceDelete();
+        }
+
+        return back();
     }
 
     public function evaluation($evaluationId)
@@ -40,11 +62,35 @@ class BinController extends Controller
         return back()->with('success', 'Evaluation restore successfully');
     }
 
+    public function evaluation_delete($evaluationId)
+    {
+        $evaluations = Evaluation::withTrashed()->where('evaluation_id', $evaluationId)->first();
+
+        if ($evaluations) {
+            $evaluations->forceDelete();
+        }
+
+        return back();
+    }
+    
+
     public function user($userId)
     {
         $users = User::withTrashed()->find($userId)->restore();
 
         return back()->with('success', 'User restore successfully');
     }
+
+    public function user_delete($userId)
+    {
+        $user = User::withTrashed()->where('id', $userId)->first();
+
+        if ($user) {
+            $user->forceDelete();
+        }
+
+        return back();
+    }
+
 
 }

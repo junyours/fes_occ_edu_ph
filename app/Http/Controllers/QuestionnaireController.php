@@ -17,6 +17,16 @@ class QuestionnaireController extends Controller
         'criteria' => 'required',
     ]);
 
+    // Check for duplicate data
+    $existingQuestionnaire = Questionnaire::where('question', $validatedData['question'])
+        ->where('criteria_id', $validatedData['criteria'])
+        ->first();
+
+    if ($existingQuestionnaire) {
+        return redirect()->back()->with('error', 'This question already exists for the selected criteria.');
+    }
+
+    // If not a duplicate, proceed with storing the data
     $questionnaire = new Questionnaire();
     $questionnaire->question = $validatedData['question'];
     $questionnaire->criteria_id = $validatedData['criteria'];

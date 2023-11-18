@@ -63,4 +63,32 @@ class CategoryController extends Controller
     
             return redirect()->back()->with('success', 'Criteria archived successfully!');
         }
+
+        public function recom(Request $request)
+        {
+            $request->validate([
+                'criteria_id' => 'required|exists:criteria,criteria_id',
+                'recommendation' => 'nullable|string',
+                'suggestion' => 'nullable|string',
+            ]);
+        
+            $criteria = Category::findOrFail($request->input('criteria_id'));
+        
+            // Check if the recommendation or suggestion is provided before updating
+            if ($request->filled('recommendation')) {
+                $criteria->recommendation = $request->input('recommendation');
+            }
+        
+            if ($request->filled('suggestion')) {
+                $criteria->suggestion = $request->input('suggestion');
+            }
+        
+            // If the criteria doesn't have recommendation or suggestion, create them
+            if ($criteria->isDirty('recommendation') || $criteria->isDirty('suggestion')) {
+                $criteria->save();
+                return redirect()->back()->with('success', 'Recommendation and suggestion updated successfully');
+            }
+        
+            return redirect()->back()->with('info', 'Criteria already has recommendation and suggestion');
+        }
 }

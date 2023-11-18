@@ -52,6 +52,7 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::post('/criteria', [CategoryController::class, 'store'])->name('criterias.store');
     Route::put('/criteria/{criteria}', [CategoryController::class, 'update'])->name('criterias.update');
     Route::get('/criteria/{criteria}/archive', [CategoryController::class, 'archive'])->name('criterias.archive');
+    Route::post('/store-recommendation', [CategoryController::class, 'recom'])->name('recom');
     //QUESTIONNAIRE
     Route::get('/question', [QuestionnaireController::class, 'index'])->name('questions.index');
     Route::post('/question', [QuestionnaireController::class, 'store'])->name('questions.store');
@@ -95,9 +96,13 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     //BIN
     Route::get('/bin', [BinController::class, 'criteria'])->name('bin.criteria');
     Route::post('/bin/{criteriaId}/restore', [BinController::class, 'restore'])->name('bin.restore');
+    Route::post('/delete/{criteriaId}/restore', [BinController::class, 'criteria_delete'])->name('del_criteria');
     Route::post('/bin/{questionId}/question', [BinController::class, 'question'])->name('bin.question');
+    Route::post('/delete/{questionId}/question', [BinController::class, 'question_delete'])->name('del_quest');
     Route::post('/bin/{evaluationId}/evaluation', [BinController::class, 'evaluation'])->name('bin.evaluation');
+    Route::post('/delete/{evaluationId}/evaluation', [BinController::class, 'evaluation_delete'])->name('del_eval');
     Route::post('/bin/{userId}/user', [BinController::class, 'user'])->name('bin.user');
+    Route::post('/delete/{userId}/user', [BinController::class, 'user_delete'])->name('delete');
     // USER
     Route::get('/user', [UserController::class, 'index'])->name('users.index');
     Route::post('/user', [UserController::class, 'store'])->name('users.store');

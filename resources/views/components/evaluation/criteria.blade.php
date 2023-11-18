@@ -17,10 +17,11 @@
     
 <div class="col-12" style="margin-top: 30px;">
     <div class="card mb-4" style="padding: 15px;">
-    <div class="card-header pb-0" style="margin-bottom: 20px;">
+    <div class="card-header pb-0 d-flex justify-content-space-between" style="margin-bottom: 20px;">
             <h6>Criteria for Evaluation</h6> 
+            <h6>NOTE: The recommendation and suggestion are for the criteria with the lowest score in the faculty result.</h6> 
 </div>
-    <div class="row" style="margin-left: 20px">
+    <div class="row">
         <!-- Left side - Adding Area -->
         <div class="col-md-4 container-border">
             <h2>Add Criteria</h2>
@@ -39,7 +40,8 @@
         </div>
         
         <!-- Right side - List of Added Items -->
-        <div class="col-md-7 container-border gap" style="margin-left: 20px">
+        <div class="col-md-12" style="">
+        <hr>
             <h2>Criteria List</h2>
             <hr>
             <ul class="list-group" id="itemList">
@@ -48,6 +50,8 @@
                         <tr>
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Criteria</th>
+                        <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Recommendation</th>
+                        <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Suggestion</th>
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Action</th>
                         </tr>
                     </thead>
@@ -56,23 +60,31 @@
                         <tr>
                         <td class="text-center text-secondary text-s font-weight-bold" scope="row">{{ $loop->iteration }}</td>
                         <td class="text-center text-secondary text-s font-weight-bold">{{ $category->criteria }}</td>
+                        <td class="text-center text-secondary text-xxs">{{ $category->recommendation }}</td>
+                        <td class="text-center text-secondary text-xxs">{{ $category->suggestion }}</td>
                         <td class='text-center text-secondary text-s font-weight-bold'>
-                    <button type="button" class="btn btn-sm btn-rounded btn-outline-warning edit-category"
+                        <button type="button" class="btn btn-sm btn-rounded btn-outline-info recom-sug"
+                            data-toggle="modal"
+                            data-target="#recom"
+                            data-criteria-id="{{ $category->criteria_id }}" title="Recommendation and Suggestion">
+                            <span class="btn-icon-center text-info"></span>
+                            <i class="fa fa-plus color-info"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-rounded btn-outline-warning edit-category"
                             data-toggle="modal"
                             data-target="#editModal"
                             data-criteria-id="{{ $category->criteria_id }}"
-                            data-criteria="{{ $category->criteria }}">
+                            data-criteria="{{ $category->criteria }}" title="Edit">
                             <span class="btn-icon-center text-warning"></span>
                             <i class="fa fa-pen color-danger"></i>
-                    </button>
-
-                    <button type="button" class="btn btn-sm btn-rounded btn-outline-danger archive-category" 
+                        </button>
+                        <button type="button" class="btn btn-sm btn-rounded btn-outline-danger archive-category" 
                             data-toggle="modal" 
                             data-target="#archiveModal"
-                            data-criteria-id="{{ $category->criteria_id }}">
+                            data-criteria-id="{{ $category->criteria_id }}" title="Archive">
                             <span class="btn-icon-center text-danger"></span>
                             <i class="fa fa-archive color-danger"></i>
-                    </button>
+                        </button>
                 </td>
                         </tr>
                         @endforeach
@@ -83,6 +95,46 @@
     </div>
 </div>
 </div>
+</div>
+
+<!-- ADD RECOM AND SUG -->
+<div class="modal fade" id="recom" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Recommendation & Suggestion for this category</h5>
+                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
+            </div>
+            <div class="alert alert-success" style="display: none; width: 100%;">
+                <!-- Success message -->
+            </div>
+
+            <div class="alert alert-danger" style="display: none; width: 100%;">
+                <!-- Error message -->
+            </div>
+            <div class="modal-body">
+                <form action="{{ route('recom') }}" method="POST">
+                    @csrf
+                    <input type="hidden" id="criteria_id" name="criteria_id" value="{{ $category->criteria_id }}" />
+                    <div class="mb-3">
+                        <label class="form-label" for="recommendation">Recommendation:</label>
+                        <textarea id="recommendation" name="recommendation" cols="55" rows="3" placeholder="Input Recommendation..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="suggestion">Suggestion:</label>
+                        <textarea id="suggestion" name="suggestion" cols="55" rows="3" placeholder="Input Suggestion..." required></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary" id="subBtn">
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span> 
+                            Submit
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 
 
@@ -123,8 +175,9 @@
     </div>
 </div>
 
-<!-- Archive Modal -->
 
+
+<!-- Archive Modal -->
 <div class="modal fade" id="archiveModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-confirm" role="document">
         <div class="modal-content">
@@ -310,6 +363,21 @@ document.addEventListener("DOMContentLoaded", function() {
         $(".alert-danger").show().html("An error occurred!");
     }
 });
+});
+
+
+//FOR RECOM & SUG
+$(document).ready(function () {
+    $('.recom-sug').click(function () {
+        var criteriaId = $(this).data('criteria-id');
+        $('#criteria_id').val(criteriaId);
+    });
+
+    $('#subBtn').click(function () {
+        // Show the loading spinner
+        $('#subBtn .spinner-border').show();
+        $(".alert-success").show().html("Recommendation and Suggestion added successfully!");
+    });
 });
 
 </script>

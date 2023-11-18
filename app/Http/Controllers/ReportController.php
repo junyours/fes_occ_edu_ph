@@ -8,6 +8,7 @@ use App\Models\Evaluation;
 use App\Models\Faculty;
 use App\Models\QuestList;
 use App\Models\Comment;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Sentiment\Analyzer;
@@ -360,6 +361,15 @@ class ReportController extends Controller
 
         $criteriaLabels = $mean->pluck('criteria')->unique()->values()->all();
 
+        // Find the criteria with the lowest mean
+        $lowestCriteria = $criteriaMean->sort()->keys()->first();
+        $lowestMean = $criteriaMean->min();
+
+        // Retrieve the recommendation and suggestion for the criteria with the lowest mean
+        $lowestCriteriaData = Category::where('criteria', $lowestCriteria)->first();
+
+        $recommendation = $lowestCriteriaData->recommendation ?? 'No recommendation available';
+        $suggestion = $lowestCriteriaData->suggestion ?? 'No suggestion available';
 
         $sumMean = $criteriaMean->sum();
         $countMean = $criteriaMean->count();
@@ -467,7 +477,7 @@ class ReportController extends Controller
 
             $concludeSentiment = $totalSentiment->first()->positive - $totalSentiment->first()->negative;
  
-    return view('components.report_per_yr.sub_detail', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'syId', 'semId', 'facultyName', 'subjectName', 'program', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment'));
+    return view('components.report_per_yr.sub_detail', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'syId', 'semId', 'facultyName', 'subjectName', 'program', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'lowestCriteria', 'lowestMean', 'recommendation', 'suggestion'));
 }
 
     public function trans_list($facultyName, $subjectName, $program, $sy, $sem)

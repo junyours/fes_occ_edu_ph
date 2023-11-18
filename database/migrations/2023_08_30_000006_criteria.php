@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('criteria', function (Blueprint $table) {
             $table->id('criteria_id');
             $table->string('criteria');
-            $table->tinyInteger('status')->default(1);
+            $table->string('recommendation')->nullable();
+            $table->string('suggestion')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

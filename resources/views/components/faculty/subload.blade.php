@@ -126,7 +126,7 @@
                                                     <tr>
                                                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
                                                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Subject</th>
-                                                        <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Department</th>
+                                                        <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Course</th>
                                                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Action</th>
                                                     </tr>
                                                 </thead>
