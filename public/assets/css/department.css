@@ -111,3 +111,6 @@ th:last-child, td:last-child {
     display: none;
 }
 
+.is-invalid {
+	border: 1px solid red;
+}

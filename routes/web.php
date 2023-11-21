@@ -130,7 +130,6 @@ Route::middleware(['auth', 'role:Student'])->group(function () {
     //Route::get('/translate-comment', [StudEvalQuestController::class, 'translateComment'])->name('translate_comment');
     Route::post('/translate-comment', [StudEvalQuestController::class, 'translateComment'])->name('translate.comment');
 
-
     //PROFILE
     Route::get('/stud-profile', [ProfileController::class ,'index'])->name('profile.index');
     Route::put('/stud-profile', [UserController::class, 'changepass'])->name('profile.changepass');

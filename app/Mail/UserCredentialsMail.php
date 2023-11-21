@@ -26,7 +26,7 @@ class UserCredentialsMail extends Mailable
     public function build()
     {
         return $this
-            ->subject('Faculty Evaluation System Account')
-            ->view('components.user.mail'); // Create a Blade view for your email content
+            ->subject('STUDENTS ASSESSMENT OF FACULTY TEACHING PERFORMANCE')
+            ->view('components.user.mail');
     }
 }

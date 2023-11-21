@@ -56,16 +56,22 @@ class EvaluationController extends Controller
                 // Find the evaluation with the given ID
                 $evaluation = Evaluation::findOrFail($evaluationId);
 
-                // Deactivate all evaluations
-                Evaluation::where('evaluation_id', '<>', $evaluation->evaluation_id)->update(['status' => 0]);
+                // Check if there are questions associated with the evaluation
+                if ($evaluation->question()->exists()) {
+                    // Deactivate all evaluations except the selected one
+                    Evaluation::where('evaluation_id', '<>', $evaluation->evaluation_id)->update(['status' => 0]);
 
-                // Activate the selected evaluation
-                $evaluation->question()->update(['status' => 1]);
-                $evaluation->update(['statuspub' => 1, 'status' => 1]);
+                    // Activate the selected evaluation and its questions
+                    $evaluation->update(['statuspub' => 1, 'status' => 1]);
+                    $evaluation->question()->update(['status' => 1]);
 
-                DB::commit();
+                    DB::commit();
 
-                return response()->json(['message' => 'Status updated successfully']);
+                    return response()->json(['message' => 'Evaluation published successfully']);
+                } else {
+                    DB::rollback();
+                    return response()->json(['error' => 'Please add question first before to deploy this evaluation.']);
+                }
             } catch (\Exception $e) {
                 // An error occurred, rollback the transaction
                 DB::rollback();
@@ -73,6 +79,7 @@ class EvaluationController extends Controller
                 return response()->json(['error' => 'Failed to update status']);
             }
         }
+
 
 
         public function store(Request $request)
@@ -121,7 +128,7 @@ class EvaluationController extends Controller
             if ($validatedData['status'] == 1) {
                 if ($evaluation->statuspub == 0) {
                 
-                    return response()->json(['error' => 'Status cannot be activate because the evaluation need to be publish.'], 422);
+                    return response()->json(['error' => 'Status cannot be activate because the evaluation need to be deployed.'], 422);
                 }
                 // Find other evaluations with active status
                 $otherActiveEvaluations = Evaluation::where('status', 1)->where('evaluation_id', '!=', $evaluationId)->first();

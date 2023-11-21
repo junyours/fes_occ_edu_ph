@@ -114,7 +114,7 @@ class FacultyController extends Controller
 
         //for comment
         $responses = DB::table('answers')
-            ->select('comments.comment')
+            ->select('comments.strength', 'comments.weak')
             ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
@@ -123,7 +123,7 @@ class FacultyController extends Controller
             ->where('class_list.subject', $subjectId)
             ->where('class_list.program', $programId)
             ->where('evaluation.status', 1)
-            ->groupBy('comments.comment')
+            ->groupBy('comments.strength', 'comments.weak')
             ->get();
 
         // Calculate the mean for each question
@@ -249,7 +249,7 @@ class FacultyController extends Controller
 
             $concludeSentiment = $totalSentiment->first()->positive - $totalSentiment->first()->negative;
  
-    return view('components.faculty.result', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'program', 'reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'recommendation', 'suggestion', 'lowestCriteria', 'lowestMean'));
+    return view('components.faculty.result', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'program', 'reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'recommendation', 'suggestion', 'lowestCriteria', 'lowestMean', 'overallMeanCriteria'));
 }
 
 

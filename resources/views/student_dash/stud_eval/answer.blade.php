@@ -57,7 +57,7 @@
                                     <div class="criteria-content">
                                         <div class="criteria-label">{{ $eval->criteria }}</div>
                                         <div class="number">
-                                            @for ($i = 1; $i <= 5; $i++)
+                                            @for ($i = 5; $i >= 1; $i--)
                                                 <span>{{ $i }}</span>
                                             @endfor
                                         </div>
@@ -69,7 +69,7 @@
                                                     <li class="question-item">
                                                         <div class="question-text">{{ $loop->iteration }}. {{ $question->question }}</div>
                                                         <div class="radio-buttons">
-                                                            @for ($i = 1; $i <= 5; $i++)
+                                                            @for ($i = 5; $i >= 1; $i--)
                                                                 <label>
                                                                     <input type="radio" name="ratings[{{ $question->question_id }}]" value="{{ $i }}"
                                                                     @if ($studentAnswers->where('question_id', $question->question_id)->first() && $studentAnswers->where('question_id', $question->question_id)->first()->answer == $i) checked @endif disabled>
@@ -87,7 +87,8 @@
                     @endforeach
                     <div class="comment" style="margin-top: 20px; font-weight: bold; margin-left: -50px;">
                         @if ($comments->where('cl_id', $studentAnswers->where('question_id', $question->question_id)->first()->cl_id)->first())
-                            <p>Comment: {{ $comments->where('cl_id', $studentAnswers->where('question_id', $question->question_id)->first()->cl_id)->first()->comment }}</p>
+                            <p>Strength Characteristics: {{ $comments->where('cl_id', $studentAnswers->where('question_id', $question->question_id)->first()->cl_id)->first()->strength }}</p>
+                            <p>Weakness Characteristics: {{ $comments->where('cl_id', $studentAnswers->where('question_id', $question->question_id)->first()->cl_id)->first()->weak }}</p>
                         @endif
                     </div>
                 </div>

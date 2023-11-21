@@ -25,13 +25,8 @@
 
     <div class="col-12" style="margin-top: 30px;">
         <div class="card mb-4" style="padding: 15px;">
-            <div class="card-header pb-0" style="margin-bottom: 20px; justify-content: space-between">
+            <div class="card-header pb-0" style="margin-bottom: 20px;">
                 <h6>User Details</h6>
-                <form action="{{ route('send') }}" method="POST" id="send-form">
-                    @csrf 
-                    <button type="button" class="btn btn-rounded btn-outline-primary" style="margin-bottom: 10px; margin-left: 450%;" data-toggle="modal" data-target="#sendAll">Send All</button>
-                </form>
-                <button type="button" class="btn btn-rounded btn-outline-primary" id="send-selected-button" data-toggle="modal" data-target="#sendSelected" style="margin-bottom: 10px; margin-right: 10px;">Send Selected</button>
             </div>
             <div class="card-body px-0 pt-0 pb-2">
                 <div class="table-responsive p-0">
@@ -40,6 +35,7 @@
                             <tr>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">ID Number</th>
+                                <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Account Name</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">User Type</th>
                                 <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Action</th>
                             </tr>
@@ -47,24 +43,16 @@
                         <tbody>
                             @foreach($users as $user)
                             <tr data-department-id="{{ $user->id }}">
-                                <td scope="row" class="text-center text-secondary text-s font-weight-bold">
-                                    <input type="checkbox" class="select-checkbox" name="selected_users[]" value="{{ $user->id }}" id="users-{{ $user->id }}" style="margin-right: 10px;">    
-                                    {{ $loop->iteration }}
-                                </td>
+                                <td scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $loop->iteration }}</td>
                                 <td class="text-center text-secondary text-s font-weight-bold">{{ $user->id_number }}</td>
+                                <td class="text-center text-secondary text-s font-weight-bold">{{ $user->stud_lastname }}, {{ $user->stud_firstname }}</td>
                                 <td class="text-center text-secondary text-s font-weight-bold">{{ $user->user_type }}</td>
                                 <td class="text-center text-secondary text-s font-weight-bold">
-                                    @if($user->user_type == "Student")
-                                    <button type="button" class="btn btn-sm btn-rounded btn-outline-info send-sms" data-toggle="modal" data-target="#sendModal" data-id-number="{{ $user->id_number }}" title="Send">
-                                        <span class="btn-icon-center text-info"></span>
-                                        <i class="fa fa-inbox color-info"></i>
-                                    </button>
-                                    @endif
-                                    <button type="button" class="btn btn-sm btn-rounded btn-outline-warning edit-user" data-toggle="modal" data-target="#editModal" data-user-id="{{ $user->id }}" data-id-number="{{ $user->id_number }}" data-user-type="{{ $user->user_type }}">
+                                    <button type="button" class="btn btn-sm btn-rounded btn-outline-warning edit-user" data-toggle="modal" data-target="#editModal" data-user-id="{{ $user->id }}" data-id-number="{{ $user->id_number }}" data-user-type="{{ $user->user_type }}" title="Edit">
                                         <span class="btn-icon-center text-warning"></span>
                                         <i class="fa fa-pen color-danger"></i>
                                     </button>
-                                    <button type="button" class="btn btn-sm btn-rounded btn-outline-danger archive-user" data-toggle="modal" data-target="#archiveModal" data-user-id="{{ $user->id }}">
+                                    <button type="button" class="btn btn-sm btn-rounded btn-outline-danger archive-user" data-toggle="modal" data-target="#archiveModal" data-user-id="{{ $user->id }}" title="Archive">
                                         <span class="btn-icon-center text-danger"></span>
                                         <i class="fa fa-archive color-danger"></i>
                                     </button>
@@ -212,98 +200,6 @@
     </div>
 </div>
 
-<!-- SEND ONE BY ONE-->
-<div class="modal fade" id="sendModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-confirm" role="document">
-        <div class="modal-content">
-            <div class="modal-header flex-column">
-                <div class="alert alert-success" style="display: none; width: 100%;">
-                    <!-- Success message -->
-                </div>
-
-                <div class="alert alert-danger" style="display: none; width: 100%;">
-                    <!-- Error message -->
-                </div>
-                <h4 class="modal-title w-100">Send To Email</h4>
-                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-            </div>
-            <div class="modal-body">
-                <p>Are you sure you want to send this user the account credential?</p>
-            </div>
-                <div class="modal-footer justify-content-center">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <form id="sendEmailForm" action="/send-credentials" method="POST">
-                    @csrf
-                    <input type="hidden" id="idNumber" name="id_number">
-                    <button type="submit" class="btn btn-primary confirm-send-sms">
-                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>
-                        Send
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-<!-- SEND SELECTED-->
-<div class="modal fade" id="sendSelected" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-confirm" role="document">
-        <div class="modal-content">
-            <div class="modal-header flex-column">
-                <div class="alert alert-success" style="display: none; width: 100%;">
-                    <!-- Success message -->
-                </div>
-
-                <div class="alert alert-danger" style="display: none; width: 100%;">
-                    <!-- Error message -->
-                </div>
-                <h4 class="modal-title w-100">Send To Selected Users</h4>
-                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-            </div>
-            <div class="modal-body">
-                <p>Are you sure you want to send the account credentials to this selected data?</p>
-            </div>
-                <div class="modal-footer justify-content-center">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                    <input type="hidden" name="id_number">
-                    <button type="button" class="btn btn-primary" id="confirmSendSelected">
-                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>    
-                    Send</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-<!-- SEND ALL-->
-<div class="modal fade" id="sendAll" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-confirm" role="document">
-        <div class="modal-content">
-            <div class="modal-header flex-column">
-                <div class="alert alert-success" style="display: none; width: 100%;">
-                    <!-- Success message -->
-                </div>
-
-                <div class="alert alert-danger" style="display: none; width: 100%;">
-                    <!-- Error message -->
-                </div>
-                <h4 class="modal-title w-100">Send To All Users?</h4>
-                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-            </div>
-            <div class="modal-body">
-                <p>Are you sure you want to send the account credentials to all users?</p>
-            </div>
-                <div class="modal-footer justify-content-center">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary" id="confirmAll">
-                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>    
-                    Send</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 @endsection
 
 @section('scripts')
@@ -326,11 +222,11 @@ $(document).ready(function () {
 
 setTimeout(function () {
     $("#success-alert").fadeOut("slow");
-}, 1000);
+}, 3000);
 
 setTimeout(function () {
     $("#error-alert").fadeOut("slow");
-}, 1000);
+}, 3000);
 
 document.addEventListener('DOMContentLoaded', function () {
     const passwordInput = document.getElementById('password');
@@ -341,15 +237,18 @@ document.addEventListener('DOMContentLoaded', function () {
         const password = passwordInput.value;
         if (password.length < 6) {
             passwordError.textContent = 'Password must be at least 6 characters.';
+            passwordInput.classList.add('is-invalid');
             userForm.classList.add('was-validated');
         } else {
             passwordError.textContent = '';
+            passwordInput.classList.remove('is-invalid');
             userForm.classList.remove('was-validated');
         }
     });
 
     passwordInput.addEventListener('focus', function () {
         passwordError.textContent = '';
+        passwordInput.classList.remove('is-invalid');
         userForm.classList.remove('was-validated');
     });
 });
@@ -481,117 +380,117 @@ $('#archiveForm').submit(function (event) {
     });
 });
 
-//SEND ON BY ONE
-$('.send-sms').click(function () {
-    var idNumber = $(this).data('id-number');
-    $('#idNumber').val(idNumber);
-    $('#sendModal').modal('show');
-});
+// //SEND ON BY ONE
+// $('.send-sms').click(function () {
+//     var idNumber = $(this).data('id-number');
+//     $('#idNumber').val(idNumber);
+//     $('#sendModal').modal('show');
+// });
 
-$('#sendEmailForm').submit(function (event) {
-    event.preventDefault();
-    var formData = $(this).serialize();
-    var idNumber = $('#idNumber').val();
+// $('#sendEmailForm').submit(function (event) {
+//     event.preventDefault();
+//     var formData = $(this).serialize();
+//     var idNumber = $('#idNumber').val();
 
-    // Show the loading spinner
-    $('#sendModal .spinner-border').show();
+//     // Show the loading spinner
+//     $('#sendModal .spinner-border').show();
 
-    $.ajax({
-        url: `/send-credentials/${idNumber}`,
-        method: 'POST',
-        data: formData,
-        success: function (response) {
-            // Hide the loading spinner
-            $('#sendModal .spinner-border').hide();
+//     $.ajax({
+//         url: `/send-credentials/${idNumber}`,
+//         method: 'POST',
+//         data: formData,
+//         success: function (response) {
+//             // Hide the loading spinner
+//             $('#sendModal .spinner-border').hide();
 
-            if (response.message === 'Email sent successfully') {
-                $(".alert-success").show().html("Email sent successfully!");
-                setTimeout(function () {
-                    window.location.href = '/user';
-                }, 1000);
-            } else {
-                $(".alert-danger").show().html("An error occurred.");
-            }
-        },
-        error: function (jqXHR, textStatus, errorThrown) {
-            console.error('AJAX error:', textStatus, errorThrown);
-            $('#sendModal .spinner-border').hide();
-            $('#sendModal .alert-danger').show();
-        }
-    });
-});
-
-
-//SEND TO THE SELECTED DATA
-var selectedUserIds = [];
-
-// Handle the "Send Selected" button click event
-$('#send-selected-button').click(function () {
-    // Reset the array when the button is clicked
-    selectedUserIds = [];
-
-    // Iterate over the selected checkboxes and collect their values
-    $('.select-checkbox:checked').each(function () {
-        selectedUserIds.push($(this).val());
-    });
-
-    // Check if any checkboxes are selected
-    if (selectedUserIds.length > 0) {
-        // Display the confirmation modal
-        $('#sendSelected').modal('show')
-    } else {
-        $(".alert-danger").show().html("Please select at least one user to send.");
-    }
-});
-
-// Handle the "Send" button click in the confirmation modal
-$('#confirmSendSelected').click(function () {
-    $(this).find('.spinner-border').show();
-
-    // Send the selected user IDs to your Laravel route for sending emails
-    $.ajax({
-        url: '/selected',
-        method: 'POST',
-        data: {
-            _token: '{{ csrf_token() }}',
-            _method: 'POST',
-            selectedUserIds: selectedUserIds
-        }
-    })
-    .done(function (response) {
-        console.log(response); // Log the response to the console for debugging
-        $('#confirmSendSelected .spinner-border').hide();
-        if (response.message === 'Credentials sent successfully') {
-            $(".alert-success").show().html("Selected data sent successfully!");
-            setTimeout(function () {
-                window.location.href = '/user';
-            }, 1000);
-        } else {
-            $(".alert-danger").show().html("An error occurred.");
-        }
-    })
-    .fail(function (jqXHR, textStatus, errorThrown) {
-        console.error('AJAX error:', textStatus, errorThrown);
-        $(".alert-danger").show().html("An error occurred.");
-    });
-});
+//             if (response.message === 'Email sent successfully') {
+//                 $(".alert-success").show().html("Email sent successfully!");
+//                 setTimeout(function () {
+//                     window.location.href = '/user';
+//                 }, 1000);
+//             } else {
+//                 $(".alert-danger").show().html("An error occurred.");
+//             }
+//         },
+//         error: function (jqXHR, textStatus, errorThrown) {
+//             console.error('AJAX error:', textStatus, errorThrown);
+//             $('#sendModal .spinner-border').hide();
+//             $('#sendModal .alert-danger').show();
+//         }
+//     });
+// });
 
 
-$(document).ready(function () {
-    // When the "Send All" button is clicked, show the modal
-    $('#send-form button[data-target="#sendAll"]').click(function () {
-        $('#sendAll').modal('show');
-    });
+// //SEND TO THE SELECTED DATA
+// var selectedUserIds = [];
 
-    // When the "Send" button in the modal is clicked, show the spinner and submit the form
-    $('#confirmAll').click(function () {
-        // Show the spinner
-        $(this).find('.spinner-border').show();
+// // Handle the "Send Selected" button click event
+// $('#send-selected-button').click(function () {
+//     // Reset the array when the button is clicked
+//     selectedUserIds = [];
 
-        // Submit the form
-        $('#send-form').submit();
-    });
-});
+//     // Iterate over the selected checkboxes and collect their values
+//     $('.select-checkbox:checked').each(function () {
+//         selectedUserIds.push($(this).val());
+//     });
+
+//     // Check if any checkboxes are selected
+//     if (selectedUserIds.length > 0) {
+//         // Display the confirmation modal
+//         $('#sendSelected').modal('show')
+//     } else {
+//         $(".alert-danger").show().html("Please select at least one user to send.");
+//     }
+// });
+
+// // Handle the "Send" button click in the confirmation modal
+// $('#confirmSendSelected').click(function () {
+//     $(this).find('.spinner-border').show();
+
+//     // Send the selected user IDs to your Laravel route for sending emails
+//     $.ajax({
+//         url: '/selected',
+//         method: 'POST',
+//         data: {
+//             _token: '{{ csrf_token() }}',
+//             _method: 'POST',
+//             selectedUserIds: selectedUserIds
+//         }
+//     })
+//     .done(function (response) {
+//         console.log(response); // Log the response to the console for debugging
+//         $('#confirmSendSelected .spinner-border').hide();
+//         if (response.message === 'Credentials sent successfully') {
+//             $(".alert-success").show().html("Selected data sent successfully!");
+//             setTimeout(function () {
+//                 window.location.href = '/user';
+//             }, 1000);
+//         } else {
+//             $(".alert-danger").show().html("An error occurred.");
+//         }
+//     })
+//     .fail(function (jqXHR, textStatus, errorThrown) {
+//         console.error('AJAX error:', textStatus, errorThrown);
+//         $(".alert-danger").show().html("An error occurred.");
+//     });
+// });
+
+
+// $(document).ready(function () {
+//     // When the "Send All" button is clicked, show the modal
+//     $('#send-form button[data-target="#sendAll"]').click(function () {
+//         $('#sendAll').modal('show');
+//     });
+
+//     // When the "Send" button in the modal is clicked, show the spinner and submit the form
+//     $('#confirmAll').click(function () {
+//         // Show the spinner
+//         $(this).find('.spinner-border').show();
+
+//         // Submit the form
+//         $('#send-form').submit();
+//     });
+// });
 
 
 </script>

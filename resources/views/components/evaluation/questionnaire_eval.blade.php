@@ -27,7 +27,7 @@
                                 <div class="criteria-content">
                                     <div class="criteria-label">{{ $quest->criteria }}</div>
                                     <div class="number">
-                                        @for($i = 1; $i <= 5; $i++)
+                                        @for ($i = 5; $i >= 1; $i--)
                                             <span>{{ $i }}</span>
                                         @endfor
                                     </div>
@@ -40,7 +40,7 @@
                         <li class="question-item" data-question-id="{{ $quest->question_id }}">
                             <div class="question-text">{{ $quest->question }}</div>
                             <div class="radio-buttons">
-                                @for($i = 1; $i <= 5; $i++)
+                                @for ($i = 5; $i >= 1; $i--)
                                     <label>
                                         <input type="radio" name="rating_{{ $quest->question_id }}" value="{{ $i }}">
                                     </label>

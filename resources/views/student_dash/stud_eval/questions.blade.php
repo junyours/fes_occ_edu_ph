@@ -74,7 +74,7 @@
                                     <div class="criteria-content">
                                         <div class="criteria-label">{{ $eval->criteria }}</div>
                                         <div class="number">
-                                            @for ($i = 1; $i <= 5; $i++)
+                                            @for ($i = 5; $i >= 1; $i--)
                                                 <span>{{ $i }}</span>
                                             @endfor
                                         </div>
@@ -86,7 +86,7 @@
                                                     <li class="question-item">
                                                         <div class="question-text">{{ $loop->iteration }}. {{ $question->question }}</div>
                                                         <div class="radio-buttons">
-                                                            @for ($i = 1; $i <= 5; $i++)
+                                                            @for ($i = 5; $i >= 1; $i--)
                                                                 <label>
                                                                     <input type="radio" name="ratings[{{ $question->question_id }}]" value="{{ $i }}" required>
                                                                 </label>
@@ -101,9 +101,10 @@
                             </ul>
                         @endif
                     @endforeach
-                    <div class="comment-section">
-                        <h6>Leave some comment here. (NOTE: As much as possible use English)</h6>
-                        <textarea name="comment" id="comment-area" cols="138" rows="2" placeholder="Input weak and strong characteristics..." required></textarea>
+                    <h6>Leave some comment here. (NOTE: As much as possible use English)</h6>
+                    <div class="comment-section d-flex justify-content-space-between">
+                        <textarea name="strength" id="comment-strength" cols="70" rows="2" placeholder="Input Strength Characteristics..." required></textarea>
+                        <textarea name="weak" id="comment-weak" cols="70" rows="2" style="margin-left:20px;" placeholder="Input Weakness Characteristics..." required></textarea>
                         <!-- <p style="margin-left: -0px;">Translation: <strong id="translated-comment"></strong></p> -->
                     </div>
                 </div>
@@ -140,14 +141,14 @@
         var delayTimer;
 
         // Attach an event listener to the textarea for input changes
-        $('#comment-area').on('input', function() {
+        $('#comment-strength').on('input', function() {
             // Clear the previous timer
             clearTimeout(delayTimer);
 
             // Set a new timer to wait for 1 second (adjust as needed)
             delayTimer = setTimeout(function() {
                 // Get the comment from the textarea
-                var comment = $('#comment-area').val();
+                var comment = $('#comment-strength').val();
 
                 // Make an AJAX request to your Laravel route for translation
                 $.ajax({
@@ -159,7 +160,40 @@
                     },
                     success: function(response) {
                         // Update the textarea with the translated comment on success
-                        $('#comment-area').val(response.translated_comment);
+                        $('#comment-strength').val(response.translated_comment);
+                    },
+                    error: function(error) {
+                        console.error('Error translating comment:', error);
+                    }
+                });
+            }, 1000); // Adjust the delay time (in milliseconds) as needed
+        });
+    });
+
+    $(document).ready(function() {
+        var delayTimer;
+
+        // Attach an event listener to the textarea for input changes
+        $('#comment-weak').on('input', function() {
+            // Clear the previous timer
+            clearTimeout(delayTimer);
+
+            // Set a new timer to wait for 1 second (adjust as needed)
+            delayTimer = setTimeout(function() {
+                // Get the comment from the textarea
+                var comment = $('#comment-weak').val();
+
+                // Make an AJAX request to your Laravel route for translation
+                $.ajax({
+                    type: 'POST',
+                    url: '/translate-comment',
+                    data: {
+                        '_token': '{{ csrf_token() }}',
+                        'comment': comment
+                    },
+                    success: function(response) {
+                        // Update the textarea with the translated comment on success
+                        $('#comment-weak').val(response.translated_comment);
                     },
                     error: function(error) {
                         console.error('Error translating comment:', error);

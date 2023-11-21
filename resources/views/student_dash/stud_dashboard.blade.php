@@ -44,7 +44,7 @@
 
      @if ($evaluations->where('status', 1)->isEmpty())
             <!-- Display a card with a message when there is no active evaluation -->
-            <div class="col-xxl-12 col-md-6">
+            <div class="col-xxl-12">
                 <div class="card">
                     <div class="card-body">
                         <h5 class="card-title">No Evaluation</h5>

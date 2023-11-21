@@ -15,7 +15,8 @@ class Comment extends Model
 
     protected $fillable = [
         'cl_id',
-        'comment',
+        'strength',
+        'weak',
     ];
 
     public function restriction()

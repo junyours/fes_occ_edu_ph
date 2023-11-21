@@ -336,7 +336,7 @@ class ReportController extends Controller
 
         //for comment
         $responses = DB::table('answers')
-            ->select('comments.comment')
+            ->select('comments.strength', 'comments.weak')
             ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
@@ -346,7 +346,7 @@ class ReportController extends Controller
             ->where('evaluation.school_year', $syId)
             ->where('evaluation.semester', $semId)
             ->where('class_list.program', $programId)
-            ->groupBy('comments.comment')
+            ->groupBy('comments.strength', 'comments.weak')
             ->get();
 
         // Calculate the mean for each question
@@ -477,7 +477,7 @@ class ReportController extends Controller
 
             $concludeSentiment = $totalSentiment->first()->positive - $totalSentiment->first()->negative;
  
-    return view('components.report_per_yr.sub_detail', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'syId', 'semId', 'facultyName', 'subjectName', 'program', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'lowestCriteria', 'lowestMean', 'recommendation', 'suggestion'));
+    return view('components.report_per_yr.sub_detail', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'syId', 'semId', 'facultyName', 'subjectName', 'program', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'lowestCriteria', 'lowestMean', 'recommendation', 'suggestion', 'overallMeanCriteria'));
 }
 
     public function trans_list($facultyName, $subjectName, $program, $sy, $sem)

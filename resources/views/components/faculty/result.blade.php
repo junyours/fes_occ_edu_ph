@@ -134,10 +134,10 @@
                         <tr>
                             <td colspan="2" style="font-weight: bold; color: red;">General Average:</td>
                             <td class="text-center"></td>
-                            <td class="text-center" style="font-weight: bold; color: red;">
+                            <td class="text-center" style="font-weight: bold; color: green;">
                                 {{ number_format($overallMean, 2) }}
                             </td>
-                            <td class="text-center" style="font-weight: bold; color: red;" title="Verbal Description">
+                            <td class="text-center" style="font-weight: bold; color: green;" title="Verbal Description">
                                 @if ($overallMean >= 4.21 && $overallMean <= 5.00)
                                     Excellent
                                 @elseif ($overallMean >= 3.41 && $overallMean <= 4.20)
@@ -183,10 +183,10 @@
                                         @if ($currentCriteria !== $result->criteria)
                                             <tr>
                                                 <td class="table-info" style="font-weight: bold;">{{ $result->criteria }}</td>
-                                                <td class="text-center" style="font-weight: bold; color: red;">
+                                                <td class="text-center" style="font-weight: bold;">
                                                     {{ number_format($criteriaMean[$result->criteria], 2) }}
                                                 </td>
-                                                <td class="text-center" style="font-weight: bold; color: red;">
+                                                <td class="text-center" style="font-weight: bold;">
                                                     @if ($criteriaMean[$result->criteria] >= 4.21 && $criteriaMean[$result->criteria] <= 5.00)
                                                         Excellent
                                                     @elseif ($criteriaMean[$result->criteria] >= 3.41 && $criteriaMean[$result->criteria] <= 4.20)
@@ -196,6 +196,27 @@
                                                     @elseif ($criteriaMean[$result->criteria] >= 1.81 && $criteriaMean[$result->criteria] <= 2.60)
                                                         Fair
                                                     @elseif ($criteriaMean[$result->criteria] >= 1.00 && $criteriaMean[$result->criteria] <= 1.80)
+                                                        Poor
+                                                    @else
+                                                        Invalid Range
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="1" style="font-weight: bold; color: red;">General Average:</td>
+                                                <td class="text-center" style="font-weight: bold; color: green;">
+                                                    {{ number_format($overallMeanCriteria, 2) }}
+                                                </td>
+                                                <td class="text-center" style="font-weight: bold; color: green;" title="Verbal Description">
+                                                    @if ($overallMeanCriteria >= 4.21 && $overallMeanCriteria <= 5.00)
+                                                        Excellent
+                                                    @elseif ($overallMeanCriteria >= 3.41 && $overallMeanCriteria <= 4.20)
+                                                        Very Good
+                                                    @elseif ($overallMeanCriteria >= 2.61 && $overallMeanCriteria <= 3.40)
+                                                        Good
+                                                    @elseif ($overallMeanCriteria >= 1.81 && $overallMeanCriteria <= 2.60)
+                                                        Fair
+                                                    @elseif ($overallMeanCriteria >= 1.00 && $overallMeanCriteria <= 1.80)
                                                         Poor
                                                     @else
                                                         Invalid Range
@@ -229,7 +250,7 @@
             <div class="col-md-12">
                 <div class="box" style="margin-top: 20px;">
                     <div class="criteria-info" id="recomsug">
-                        <p>In the tabulation of data, the lowest criteria is <strong style="font-style: italic; color: red;">{{ $lowestCriteria }} - {{ number_format($lowestMean, 2) }}%</strong>, and accompanying this finding are the following recommendations and suggestions</p>
+                        <p>In the tabulation of data, the lowest criteria is <strong style="font-style: italic; color: red;">{{ $lowestCriteria }} - {{ number_format($lowestMean, 2) }}%</strong>, and accompanying this finding are the following recommendations and suggestions:</p>
                         <br>
                         <p><strong>Recommendation: </strong>{{ $recommendation }}</p>
                         <br>
@@ -350,6 +371,30 @@
                                 @endif
                                 </h6>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="box" style="margin-top: 20px;">
+                    <div class="comment card-body px-0 pt-0 pb-2">
+                        <div class="card-header" style="margin-bottom: 10px;">
+                            <h6>Strength Characteristics</h6>
+                        </div>
+                        <div class="chart-analysis">
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="box" style="margin-top: 20px;">
+                    <div class="comment card-body px-0 pt-0 pb-2">
+                        <div class="card-header" style="margin-bottom: 10px;">
+                            <h6>Weakness Characteristics</h6>
+                        </div>
+                        <div class="chart-analysis">
+                           
                         </div>
                     </div>
                 </div>

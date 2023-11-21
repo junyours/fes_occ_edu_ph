@@ -30,23 +30,26 @@ class StudentController extends Controller
             'stud_lastname' => 'required',
             'email_add' => 'required',
         ]);
-    
-        // Find the student by ID
-        $student = ClassList::where('id_no', $stud_id)->first();
 
-        if (!$student) {
-            return response()->json(['error' => 'Student not found'], 404);
+        // Find all students with the same id_no
+        $students = ClassList::where('id_no', $stud_id)->get();
+
+        if ($students->isEmpty()) {
+            return response()->json(['error' => 'Students not found'], 404);
         }
-    
-        // Update the evaluation attributes
-        $student->id_no = $validatedData['id_no'];
-        $student->stud_firstname = $validatedData['stud_firstname'];
-        $student->stud_middlename = $validatedData['stud_middlename'];
-        $student->stud_lastname = $validatedData['stud_lastname'];
-        $student->email_add = $validatedData['email_add'];
-        $student->save();
-    
+
+        // Update each student's attributes
+        foreach ($students as $student) {
+            $student->id_no = $validatedData['id_no'];
+            $student->stud_firstname = $validatedData['stud_firstname'];
+            $student->stud_middlename = $validatedData['stud_middlename'];
+            $student->stud_lastname = $validatedData['stud_lastname'];
+            $student->email_add = $validatedData['email_add'];
+            $student->save();
+        }
+
         return response()->json(['message' => 'Student Details updated successfully!']);
     }
+
     
 }

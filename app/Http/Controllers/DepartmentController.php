@@ -159,7 +159,7 @@ class DepartmentController extends Controller
 
         //for comment
         $responses = DB::table('answers')
-            ->select('comments.comment')
+            ->select('comments.strength', 'comments.weak')
             ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
@@ -168,7 +168,7 @@ class DepartmentController extends Controller
             ->where('class_list.subject', $subjectId)
             ->where('class_list.program', $programId)
             ->where('evaluation.status', 1)
-            ->groupBy('comments.comment')
+            ->groupBy('comments.strength', 'comments.weak')
             ->get();
 
         // Calculate the mean for each question
@@ -518,7 +518,7 @@ class DepartmentController extends Controller
 
         //for comment
         $responses = DB::table('answers')
-            ->select('comments.comment')
+            ->select('comments.strength', 'comments.weak')
             ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
@@ -528,7 +528,7 @@ class DepartmentController extends Controller
             ->where('class_list.program', $programId)
             ->where('evaluation.school_year', $sy)
             ->where('evaluation.semester', $sem)
-            ->groupBy('comments.comment')
+            ->groupBy('comments.strength', 'comments.weak')
             ->get();
 
         // Calculate the mean for each question

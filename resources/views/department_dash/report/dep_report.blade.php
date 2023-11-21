@@ -162,8 +162,10 @@
                 label: 'Student Enrolled',
                 data: students,
                 backgroundColor: programs.map(entry => getRandomColor()),
+                borderColor: 'rgba(255, 99, 132, 1)',
+                pointStyle: 'rectRot',
                 borderWidth: 1,
-                fill: true,
+                fill: false,
                 pointRadius: 10
             }]
         },

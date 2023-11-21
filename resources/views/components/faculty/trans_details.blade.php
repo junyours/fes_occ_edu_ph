@@ -10,7 +10,7 @@
             <div class="card-header" style="margin-bottom: 20px;">
                 <div class="detail-item" style="margin-bottom: -10px;">
                     <h6>Transaction Number:</h6>
-                    <span class="text-uppercase" style="margin-bottom: 10px; font-weight: bold;">{{ $details->transaction_number }}</span>
+                    <span class="text-uppercase" style="font-weight: bold;">{{ $details->transaction_number }}</span>
                 </div>
             </div>
 
@@ -49,7 +49,7 @@
                                 <div class="criteria-content">
                                     <div class="criteria-label">{{ $eval->criteria }}</div>
                                     <div class="number">
-                                        @for ($i = 1; $i <= 5; $i++)
+                                        @for ($i = 5; $i >= 1; $i--)
                                             <span>{{ $i }}</span>
                                         @endfor
                                     </div>
@@ -61,7 +61,7 @@
                                                 <li class="question-item">
                                                     <div class="question-text">{{ $loop->iteration }}. {{ $question->question }}</div>
                                                     <div class="radio-buttons">
-                                                        @for ($i = 1; $i <= 5; $i++)
+                                                        @for ($i = 5; $i >= 1; $i--)
                                                             <label>
                                                                 <input type="radio" name="ratings[{{ $question->question_id }}]" value="{{ $i }}"
                                                                 @if ($datas->where('question_id', $question->question_id)->first() && $datas->where('question_id', $question->question_id)->first()->answer == $i) checked @endif disabled>
@@ -86,6 +86,12 @@
         </div>
     </div>
 </div>
+</div>
+</div>
+</div>
+</div>
+
+@endsection
 
 @section('scripts')
 

@@ -37,7 +37,7 @@
                     <div class="criteria-content">
                         <div class="criteria-label">{{ $criteria->criteria }}</div>
                         <div class="number">
-                            @for($i = 1; $i <= 5; $i++)
+                            @for ($i = 5; $i >= 1; $i--)
                                 <span>{{ $i }}</span>
                             @endfor
                         </div>
@@ -49,7 +49,7 @@
                                     <li class="question-item"  data-question-id="{{ $question->question_id }}">
                                         <div class="question-text">{{ $question->question }}</div>
                                         <div class="radio-buttons">
-                                            @for($i = 1; $i <= 5; $i++)
+                                            @for ($i = 5; $i >= 1; $i--)
                                                 <label>
                                                     <input type="radio" name="rating_{{ $question->question_id }}" value="{{ $i }}">
                                                 </label>
@@ -124,7 +124,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Edit Department</h5>
+                <h5 class="modal-title" id="exampleModalLabel">Edit Question</h5>
                 <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
             </div>
             <div class="alert alert-success" style="display: none; width: 100%;">

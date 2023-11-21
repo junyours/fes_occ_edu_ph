@@ -159,6 +159,7 @@ span a:hover{
     right: 10px;
     transform: translateY(-50%);
     cursor: pointer;
+    font-weight: 100;
 }
 
 @media only screen and (max-width: 768px) {

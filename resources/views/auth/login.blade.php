@@ -48,6 +48,7 @@
     </div>
                    
                    <header>Login</header>
+                   <p style="font-size: 12px; margin-top: -30px; margin-bottom: 30px; text-align: center;">Welcome OCCians! Please login your account to access the Faculty Evaluation.</p>
                    <form action="{{route('login.post')}}" method="POST">
                         @csrf
                         <div class="input-field">

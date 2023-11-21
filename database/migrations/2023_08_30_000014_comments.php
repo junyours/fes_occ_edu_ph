@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('comments', function (Blueprint $table) {
             $table->id('comment_id');
             $table->foreignId('cl_id');
-            $table->string('comment');
+            $table->string('strength');
+            $table->string('weak');
             $table->timestamps();
 
             $table->foreign('cl_id')->references('cl_id')->on('class_list')->onDelete('cascade')->onUpdate('cascade');

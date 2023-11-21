@@ -10,6 +10,7 @@
         <span class="btn-icon-left text-info"><i class="fa fa-plus color-info"></i></span>
         Add Evaluation Questionnaire
     </button>
+    <p style="margin-right: 30px; margin-top: 5px;">OR</p>
     <button type="button" class="btn btn-rounded btn-primary" style="margin-bottom: 20px; margin-right: 20px;" data-toggle="modal" data-target="#used_question">
         <span class="btn-icon-left text-info"><i class="fa fa-plus color-info"></i></span>
         Used Evaluation Questionnaire
@@ -34,8 +35,8 @@
         <div class="card mb-4" style="padding: 15px;">
             <div class="card-header pb-0" style="margin-bottom: 20px; justify-content: space-between;">
                 <h6>Evaluation Questionnaire</h6>
-                <p style="font-size: 13px;">(Note: The GREEN color indicates that it has been published, while
-                    the BLUE color means it has not been published yet.)</p>
+                <p style="font-size: 13px;">(Note: The GREEN color indicates that it has been deployed, while
+                    the BLUE color means it has not been deployed yet.)</p>
             </div>
             @if ($evalquest->isEmpty())
             <div class="text-center">
@@ -90,11 +91,11 @@
                         </select>
                     </div>
                     <div class="mb-3">
-                    <label for="criteria" class="col-form-label">Select Criteria:</label>
-                        @foreach($criterias as $criteria)
+                    <label for="criteria" class="col-form-label">Select Questions:</label>
+                        @foreach($questions as $question)
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="criterias[]" value="{{ $criteria->criteria_id }}" id="criteria-{{ $criteria->criteria_id }}">
-                                <label class="form-check-label" for="criteria-{{ $criteria->criteria_id }}">{{ $criteria->criteria }}</label>
+                                <input class="form-check-input" type="checkbox" name="questions[]" value="{{ $question->question_id }}" id="question-{{ $question->question_id }}">
+                                <label class="form-check-label" for="question-{{ $question->question_id }}">{{ $question->question }}</label>
                             </div>
                         @endforeach
                         <div class="form-check">
@@ -177,10 +178,10 @@
         $('#select-all-checkbox').change(function () {
             if (this.checked) {
                 // Check all checkboxes
-                $('input[name="criterias[]"]').prop('checked', true);
+                $('input[name="questions[]"]').prop('checked', true);
             } else {
                 // Uncheck all checkboxes
-                $('input[name="criterias[]"]').prop('checked', false);
+                $('input[name="questions[]"]').prop('checked', false);
             }
         });
     });

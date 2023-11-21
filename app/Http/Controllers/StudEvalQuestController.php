@@ -43,14 +43,16 @@ class StudEvalQuestController extends Controller
     // Validate the form data
     $validatedData = $request->validate([
         'ratings.*' => 'required|numeric|min:1|max:5',
-        'comment' => 'nullable|string|max:255',
+        'strength' => 'required|string|max:255',
+        'weak' => 'required|string|max:255',
     ]);
 
     $transactionNum = 'NMB-EVAL-' . uniqid();
 
     // Get the restriction ID from the form data
     $restrictionId = $request->input('cl_id');
-    $comment = $validatedData['comment'];
+    $strong = $validatedData['strength']; 
+    $weak = $validatedData['weak'];       
 
     // Check if a comment with the same cl_id already exists
     $existingComment = Comment::where('cl_id', $restrictionId)->first();
@@ -64,70 +66,70 @@ class StudEvalQuestController extends Controller
         $translate->setTarget('en');
 
         // Translate the comment to English
-        $translatedComment = $translate->translate($comment);
+        $translatedStrong = $translate->translate($strong);
+        $translatedWeak = $translate->translate($weak);
 
         // Store the translated comment in the database
-        if (!empty($translatedComment)) {
-            $commentModel = Comment::create([
-                'cl_id' => $restrictionId,
-                'comment' => $translatedComment,
-            ]);
+        $commentModel = Comment::create([
+            'cl_id' => $restrictionId,
+            'strength' => $translatedStrong,
+            'weak' => $translatedWeak,
+        ]);
 
-            // Extract words from the comment
-            $commentWords = str_word_count($translatedComment, 1);
+        // Extract words from the comment
+        $commentWords = str_word_count($translatedStrong . ' ' . $translatedWeak, 1);
 
-            // Filter stop words (you can define your own list)
-            $stopWords = [
-                'a', 'an', 'the',
-                'and', 'or', 'but',
-                'is', 'are', 'am',
-                'in', 'on', 'at',
-                'to', 'from', 'with'
-            ];
+        // Filter stop words (you can define your own list)
+        $stopWords = [
+            'a', 'an', 'the',
+            'and', 'or', 'but',
+            'is', 'are', 'am',
+            'in', 'on', 'at',
+            'to', 'from', 'with'
+        ];
 
-            $filteredWords = array_diff($commentWords, $stopWords);
+        $filteredWords = array_diff($commentWords, $stopWords);
 
-            foreach ($filteredWords as $word) {
-                // Check if the word already exists in sentiments
-                $existingSentiment = Sentiment::where('word', $word)->first();
+        foreach ($filteredWords as $word) {
+            // Check if the word already exists in sentiments
+            $existingSentiment = Sentiment::where('word', $word)->first();
 
-                if ($existingSentiment) {
-                    // Update sentiment of the new data based on the existing word
-                    Sentiment::create([
-                        'comment_id' => $commentModel->comment_id,
-                        'word' => $word,
-                        'sentiment' => $existingSentiment->sentiment,
-                    ]);
-                } else {
-                    // Add word to sentiments table with default sentiment
-                    Sentiment::create([
-                        'comment_id' => $commentModel->comment_id,
-                        'word' => $word,
-                        'sentiment' => 0,
-                    ]);
-                }
-            }
-        }
-        } else {
-            // Comment with the same cl_id already exists, show an alert
-            return redirect()->back()->with('error', 'Evaluation for this subject has already been submitted.');
-        }
-
-        // Check if an answer with the same cl_id already exists
-        $existingAnswer = Answer::where('cl_id', $restrictionId)->first();
-
-        if (!$existingAnswer) {
-            foreach ($validatedData['ratings'] as $questionId => $rating) {
-                Answer::create([
-                    'cl_id' => $restrictionId,
-                    'question_id' => $questionId,
-                    'answer' => $rating,
-                    'transaction_number' => $transactionNum,
+            if ($existingSentiment) {
+                // Update sentiment of the new data based on the existing word
+                Sentiment::create([
+                    'comment_id' => $commentModel->comment_id,
+                    'word' => $word,
+                    'sentiment' => $existingSentiment->sentiment,
+                ]);
+            } else {
+                // Add word to sentiments table with default sentiment
+                Sentiment::create([
+                    'comment_id' => $commentModel->comment_id,
+                    'word' => $word,
+                    'sentiment' => 0,
                 ]);
             }
-        } else {
-            // Answer with the same cl_id already exists, show an alert
-            return redirect()->back()->with('error', 'Evaluation for this subject has already been submitted.');
+        }
+    } else {
+        // Comment with the same cl_id already exists, show an alert
+        return redirect()->back()->with('error', 'Evaluation for this subject has already been submitted.');
+    }
+
+    // Check if an answer with the same cl_id already exists
+    $existingAnswer = Answer::where('cl_id', $restrictionId)->first();
+
+    if (!$existingAnswer) {
+        foreach ($validatedData['ratings'] as $questionId => $rating) {
+            Answer::create([
+                'cl_id' => $restrictionId,
+                'question_id' => $questionId,
+                'answer' => $rating,
+                'transaction_number' => $transactionNum,
+            ]);
+        }
+    } else {
+        // Answer with the same cl_id already exists, show an alert
+        return redirect()->back()->with('error', 'Evaluation for this subject has already been submitted.');
     }
 
     return redirect('/done-eval')->with('success', 'Evaluation submitted successfully.');

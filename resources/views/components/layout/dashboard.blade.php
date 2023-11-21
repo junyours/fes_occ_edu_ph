@@ -87,11 +87,11 @@
                 <div class="card-body" style="font-size: 18px; text-align: justify; text-indent: 20px;">
                     <p>In the school year of <strong style="font-style: italic;">{{ $evaluations->school_year }} - {{ $evaluations->semester }} Semester</strong> Student’s Assessment of Faculty Teaching Performance, 
                     @if ($highestFaculty)
-                    <strong style="font-style: italic;">{{ $highestFaculty->faculty }}</strong> 
+                    <strong style="font-style: italic; color: green;">{{ $highestFaculty->faculty }}</strong> 
                     @endif
                     received the highest recognition for exceptional teaching methods and subject mastery. On the flip side, 
                     @if ($lowestFaculty)
-                    <strong style="font-style: italic;">{{ $lowestFaculty->faculty }}</strong> 
+                    <strong style="font-style: italic; color: red;">{{ $lowestFaculty->faculty }}</strong> 
                     @endif
                     was identified with areas for improvement in teaching strategies. These assessments guide our commitment to ongoing improvement and academic excellence.
                     </p>
@@ -185,8 +185,10 @@
                 label: 'Student Enrolled',
                 data: students,
                 backgroundColor: programs.map(entry => getRandomColor()),
+                borderColor: 'rgba(255, 99, 132, 1)',
+                pointStyle: 'rectRot',
                 borderWidth: 1,
-                fill: true,
+                fill: false,
                 pointRadius: 10
             }]
         },

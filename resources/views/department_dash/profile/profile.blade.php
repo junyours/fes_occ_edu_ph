@@ -131,6 +131,7 @@
                                             </button>
                                         </div>
                                     </div>
+                                    <div id="newPassword-error" class="text-danger"></div>
                                 </div>
                             </div>
 
@@ -174,7 +175,7 @@
                     <a href="{{ route('dep_report', ['sy' => $eval->school_year, 'sem' => $eval->semester]) }}">
                         <div class="eval_card text-center">
                             <div class="card-icon rounded-circle">
-                                <i class="fas fa-folder-open" style="font-size: 70px;"></i>
+                                <i class="fas fa-folder-open" style="font-size: 70px; color: red;"></i>
                             </div>
                             <h6 class="desc" style="font-size: 15px; margin-top: 10px;">
                                 {{ $eval->school_year}} - {{ $eval->semester}} Semester</h6>
@@ -234,5 +235,37 @@
         confirmPasswordInput.setAttribute('type', isCurrentPasswordVisible ? 'password' : 'text');
         this.innerHTML = isCurrentPasswordVisible ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
     });
+
+
+    document.addEventListener('DOMContentLoaded', function () {
+    // Function to handle password validation
+    function handlePasswordValidation(passwordInput, passwordError, userForm) {
+        passwordInput.addEventListener('input', function () {
+            const password = passwordInput.value;
+            if (password.length < 8) {
+                passwordError.textContent = 'Password must be at least 8 characters.';
+                passwordInput.classList.add('is-invalid'); // Add a class for red border
+                userForm.classList.add('was-validated');
+            } else {
+                passwordError.textContent = '';
+                passwordInput.classList.remove('is-invalid'); // Remove the class
+                userForm.classList.remove('was-validated');
+            }
+        });
+
+        passwordInput.addEventListener('focus', function () {
+            passwordError.textContent = '';
+            passwordInput.classList.remove('is-invalid'); // Remove the class on focus
+            userForm.classList.remove('was-validated');
+        });
+    }
+
+    const newPasswordInput = document.getElementById('newPassword');
+    const newPasswordError = document.getElementById('newPassword-error');
+    const newPasswordForm = document.getElementById('newPassword-form');
+
+    // Apply password validation logic to each password field
+    handlePasswordValidation(newPasswordInput, newPasswordError, newPasswordForm);
+});
 </script>
 @endsection

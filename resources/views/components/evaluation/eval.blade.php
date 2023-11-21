@@ -39,7 +39,7 @@
         <div class="card mb-4" style="padding: 15px;">
             <div class="card-header pb-0" style="margin-bottom: 20px; justify-content: space-between;">
                 <h6>Evaluation Details</h6>
-                <p style="font-size: 13px;">(Note: The EYE icon indicates that it need to be publish.)</p>
+                <p style="font-size: 13px;">(Note: The EYE icon indicates that it need to be deploy.)</p>
             </div>
             <div class="card-body px-0 pt-0 pb-2">
                 <div class="table-responsive p-0">
@@ -61,7 +61,7 @@
                                 <td class='text-center text-secondary text-s font-weight-bold'>{{ $evaluation->school_year }}</td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>{{ $evaluation->semester }}</td>
                                 <td class="text-center text-s font-weight-bold default-badge {{ $evaluation->statuspub == 0 ? 'badge-inactive' : 'badge-active' }}" title="Status">
-                                    {{ $evaluation->statuspub == 0 ? 'Need to be publish' : 'Published' }}
+                                    {{ $evaluation->statuspub == 0 ? 'Need to deploy' : 'Deployed' }}
                                 </td>
                                 <td class="text-center text-s font-weight-bold default-badge {{ $evaluation->status == 0 ? 'badge-inactive' : 'badge-active' }}" title="Default">
                                     {{ $evaluation->status == 0 ? 'Inactive' : 'Active' }}
@@ -73,7 +73,7 @@
                                         <i class="fa fa-plus color-info"></i>
                                     </button>
                                     @endif
-                                    @if(!empty($evaluation->filename) && !$evaluation->question->isEmpty())
+                                    @if(!empty($evaluation->filename))
                                         @php
                                         $publish = $evaluation->question->where('status', 1)->isNotEmpty();
                                         @endphp
@@ -215,7 +215,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Edit Department</h5>
+                <h5 class="modal-title" id="exampleModalLabel">Edit Evaluation</h5>
                 <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
             </div>
             <div class="alert alert-success" style="display: none; width: 100%;">
@@ -411,15 +411,19 @@ modal.find('#publish').submit(function (e) {
         },
         success: function (response) {
             $('#deployBtn .spinner-border').hide();
-            $(".alert-success").show().html("Questionnaire successfully published!");
+            if (response.message) {
+                $(".alert-success").show().html(response.message);
 
-            setTimeout(function () {
-                window.location.href = '/evaluation';
-            }, 1000);
+                setTimeout(function () {
+                    window.location.href = '/evaluation';
+                }, 1000);
+            } else {
+                $(".alert-danger").show().html(response.error);
+            }
         },
         error: function () {
             $('#deployBtn .spinner-border').hide();
-            $(".alert-danger").show().html("An error occurred!");
+            $(".alert-danger").show().html("An error occurred");
         }
     });
 });

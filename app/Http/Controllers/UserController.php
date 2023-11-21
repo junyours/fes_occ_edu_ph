@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Mail\UserCredentialsMail;
 use Illuminate\Support\Facades\Mail;
-// use Illuminate\Support\Str;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -23,8 +24,11 @@ class UserController extends Controller
         'user_type' => 'required|in:Admin,Student,VPAA,Program Head',
     ]);
 
+    // Generate a random password
+    $randomPassword = Str::random(8);
+
     // Set the default password for the "Student" user type
-    $defaultPassword = $validatedData['user_type'] === 'Student' ? bcrypt('@occ_2003') : bcrypt($request->input('password'));
+    $defaultPassword = $validatedData['user_type'] === 'Student' ? bcrypt($randomPassword) : bcrypt($request->input('password'));
 
     // Create a new User instance
     $user = new User();
@@ -32,6 +36,15 @@ class UserController extends Controller
     $user->password = $defaultPassword; // Set the default password here
     $user->user_type = $validatedData['user_type'];
     $user->save();
+
+    // Check if the user type is "Student"
+    if ($validatedData['user_type'] === 'Student') {
+        // Retrieve the email address from the class_list table based on id_number
+        $emailAddress = DB::table('class_list')->where('id_no', $validatedData['id_number'])->value('email_add');
+
+        // Send the random password to the user via email
+        Mail::to($emailAddress)->send(new UserCredentialsMail($user->id_number, $randomPassword));
+    }
 
     // Check if the user type is "Program Head"
     if ($validatedData['user_type'] === 'Program Head') {
@@ -46,19 +59,32 @@ class UserController extends Controller
         $department->save();
     }
 
-    return redirect()->back()->with('success', 'User added successfully');
+    return redirect()->back()->with('success', 'User added successfully.' . ($validatedData['user_type'] === 'Student' ? ' An email with the login credentials has been sent.' : ''));
 }
+
 
 
     public function index()
 {
-    $user = User::all();
-    $users = User::where('user_type', 'Student')
-    ->orWhere('user_type', 'Program Head')
+    $userIds = DB::table('users')->pluck('id_number');
+
+    $users = DB::table('users')
+    ->leftJoin('class_list', 'class_list.id_no', '=', 'users.id_number')
+    ->leftJoin('department_head', 'department_head.user_id', '=', 'users.id')
+    ->whereIn('users.id_number', $userIds)
+    ->whereNull('users.deleted_at')
+    ->where(function($query) {
+        $query->where('users.user_type', 'Student')
+            ->orWhere('users.user_type', 'Program Head');
+    })
+    ->select('users.id', 'users.id_number', 'class_list.stud_lastname', 'class_list.stud_firstname', 'users.user_type', 'department_head.dh_firstname')
+    ->groupBy('users.id', 'class_list.stud_lastname', 'class_list.stud_firstname', 'users.id_number', 'users.user_type', 'department_head.dh_firstname')
     ->get();
 
+
+
     $dept = ClassList::select('program')->groupBy('program')->get();
-    return view('components.user.user', compact('users', 'dept', 'user'));
+    return view('components.user.user', compact('users', 'dept'));
 }
 
     public function changepass(Request $request)

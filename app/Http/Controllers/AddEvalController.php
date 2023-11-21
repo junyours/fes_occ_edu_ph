@@ -39,62 +39,53 @@ class AddEvalController extends Controller
     }
 
 
-        public function store(Request $request)
+    public function store(Request $request)
     {
         // Validate the incoming request data
         $validatedData = $request->validate([
-            'criterias' => 'required|array', // Criteria in array
-            'criterias.*' => 'exists:criteria,criteria_id',
+            'questions' => 'required|array', // Questions in array
+            'questions.*' => 'exists:questions,question_id',
             'evaluation' => 'required|exists:evaluation,evaluation_id',
         ]);
-
+    
         $evalId = $validatedData['evaluation'];
-
+    
         $evaluation = Evaluation::find($evalId);
-
+    
         if (!$evaluation) {
             return redirect('/add')->with('error', 'Selected evaluation does not exist.');
         }
-
+    
         $schoolYear = $evaluation->school_year;
         $semester = $evaluation->semester;
-
-        foreach ($validatedData['criterias'] as $selectedCriteriaId) {
-            $selectedCriteria = Category::find($selectedCriteriaId);
-
-            if (!$selectedCriteria) {
-                return redirect('/add')->with('error', 'Selected criteria does not exist.');
+    
+        foreach ($validatedData['questions'] as $selectedQuestionId) {
+            $selectedQuestion = Questionnaire::find($selectedQuestionId);
+    
+            if (!$selectedQuestion) {
+                return redirect('/add')->with('error', 'Selected question does not exist.');
             }
-
-            $questions = $selectedCriteria->questions;
-            $criteriaText = $selectedCriteria->criteria;
-
-            foreach ($questions as $question) {
-                $existingQuestion = QuestList::where('evaluation_id', $evalId)
-                    ->where('question_id', $question->question_id)
-                    ->first();
-
-                if (!$existingQuestion) {
-                    $questList = new QuestList();
-                    $questList->evaluation_id = $evalId;
-                    $questList->question_id = $question->question_id;
-                    $questList->question = $question->question;
-                    $questList->criteria_id = $selectedCriteriaId;
-                    $questList->criteria = $criteriaText;
-                    $questList->school_year = $schoolYear;
-                    $questList->semester = $semester;
-                    $questList->save();
-                }
-            }
-
-            if (!empty($existingQuestion)) {
-                return redirect()->back()
-                    ->with('error', 'Data duplication, but some were stored, which were not duplicates.');
+    
+            $existingQuestion = QuestList::where('evaluation_id', $evalId)
+                ->where('question_id', $selectedQuestion->question_id)
+                ->first();
+    
+            if (!$existingQuestion) {
+                $questList = new QuestList();
+                $questList->evaluation_id = $evalId;
+                $questList->question_id = $selectedQuestion->question_id;
+                $questList->question = $selectedQuestion->question;
+                $questList->criteria_id = $selectedQuestion->criteria_id;
+                $questList->criteria = $selectedQuestion->criteria->criteria;
+                $questList->school_year = $schoolYear;
+                $questList->semester = $semester;
+                $questList->save();
             }
         }
-
+    
         return redirect('/add')->with('success', 'Evaluation Questionnaire added successfully!');
     }
+    
 
         public function update(Request $request, $evaluationId)
         {
