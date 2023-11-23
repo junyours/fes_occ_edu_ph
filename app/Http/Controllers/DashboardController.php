@@ -102,7 +102,7 @@ class DashboardController extends Controller
         }
         
 
-        return view('components.layout.dashboard',['lowestFaculty' => $lowestFaculty, 'highestFaculty' => $highestFaculty, 'totalSubmitted' => $totalSubmitted, 'totalnonSubmitted' => $totalnonSubmitted] , compact('totalStudents', 'totalFaculty', 'totalSubmitted', 'totalnonSubmitted', 'meanFac', 'courses', 'counts', 'evaluations'));
+        return view('components.layout.dashboard',['lowestFaculty' => $lowestFaculty, 'highestFaculty' => $highestFaculty, 'totalSubmitted' => $totalSubmitted, 'totalnonSubmitted' => $totalnonSubmitted, 'completedStudents' => $completedStudents, 'totalSubmitted' => $totalSubmitted, 'nonsubmitted' => $nonsubmitted, 'totalnonSubmitted' => $totalnonSubmitted] , compact('totalStudents', 'totalFaculty', 'totalSubmitted', 'totalnonSubmitted', 'meanFac', 'courses', 'counts', 'evaluations'));
     }
 
         public function studentDashboard()

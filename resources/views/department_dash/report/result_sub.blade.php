@@ -328,6 +328,38 @@
                     </div>
                 </div>
             </div>
+            <div class="col-md-6">
+                <div class="box" style="margin-top: 20px;">
+                    <div class="comment card-body px-0 pt-0 pb-2">
+                        <div class="card-header" style="margin-bottom: 10px;">
+                            <h6>Strength Characteristics</h6>
+                        </div>
+                        <div class="chart-analysis">
+                            <div class="mean-table">
+                                @foreach($responses as $strength)
+                                    <span class="text-left" style="font-weight: bold;">{{ $strength->strength }}</span>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="box" style="margin-top: 20px;">
+                    <div class="comment card-body px-0 pt-0 pb-2">
+                        <div class="card-header" style="margin-bottom: 10px;">
+                            <h6>Weakness Characteristics</h6>
+                        </div>
+                        <div class="chart-analysis">
+                            <div class="mean-table">
+                                @foreach($responses as $weak)
+                                    <span class="text-left" style="font-weight: bold;">{{ $weak->weak }}</span>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

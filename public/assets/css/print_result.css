@@ -1,0 +1,152 @@
+.card h5{
+    text-align: center;
+}
+.card p{
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: -5px;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    margin-right: 20px; /* Adjust the spacing between labels and values */
+}
+
+h6 {
+    margin: 0;
+    font-weight: bold;
+}
+
+span {
+    margin-left: 5px; /* Adjust the spacing between labels and values */
+}
+
+.card_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.box {
+    border: 1px solid #ccc;
+    padding: 15px;
+    border-radius: 10px; 
+}
+
+.criteria-info p{
+
+    text-align: left;
+}
+
+.circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background-color: #3498db; /* You can change the background color */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white; /* You can change the text color */
+    font-size: 30px; /* You can change the font size */
+}
+
+.sentiment-container {
+    display: flex;
+    flex-direction: column;
+}
+
+.sentiment-category {
+    margin-bottom: 30px;
+}
+
+.comment-row {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-top: 10px;
+}
+
+.comment-word {
+    display: inline-block;
+    margin: 2px;
+    padding: 3px;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+.positive .comment-word {
+    background-color: lightgreen;
+}
+
+.negative .comment-word {
+    background-color: lightcoral;
+}
+
+.neutral .comment-word {
+    background-color: lightblue;
+}
+
+
+@media print {
+    .mean_table {
+        margin: 0 auto; /* Center the table */
+        width: 100%; /* Adjust the width as needed */
+        border-style: 1px solid #ddd;
+        text-align: center;
+    }
+
+    th, td {
+        border-bottom: 1px solid #ddd;
+    }
+
+    th {
+        background-color: #3498db;
+    }
+
+    .logo img {
+        width: 50px; /* Adjust the width as needed */
+        height: auto;
+        margin-bottom: 30px;
+    }
+
+    .title_report {
+        text-align: center;
+        margin-left: -170px;
+        margin-top: -50px;
+    }
+
+    .tabulation_table {
+        margin: 0 auto; /* Center the table */
+        width: 100%; /* Adjust the width as needed */
+        border: 1px solid #ddd;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .criteria {
+        text-align: left;
+        background-color: grey !important;
+    }
+
+    .question {
+        text-align: left;
+    }
+
+    .box h6{
+        text-align: center;
+        font-size: 20px;
+        margin-bottom: -10px;
+    }
+
+    .criteria_table{
+        margin: 0 auto; /* Center the table */
+        width: 100%; 
+        text-align: center;
+    }
+
+    #analytics_category{
+        display: none;
+    }
+}
+

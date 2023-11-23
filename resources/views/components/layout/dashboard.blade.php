@@ -108,13 +108,13 @@
                 </div>
             </div>
         </div>
-        <div class="col-lg-6">
+        <div class="col-md-6">
             <div class="card">
                 <div class="card-header">
                     <h4 class="card-title">Evaluation Entry</h4>
                 </div>
                 <div class="card-body">
-                    <canvas id="polarAreaChart"></canvas>
+                    <canvas id="pieChart" height="335"></canvas>
                 </div>
             </div>
         </div>
@@ -207,34 +207,27 @@
 </script>
 
 <script>
-    var totalSubmitted = {{ $totalSubmitted }};
-    var totalNonSubmitted = {{ $totalnonSubmitted }};
+    var ctx = document.getElementById('pieChart').getContext('2d');
 
-    var ctx = document.getElementById('polarAreaChart').getContext('2d');
-    var polarAreaChart = new Chart(ctx, {
-        type: 'polarArea',
-        data: {
-            labels: ['Total Submitted', 'Total Non-Submitted'],
-            datasets: [{
-                data: [totalSubmitted, totalNonSubmitted],
-                backgroundColor: [
-                    'rgba(75, 192, 192, 0.5)',
-                    'rgba(255, 99, 132, 0.5)',
-                ],
-                borderColor: [
-                    'rgba(75, 192, 192, 1)',
-                    'rgba(255, 99, 132, 1)',
-                ],
-                borderWidth: 1
-            }]
-        },
-        options: {
-            scale: {
-                ticks: {
-                    beginAtZero: true
-                }
-            }
-        }
+    var data = {
+        datasets: [{
+            data: [{{ $totalSubmitted }}, {{ $totalnonSubmitted }}],
+            backgroundColor: ['rgba(75, 192, 192, 0.2)',
+                        'rgba(255, 99, 132, 0.2)'],
+        }],
+        labels: ['Submitted', 'Not Submitted']
+    };
+
+    var options = {
+        responsive: true,
+        maintainAspectRatio: false,
+    };
+
+    var pieChart = new Chart(ctx, {
+        type: 'pie',
+        data: data,
+        options: options
     });
 </script>
+
 @endsection

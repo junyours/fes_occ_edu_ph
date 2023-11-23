@@ -1,0 +1,30 @@
+@media print {
+	/* Hide unnecessary elements */
+	body * {
+		visibility: hidden;
+	}
+
+	#table,
+	#table * {
+		visibility: visible;
+	}
+
+	#table {
+		border-collapse: collapse;
+		width: 100%;
+		margin: 10px; /* Add margin to the table in print */
+	}
+
+	#table, th, td {
+		border: 1px solid black; /* Add border to the table, th, and td in print */
+	}
+
+	th:nth-child(7),
+	td:nth-child(7) {
+		display: none; /* Hide the 7th column (Subject) */
+	}
+
+	.modal {
+		display: none !important;
+	}
+}

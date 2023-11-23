@@ -378,23 +378,29 @@
                 <div class="box" style="margin-top: 20px;">
                     <div class="comment card-body px-0 pt-0 pb-2">
                         <div class="card-header" style="margin-bottom: 10px;">
-                            <h6>Sentiment Analysis</h6>
+                            <h6>Strength Characteristics</h6>
                         </div>
                         <div class="chart-analysis">
-                            <canvas id="sentimentChart" width="400" height="150"></canvas>
+                            <div class="mean-table">
+                                @foreach($responses as $strength)
+                                    <span class="text-left" style="font-weight: bold;">{{ $strength->strength }}</span>
+                                @endforeach
+                            </div>
                         </div>
-                        <div class="analysis" style="margin-top: 20px; border-top: 1px solid">
-                            <div class="text" style="margin-top: 32px;">
-                                <h6>Sentiment: {{$concludeSentiment}}</h6>
-                                <h6>Analysis:
-                                @if ($concludeSentiment > 0)
-                                    The overall sentiment is positive.
-                                @elseif ($concludeSentiment < 0)
-                                    The overall sentiment is negative.
-                                @else
-                                    The overall sentiment is neutral.
-                                @endif
-                                </h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="box" style="margin-top: 20px;">
+                    <div class="comment card-body px-0 pt-0 pb-2">
+                        <div class="card-header" style="margin-bottom: 10px;">
+                            <h6>Weakness Characteristics</h6>
+                        </div>
+                        <div class="chart-analysis">
+                            <div class="mean-table">
+                                @foreach($responses as $weak)
+                                    <span class="text-left" style="font-weight: bold;">{{ $weak->weak }}</span>
+                                @endforeach
                             </div>
                         </div>
                     </div>

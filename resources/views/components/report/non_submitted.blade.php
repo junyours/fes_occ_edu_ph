@@ -1,26 +1,67 @@
 @extends('components.layout.home')
 
 @section('content')
-<link rel="stylesheet" href="//cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="{{asset('assets/css/nonsub.css')}}">
 
-<div class="container-fluid py-4">  
-    
+<div class="container-fluid py-4">
+<form action="{{ route('nonSubmitted') }}" method="GET" class="my-3">
+    <div class="row" style="margin-left: 10px;">
+        <div class="col-md-2">
+            <!-- <label for="course" class="form-label">Course:</label> -->
+            <select name="course" id="course" class="form-control">
+                <option value="">Select Course</option>
+                @foreach($courses as $courseOption)
+                    <option value="{{ $courseOption }}" {{ isset($course) && $course == $courseOption ? 'selected' : '' }}>{{ $courseOption }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <!-- <label for="year_level" class="form-label">Year Level:</label> -->
+            <select name="year_level" id="year_level" class="form-control">
+                <option value="">Select Year Level</option>
+                @foreach($yearLevels as $yearLevelOption)
+                    <option value="{{ $yearLevelOption }}" {{ isset($yearLevel) && $yearLevel == $yearLevelOption ? 'selected' : '' }}>{{ $yearLevelOption }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <!-- <label for="section" class="form-label">Section:</label> -->
+            <select name="section" id="section" class="form-control">
+                <option value="">Select Section</option>
+                @foreach($sections as $sectionOption)
+                    <option value="{{ $sectionOption }}" {{ isset($section) && $section == $sectionOption ? 'selected' : '' }}>{{ $sectionOption }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="col-md-2" style="margin-bottom: 30px;">
+            <button type="submit" class="btn btn-sm btn-rounded btn-outline-primary">Filter</button>
+        </div>
+    </div>
+</form>
+
+
+
 <!-- <a href="{{ route('export-pdf') }}" class="btn btn-primary">Export to PDF</a> -->
 
-<div class="col-12" style="margin-top: 10px;">
+<div class="col-12" style="margin-top: 10px;">  
     <div class="card mb-4" style="padding: 15px;">
-        <div class="card-header pb-0" style="margin-bottom: 20px;">
+        <div class="card-header pb-0" style="margin-bottom: 20px; justify-content: space-between;">
             <h6><a href="{{ route('admin.dashboard') }}" style="opacity: 7px; margin-right: 25px;">Back</a>List of Students No Evaluation Entry</h6>
+            <button onclick="printTable()" class="btn btn-sm btn-rounded btn-outline-danger" style="margin-bottom: 10px;">Print / PDF</button>
     </div>
     <div class="card-body px-0 pt-0 pb-2">
         <div class="table-responsive p-0">
-            <table class="table table-hover" id="">
+            <table class="table table-hover" id="table">
                     <thead>
                         <tr>
                         <th class="text-center text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
                         <th class="text-center text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">ID Number</th>
                         <th class="text-center text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Student Name</th>
                         <th class="text-center text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Course</th>
+                        <th class="text-center text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Year Level</th>
                         <th class="text-center text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Section</th>
                         <th class="text-center text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Subject</th>
                         </tr>
@@ -32,6 +73,7 @@
                             <td scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $list->id_no }}</td>
                             <td class="text-center text-secondary text-s font-weight-bold">{{ $list->stud_lastname }}, {{ $list->stud_firstname }} {{ $list->stud_middlename }}</td>
                             <td scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $list->program }}</td>
+                            <td scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $list->year_level }}</td>
                             <td scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $list->section }}</td>
                             <td class='text-center text-secondary text-s font-weight-bold'>      
                                 <button type="button" class="btn btn-sm btn-rounded btn-outline-primary view-subject" data-toggle="modal" data-target="#view" data-subjects="{{ $list->subjects_with_no_answer }}" title="List">
@@ -45,6 +87,7 @@
                 </table>
             </div>
         </div>
+        
     </div>
 </div>
 </div>
@@ -63,7 +106,6 @@
             <div class="modal-body">
                 <label name="subject" class="col-form-label"><strong>Subjects with No Entry</strong></label>
                 <ul id="subjects-list" style="font-style: italic;">
-                    <!-- Questions will be displayed here -->
                 </ul>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
@@ -79,13 +121,8 @@
 
 @section('scripts')
 <!-- DataTables-->
-<script src="//cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 
 <script>
-$(document).ready(function () {
-        $('#table').DataTable();
-    });
-
     $(document).ready(function () {
         // Handle button click event
         $('.view-subject').click(function () {
@@ -100,9 +137,51 @@ $(document).ready(function () {
                 subjectsList.append('<li>' + '- ' + subject + '</li>');
             });
         });
-
-        // Initialize DataTable
-        $('#table').DataTable();
     });
 </script>
+
+<script>
+    function printTable() {
+        var printWindow = window.open('', '_blank');
+        var printContent = document.getElementById('table');
+
+        if (printContent) {
+            // Clone the table and add borders to the cloned table
+            var clonedTable = printContent.cloneNode(true);
+
+            var subjectColumnIndex = 6;
+
+            // Remove the Subject column from each row in the cloned table
+            clonedTable.querySelectorAll('tr').forEach(function (row) {
+                row.deleteCell(subjectColumnIndex);
+            });
+
+            clonedTable.style.borderCollapse = 'collapse';
+            clonedTable.style.border = '1px solid #000';
+
+            // Create a title and logo for the print page
+            var printTitle = '<h3 style="text-align: center; margin-right: 70px;">Students Assessment of Faculty Teaching Performance</h3>';
+            var printHead = '<h4 style="text-align: center; margin-right: 70px;">List of Students with No Evaluation Submission</h4>';
+            var logo = '<img src="{{ asset("assets/images/logo.png") }}" alt="Logo" style="max-width: 50px; max-height: 50px; float: left; margin-left: 50px;">';
+            var content = '<div>' + printTitle + printHead + clonedTable.outerHTML + '</div>';
+
+
+            printWindow.document.open();
+            printWindow.document.write('<html><head><title>Print Table</title><style>@media print { th, td { border: 1px solid #000; text-align: center; } }</style></head><body>' + logo + content + '</body></html>');
+            printWindow.document.close();
+
+            printWindow.onload = function () {
+                setTimeout(function () {
+                    printWindow.print();
+                    printWindow.onafterprint = function () {
+                        printWindow.close();
+                    };
+                }, 500);
+            };
+        } else {
+            console.error("Table element with ID 'table' not found.");
+        }
+    }
+</script>
+
 @endsection
