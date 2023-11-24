@@ -6,14 +6,17 @@
 
 
 <div class="container-fluid py-4">
-    <div class="col-12" style="margin-top: 10px;">
+<div class="d-flex justify-content-end">
+<button onclick="printPage()" class="btn btn-md btn-rounded btn-outline-danger" style="margin-bottom: 10px; margin-right: 15px;">Print / PDF</button>
+</div>
+    <div class="col-12 printcontent" style="margin-top: 10px;">
         <div class="card mb-4" style="padding: 15px;">
 
-            <div style="display: flex; align-items: center;">
+            <div class="logo" style="display: flex; align-items: center;">
                 <!-- Logo on the left side -->
                 <img src="{{ asset('assets/images/logo.png') }}" alt="Logo Description" style="width: 100px; height: auto; margin-right: 200px; margin-left: 50px;">
             
-                <div>
+                <div class="title_report">
                         <h5>Summary Report</h5>
                         <p>Student’s Assessment of Faculty Teaching Performance</p>
                         @foreach($details as $detail)
@@ -37,7 +40,7 @@
             <hr>
 
             <div class="card-body px-5 pt-0 pb-3">
-                <table class="table" style="margin-top: 20px;">
+                <table class="table mean_table" style="margin-top: 20px;">
                     <thead>
                         <tr class="table-secondary">
                             <th class="text-center" scope="col">Score</th>
@@ -82,7 +85,7 @@
             </div>
 
             <div class="card-body px-0 pt-0 pb-2">
-                <table class="table table-bordered" style="margin-top: 20px;">
+                <table class="table table-bordered tabulation_table" style="margin-top: 20px;">
                     <thead>
                         <tr class="table-secondary">
                             <th class="text-center" scope="col">No.</th>
@@ -101,7 +104,7 @@
                                 <!-- Display criteria row -->
                                 <tr>
                                     <td class="table-info"></td>
-                                    <td class="table-info" colspan="4" style="font-weight: bold;">{{ $result->criteria }}</td>
+                                    <td class="table-info criteria" colspan="4" style="font-weight: bold;">{{ $result->criteria }}</td>
                                 </tr>
                                 @php
                                 $currentCriteria = $result->criteria;
@@ -111,7 +114,7 @@
                             <tr>
                                 <td class="text-center">{{ $loop->iteration }}</td>
                                 <td class="text-left"></td>
-                                <td class="text-left">{{ $result->question }}</td>
+                                <td class="text-left question">{{ $result->question }}</td>
                                 <td class="text-center">{{ number_format($result->Mean, 2) }}</td>
                                 <td class="text-center">
                                     @if ($result->Mean >= 4.21 && $result->Mean <= 5.00)
@@ -165,7 +168,7 @@
                             <h6>Mean Per Category</h6>
                         </div>
                         <div class="mean-table">
-                            <table class="table table-bordered" style="margin-top: 20px;">
+                            <table class="table table-bordered criteria_table" style="margin-top: 20px;">
                                 <thead>
                                     <tr class="table-secondary">
                                         <th class="text-center" scope="col">Criteria</th>
@@ -236,7 +239,7 @@
             </div>
 
             <div class="col-md-6">
-                <div class="box">
+                <div class="box" id="analytics_category">
                     <div class="analytics card-body px-0 pt-0 pb-2">
                     <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Category</h6>
@@ -259,7 +262,7 @@
                 </div>
             </div>
             <div class="col-md-8" style="margin-top: 20px;">
-                <div class="box">
+                <div class="box" id="ave_sect">
                     <div class="analytics card-body px-0 pt-0 pb-2">
                     <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Average Per Section</h6>
@@ -271,7 +274,7 @@
                 </div>
             </div>
             <div class="col-md-4" style="margin-top: 20px;">
-                <div class="box">
+                <div class="box" id="entry">
                     <div class="analytics card-body px-0 pt-0 pb-2">
                         <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Number of Evaluation Entry</h6>
@@ -298,7 +301,7 @@
 
         <div class="row">
             <div class="col-md-6">
-                <div class="box" style="margin-top: 20px;">
+                <div class="box" style="margin-top: 20px;" id="sentiment_comment">
                     <div class="comment card-body px-0 pt-0 pb-2">
                         <div class="card-header" style="margin-bottom: 20px;">
                             <h6>Comment</h6>
@@ -349,7 +352,7 @@
                 </div>
             </div>
             <div class="col-md-6">
-                <div class="box" style="margin-top: 20px;">
+                <div class="box" style="margin-top: 20px;" id="analysis">
                     <div class="comment card-body px-0 pt-0 pb-2">
                         <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Sentiment Analysis</h6>
@@ -374,33 +377,36 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="box" style="margin-top: 20px;">
-                    <div class="comment card-body px-0 pt-0 pb-2">
-                        <div class="card-header" style="margin-bottom: 10px;">
-                            <h6>Strength Characteristics</h6>
-                        </div>
-                        <div class="chart-analysis">
-                            <div class="mean-table">
-                                @foreach($responses as $strength)
-                                    <span class="text-left" style="font-weight: bold;">{{ $strength->strength }}</span>
-                                @endforeach
+            </div>
+            <div class="row" id="row">
+                <div class="col-md-6" id="col-md-6">
+                    <div class="box" style="margin-top: 20px;" id="strength">
+                        <div class="comment card-body px-0 pt-0 pb-2">
+                            <div class="card-header" style="margin-bottom: 10px;">
+                                <h6>Strength Characteristics</h6>
+                            </div>
+                            <div class="chart-analysis">
+                                <div class="mean-table">
+                                    @foreach($responses as $strength)
+                                        <span class="text-left" style="font-weight: bold;">{{ $strength->strength }}</span>
+                                    @endforeach
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-6">
-                <div class="box" style="margin-top: 20px;">
-                    <div class="comment card-body px-0 pt-0 pb-2">
-                        <div class="card-header" style="margin-bottom: 10px;">
-                            <h6>Weakness Characteristics</h6>
-                        </div>
-                        <div class="chart-analysis">
-                            <div class="mean-table">
-                                @foreach($responses as $weak)
-                                    <span class="text-left" style="font-weight: bold;">{{ $weak->weak }}</span>
-                                @endforeach
+                <div class="col-md-6" id="col-md-6">
+                    <div class="box" style="margin-top: 20px;" id="weak">
+                        <div class="comment card-body px-0 pt-0 pb-2">
+                            <div class="card-header" style="margin-bottom: 10px;">
+                                <h6>Weakness Characteristics</h6>
+                            </div>
+                            <div class="chart-analysis">
+                                <div class="mean-table">
+                                    @foreach($responses as $weak)
+                                        <span class="text-left" style="font-weight: bold;">{{ $weak->weak }}</span>
+                                    @endforeach
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -409,7 +415,7 @@
         </div>
     </div>
 </div>
-</div>
+
 @endsection
 
 @section('scripts')
@@ -533,6 +539,43 @@ var sectionMeanChart = new Chart(ctxBar, {
             }
         });
     });
+</script>
+
+<script>
+function printPage() {
+    // Hide graphs before printing
+    document.querySelectorAll('.chart-container').forEach(function(element) {
+        element.style.display = 'none';
+    });
+
+    // Print only the content inside the 'printcontent' div
+    var printContent = document.querySelector('.printcontent');
+    var printWindow = window.open('', '_blank');
+    
+    if (printWindow && printContent) {
+        printWindow.document.open();
+        printWindow.document.write('<html><head><link rel="stylesheet" type="text/css" href="{{ asset("assets/css/print_result.css") }}" media="print"><title>Summary Report</title></head><body>' + printContent.innerHTML + '</body></html>');
+        printWindow.document.close();
+
+        // Wait for the content to be fully loaded before printing
+        printWindow.onload = function () {
+            // Give some time for the content to load
+            setTimeout(function () {
+                printWindow.print();
+                printWindow.onafterprint = function () {
+                    printWindow.close();
+                    
+                    // Show graphs after printing (optional)
+                    document.querySelectorAll('.chart-container').forEach(function(element) {
+                        element.style.display = 'block';
+                    });
+                };
+            }, 500);
+        };
+    } else {
+        console.error("Print window or print content not found.");
+    }
+}
 </script>
 
 

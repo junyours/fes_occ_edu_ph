@@ -6,7 +6,10 @@
 
 
 <div class="container-fluid py-4">
-    <div class="col-12" style="margin-top: 10px;">
+<div class="d-flex justify-content-end">
+<button onclick="printPage()" class="btn btn-md btn-rounded btn-outline-danger" style="margin-bottom: 10px; margin-right: 15px;">Print / PDF</button>
+</div>
+    <div class="col-12 printcontent" style="margin-top: 10px;">
         <div class="card mb-4" style="padding: 15px;">
 
             <div class="occ_logo" style="display: flex; align-items: center;">
@@ -38,7 +41,7 @@
 
             <div class="card-body px-5 pt-0 pb-3">
                 <div class="table-responsive" style="margin-top: 20px; overflow-x: auto;">
-                    <table class="table" style="margin-top: 20px;">
+                    <table class="table mean_table" style="margin-top: 20px;">
                         <thead>
                             <tr class="table-secondary">
                                 <th class="text-center" scope="col">Score</th>
@@ -85,7 +88,7 @@
 
             <div class="card-body px-0 pt-0 pb-2">
                 <div class="table-responsive" style="margin-top: 20px; overflow-x: auto;">
-                    <table class="table table-bordered" style="margin-top: 20px;">
+                    <table class="table table-bordered tabulation_table" style="margin-top: 20px;">
                         <thead>
                             <tr class="table-secondary">
                                 <th class="text-center" scope="col">No.</th>
@@ -104,7 +107,7 @@
                                     <!-- Display criteria row -->
                                     <tr>
                                         <td class="table-info"></td>
-                                        <td class="table-info" colspan="4" style="font-weight: bold;">{{ $result->criteria }}</td>
+                                        <td class="table-info criteria" colspan="4" style="font-weight: bold;">{{ $result->criteria }}</td>
                                     </tr>
                                     @php
                                     $currentCriteria = $result->criteria;
@@ -114,7 +117,7 @@
                                 <tr>
                                     <td class="text-center">{{ $loop->iteration }}</td>
                                     <td class="text-left"></td>
-                                    <td class="text-left">{{ $result->question }}</td>
+                                    <td class="text-left question">{{ $result->question }}</td>
                                     <td class="text-center">{{ number_format($result->Mean, 2) }}</td>
                                     <td class="text-center">
                                         @if ($result->Mean >= 4.21 && $result->Mean <= 5.00)
@@ -137,10 +140,10 @@
                             <tr>
                                 <td colspan="2" style="font-weight: bold; color: red;">General Average:</td>
                                 <td class="text-center"></td>
-                                <td class="text-center" style="font-weight: bold; color: red;">
+                                <td class="text-center" style="font-weight: bold; color: green;">
                                     {{ number_format($overallMean, 2) }}
                                 </td>
-                                <td class="text-center" style="font-weight: bold; color: red;" title="Verbal Description">
+                                <td class="text-center" style="font-weight: bold; color: green;" title="Verbal Description">
                                     @if ($overallMean >= 4.21 && $overallMean <= 5.00)
                                         Excellent
                                     @elseif ($overallMean >= 3.41 && $overallMean <= 4.20)
@@ -170,7 +173,7 @@
                         </div>
                         <div class="mean-table">
                             <div class="table-responsive" style="margin-top: 20px; overflow-x: auto;">
-                                <table class="table table-bordered">
+                                <table class="table table-bordered criteria_table">
                                     <thead>
                                         <tr class="table-secondary">
                                             <th class="text-center" scope="col">Criteria</th>
@@ -188,10 +191,10 @@
                                             @if ($currentCriteria !== $result->criteria)
                                                 <tr>
                                                     <td class="table-info" style="font-weight: bold;">{{ $result->criteria }}</td>
-                                                    <td class="text-center" style="font-weight: bold; color: red;">
+                                                    <td class="text-center" style="font-weight: bold; color: green;">
                                                         {{ number_format($criteriaMean[$result->criteria], 2) }}
                                                     </td>
-                                                    <td class="text-center" style="font-weight: bold; color: red;">
+                                                    <td class="text-center" style="font-weight: bold; color: green;">
                                                         @if ($criteriaMean[$result->criteria] >= 4.21 && $criteriaMean[$result->criteria] <= 5.00)
                                                             Excellent
                                                         @elseif ($criteriaMean[$result->criteria] >= 3.41 && $criteriaMean[$result->criteria] <= 4.20)
@@ -207,6 +210,27 @@
                                                         @endif
                                                     </td>
                                                 </tr>
+                                                <tr>
+                                                <td colspan="1" style="font-weight: bold; color: red;">General Average:</td>
+                                                <td class="text-center" style="font-weight: bold; color: green;">
+                                                    {{ number_format($overallMeanCriteria, 2) }}
+                                                </td>
+                                                <td class="text-center" style="font-weight: bold; color: green;" title="Verbal Description">
+                                                    @if ($overallMeanCriteria >= 4.21 && $overallMeanCriteria <= 5.00)
+                                                        Excellent
+                                                    @elseif ($overallMeanCriteria >= 3.41 && $overallMeanCriteria <= 4.20)
+                                                        Very Good
+                                                    @elseif ($overallMeanCriteria >= 2.61 && $overallMeanCriteria <= 3.40)
+                                                        Good
+                                                    @elseif ($overallMeanCriteria >= 1.81 && $overallMeanCriteria <= 2.60)
+                                                        Fair
+                                                    @elseif ($overallMeanCriteria >= 1.00 && $overallMeanCriteria <= 1.80)
+                                                        Poor
+                                                    @else
+                                                        Invalid Range
+                                                    @endif
+                                                </td>
+                                            </tr>
                                                 @php
                                                     $currentCriteria = $result->criteria;
                                                 @endphp
@@ -221,7 +245,7 @@
             </div>
 
             <div class="col-md-6">
-                <div class="box">
+                <div class="box" id="analytics_category">
                     <div class="analytics card-body px-0 pt-0 pb-2">
                     <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Category</h6>
@@ -243,8 +267,8 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6" style="margin-top: 20px;">
-                <div class="box">
+            <div class="col-md-8" style="margin-top: 20px;">
+                <div class="box" id="ave_sect">
                     <div class="analytics card-body px-0 pt-0 pb-2">
                     <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Average Per Section</h6>
@@ -255,10 +279,24 @@
                     </div>
                 </div>
             </div>
+            <div class="col-md-4" style="margin-top: 20px;">
+                <div class="box" id="entry">
+                    <div class="analytics card-body px-0 pt-0 pb-2">
+                        <div class="card-header" style="margin-bottom: 10px;">
+                            <h6>Number of Evaluation Entry</h6>
+                        </div>
+                        <div class="chart-container d-flex justify-content-center align-items-center">
+                            <div class="circle">
+                                {{ $countStudent }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="row">
             <div class="col-md-6">
-                <div class="box" style="margin-top: 20px;">
+                <div class="box" style="margin-top: 20px;" id="sentiment_comment">
                     <div class="comment card-body px-0 pt-0 pb-2">
                         <div class="card-header" style="margin-bottom: 20px;">
                             <h6>Comment</h6>
@@ -309,7 +347,7 @@
                 </div>
             </div>
             <div class="col-md-6">
-                <div class="box" style="margin-top: 20px;">
+                <div class="box" style="margin-top: 20px;" id="analysis">
                     <div class="comment card-body px-0 pt-0 pb-2">
                         <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Sentiment Analysis</h6>
@@ -334,8 +372,10 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="box" style="margin-top: 20px;">
+            </div>
+            <div class="row" id="row">
+            <div class="col-md-6" id="col-md-6">
+                <div class="box" style="margin-top: 20px;" id="strength">
                     <div class="comment card-body px-0 pt-0 pb-2">
                         <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Strength Characteristics</h6>
@@ -350,8 +390,8 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="box" style="margin-top: 20px;">
+            <div class="col-md-6" id="col-md-6">
+                <div class="box" style="margin-top: 20px;" id="weak">
                     <div class="comment card-body px-0 pt-0 pb-2">
                         <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Weakness Characteristics</h6>
@@ -495,6 +535,43 @@ var sectionMeanChart = new Chart(ctxBar, {
     });
 </script>
 
+
+<script>
+function printPage() {
+    // Hide graphs before printing
+    document.querySelectorAll('.chart-container').forEach(function(element) {
+        element.style.display = 'none';
+    });
+
+    // Print only the content inside the 'printcontent' div
+    var printContent = document.querySelector('.printcontent');
+    var printWindow = window.open('', '_blank');
+    
+    if (printWindow && printContent) {
+        printWindow.document.open();
+        printWindow.document.write('<html><head><link rel="stylesheet" type="text/css" href="{{ asset("assets/css/print_result.css") }}" media="print"><title>Summary Report</title></head><body>' + printContent.innerHTML + '</body></html>');
+        printWindow.document.close();
+
+        // Wait for the content to be fully loaded before printing
+        printWindow.onload = function () {
+            // Give some time for the content to load
+            setTimeout(function () {
+                printWindow.print();
+                printWindow.onafterprint = function () {
+                    printWindow.close();
+                    
+                    // Show graphs after printing (optional)
+                    document.querySelectorAll('.chart-container').forEach(function(element) {
+                        element.style.display = 'block';
+                    });
+                };
+            }, 500);
+        };
+    } else {
+        console.error("Print window or print content not found.");
+    }
+}
+</script>
 
 @endsection
 

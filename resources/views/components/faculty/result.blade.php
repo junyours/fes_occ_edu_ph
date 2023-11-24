@@ -6,7 +6,9 @@
 
 
 <div class="container-fluid py-4">
-<button onclick="printPage()" class="btn btn-sm btn-rounded btn-outline-primary" style="margin-bottom: 10px;">Print</button>
+<div class="d-flex justify-content-end">
+<button onclick="printPage()" class="btn btn-md btn-rounded btn-outline-danger" style="margin-bottom: 10px; margin-right: 15px;">Print / PDF</button>
+</div>
     <div class="col-12 printcontent" style="margin-top: 10px;">
         <div class="card mb-4" style="padding: 15px;">
 
@@ -249,7 +251,7 @@
                 </div>
             </div>
             <div class="col-md-12">
-                <div class="box" style="margin-top: 20px;">
+                <div class="box" style="margin-top: 10px;">
                     <div class="criteria-info" id="recomsug">
                         <p>In the tabulation of data, the lowest criteria is <strong style="font-style: italic; color: red;">{{ $lowestCriteria }} - {{ number_format($lowestMean, 2) }}%</strong>, and accompanying this finding are the following recommendations and suggestions:</p>
                         <br>
@@ -261,7 +263,7 @@
             </div>
 
             <div class="col-md-8" style="margin-top: 20px;">
-                <div class="box">
+                <div class="box" id="ave_sect">
                     <div class="analytics card-body px-0 pt-0 pb-2">
                     <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Average Per Section</h6>
@@ -273,7 +275,7 @@
                 </div>
             </div>
             <div class="col-md-4" style="margin-top: 20px;">
-                <div class="box">
+                <div class="box" id="entry">
                     <div class="analytics card-body px-0 pt-0 pb-2">
                         <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Number of Evaluation Entry</h6>
@@ -300,7 +302,7 @@
 
         <div class="row">
             <div class="col-md-6">
-                <div class="box" style="margin-top: 20px;">
+                <div class="box" style="margin-top: 20px;" id="sentiment_comment">
                     <div class="comment card-body px-0 pt-0 pb-2">
                         <div class="card-header" style="margin-bottom: 20px;">
                             <h6>Comment</h6>
@@ -351,7 +353,7 @@
                 </div>
             </div>
             <div class="col-md-6">
-                <div class="box" style="margin-top: 20px;">
+                <div class="box" style="margin-top: 20px;" id="analysis">
                     <div class="comment card-body px-0 pt-0 pb-2">
                         <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Sentiment Analysis</h6>
@@ -376,8 +378,10 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="box" style="margin-top: 20px;">
+            </div>
+            <div class="row" id="row">
+            <div class="col-md-6" id="col-md-6">
+                <div class="box" style="margin-top: 20px;" id="strength">
                     <div class="comment card-body px-0 pt-0 pb-2">
                         <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Strength Characteristics</h6>
@@ -392,8 +396,8 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="box" style="margin-top: 20px;">
+            <div class="col-md-6" id="col-md-6">
+                <div class="box" style="margin-top: 20px;" id="weak">
                     <div class="comment card-body px-0 pt-0 pb-2">
                         <div class="card-header" style="margin-bottom: 10px;">
                             <h6>Weakness Characteristics</h6>
@@ -407,6 +411,7 @@
                         </div>
                     </div>
                 </div>
+            </div>
             </div>
         </div>
     </div>
@@ -550,7 +555,7 @@ function printPage() {
     
     if (printWindow && printContent) {
         printWindow.document.open();
-        printWindow.document.write('<html><head><link rel="stylesheet" type="text/css" href="{{ asset("assets/css/print_result.css") }}" media="print"><title>Print Content</title></head><body>' + printContent.innerHTML + '</body></html>');
+        printWindow.document.write('<html><head><link rel="stylesheet" type="text/css" href="{{ asset("assets/css/print_result.css") }}" media="print"><title>Summary Report</title></head><body>' + printContent.innerHTML + '</body></html>');
         printWindow.document.close();
 
         // Wait for the content to be fully loaded before printing

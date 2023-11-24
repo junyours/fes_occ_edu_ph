@@ -110,7 +110,19 @@ span {
         margin-bottom: 30px;
     }
 
+    .occ_logo img {
+        width: 50px; /* Adjust the width as needed */
+        height: auto;
+        margin-bottom: 30px;
+    }
+
     .title_report {
+        text-align: center;
+        margin-left: -170px;
+        margin-top: -50px;
+    }
+
+    .header_title {
         text-align: center;
         margin-left: -170px;
         margin-top: -50px;
@@ -145,8 +157,32 @@ span {
         text-align: center;
     }
 
-    #analytics_category{
+    #analytics_category, #ave_sect, #entry, #sentiment_comment, #analysis{
         display: none;
+    }
+
+    #row {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+    }
+
+    #col-md-6 {
+        width: 48%; /* Adjust the width as needed */
+    }
+    
+    #strength, #weak {
+        border: 1px solid #ddd;
+        margin-top: 0; /* Adjust margin as needed */
+    }
+
+    .mean-table{
+        margin-top: 20px;
+        border-bottom: 1px solid rgb(232, 229, 229);
+    }
+
+    .criteria-info{
+        margin-top: -10px;
     }
 }
 
