@@ -92,6 +92,7 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::get('/transaction/list/{facultyName}/{subjectName}/{program}/{sy}/{sem}', [ReportController::class, 'trans_list'])->name('trans_list');
     Route::get('/transaction/details/{transactionNum}/{evaluation}/{faculty}/{sub}/{sy}/{sem}/{program}', [ReportController::class, 'trans_list_details'])->name('trans_details');
     Route::get('/sub/non/list/{sy}/{sem}', [ReportController::class, 'lists'])->name('lists');
+    Route::get('/sub/list/{sy}/{sem}', [ReportController::class, 'sublists'])->name('sublists');
     // Route::get('/generate-pdf/{facultyName}/{middle}/{lastname}/{subjectcode}/{subjectName}', [ReportController::class, 'generatePDF'])->name('generate-pdf');
     //BIN
     Route::get('/bin', [BinController::class, 'criteria'])->name('bin.criteria');

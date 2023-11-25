@@ -5,19 +5,32 @@ namespace App\Http\Controllers;
 use App\Models\Student;
 use App\Models\ClassList;
 use Illuminate\Http\Request;
+use DB;
 
 class StudentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $courses = DB::table('class_list')->distinct()->pluck('program');
+    
+        // Get filter parameters from the request
+        $course = $request->input('course');
+
         $students = ClassList::join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
             ->select('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_middlename', 'class_list.stud_lastname', 'class_list.email_add', 'class_list.program')
-            ->where('evaluation.status', 1)
-            ->groupBy('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_middlename', 'class_list.stud_lastname', 'class_list.email_add', 'class_list.program')
-            ->orderBy('class_list.stud_lastname', 'ASC')
-            ->paginate(20);
+            ->where('evaluation.status', 1);
+        
+        // Apply filters if provided
+        if ($course) {
+            $students->where('program', $course);
+        }
 
-        return view('components.student.student', compact('students'));
+        $students->groupBy('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_middlename', 'class_list.stud_lastname', 'class_list.email_add', 'class_list.program')
+            ->orderBy('class_list.stud_lastname', 'ASC');
+
+        $students = $students->get();
+
+        return view('components.student.student', compact('students', 'courses'));
     }
 
     public function update(Request $request, $stud_id)

@@ -77,8 +77,8 @@ class UserController extends Controller
         $query->where('users.user_type', 'Student')
             ->orWhere('users.user_type', 'Program Head');
     })
-    ->select('users.id', 'users.id_number', 'class_list.stud_lastname', 'class_list.stud_firstname', 'users.user_type', 'department_head.dh_firstname')
-    ->groupBy('users.id', 'class_list.stud_lastname', 'class_list.stud_firstname', 'users.id_number', 'users.user_type', 'department_head.dh_firstname')
+    ->select('users.id', 'users.id_number', 'class_list.stud_lastname', 'class_list.stud_firstname', 'users.user_type', 'department_head.dh_firstname', 'department_head.dh_lastname')
+    ->groupBy('users.id', 'class_list.stud_lastname', 'class_list.stud_firstname', 'users.id_number', 'users.user_type', 'department_head.dh_firstname', 'department_head.dh_lastname')
     ->get();
 
 

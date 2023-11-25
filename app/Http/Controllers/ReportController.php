@@ -34,9 +34,6 @@ class ReportController extends Controller
         $yearLevel = $request->input('year_level');
         $section = $request->input('section');
         // Get filter parameters from the request
-        $course = $request->input('course');
-        $yearLevel = $request->input('year_level');
-        $section = $request->input('section');
 
         $non_submitted = DB::table('class_list')
             ->select('id_no', 'program', 'section', 'year_level', 'stud_firstname', 'stud_lastname', 'stud_middlename')
@@ -88,7 +85,7 @@ class ReportController extends Controller
         $section = $request->input('section');
     
         $lists = DB::table('class_list')
-            ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename', 'program', 'section', 'year_level')
             ->selectRaw('COUNT(subject) as total_subjects')
             ->leftJoin('answers', function ($join) {
                 $join->on('class_list.cl_id', '=', 'answers.cl_id');
@@ -110,7 +107,7 @@ class ReportController extends Controller
             $lists->where('section', $section);
         }
     
-        $lists->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+        $lists->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename', 'program', 'section', 'year_level')
             ->havingRaw('total_subjects = answered_subjects');
     
         $lists = $lists->get();
@@ -595,7 +592,7 @@ class ReportController extends Controller
         return view('components.report_per_yr.trans_detail', ['details' => $details, 'evaluation' => $evaluation, 'faculty' => $faculty, 'sub' => $sub, 'program' => $program, 'sy' => $sy, 'sem' => $sem], compact('datas', 'comments'));
     }
 
-    public function student_list($sy, $sem)
+    public function student_list(Request $request, $sy, $sem)
     {
         $school_yr = Evaluation::where('school_year', $sy)->first();
         $semester = Evaluation::where('semester', $sem)->first();
@@ -603,54 +600,122 @@ class ReportController extends Controller
         if (!$school_yr || !$semester) {
         }
 
+        $courses = DB::table('class_list')->distinct()->pluck('program');
+
+        // Get filter parameters from the request
+        $course = $request->input('course');
+
         $students = ClassList::join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
             ->select('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_middlename', 'class_list.stud_lastname', 'class_list.email_add', 'class_list.program')
             ->whereIn('evaluation.school_year', $school_yr)
-            ->whereIn('evaluation.semester', $semester)
-            ->groupBy('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_middlename', 'class_list.stud_lastname', 'class_list.email_add', 'class_list.program')
-            ->orderBy('class_list.stud_lastname', 'ASC')
-            ->get();
+            ->whereIn('evaluation.semester', $semester);
+        
+        if ($course) {
+            $students->where('program', $course);
+        }
+    
+        $students->groupBy('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_middlename', 'class_list.stud_lastname', 'class_list.email_add', 'class_list.program')
+            ->orderBy('class_list.stud_lastname', 'ASC');
+        
+        $students = $students->get();
+        
 
-        return view('components.report_per_yr.student_list', compact('students'));
+        return view('components.report_per_yr.student_list', compact('students', 'sy', 'sem','courses'));
     }
 
-    public function lists($sy, $sem)
+    public function lists(Request $request, $sy, $sem)
     {
 
+        $courses = DB::table('class_list')->distinct()->pluck('program');
+        $yearLevels = DB::table('class_list')->distinct()->pluck('year_level');
+        $sections = DB::table('class_list')->distinct()->pluck('section');
+
+        // Get filter parameters from the request
+        $course = $request->input('course');
+        $yearLevel = $request->input('year_level');
+        $section = $request->input('section');
+        // Get filter parameters from the request
+
         $non_submitted = DB::table('class_list')
-            ->select('id_no', 'program', 'section', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->select('id_no', 'program', 'section', 'year_level', 'stud_firstname', 'stud_lastname', 'stud_middlename')
             ->selectRaw("GROUP_CONCAT(DISTINCT subject) as subjects_with_no_answer")
             ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
             ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
             ->leftJoin('answers', 'class_list.cl_id', '=', 'answers.cl_id')
-            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
+            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
             ->where('evaluation.school_year', $sy)
-            ->where('evaluation.semester', $sem)
-            ->orderBy('stud_lastname')
-            ->groupBy('id_no', 'program', 'section', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+            ->where('evaluation.semester', $sem);
+
+        // Apply filters if provided
+        if ($course) {
+            $non_submitted->where('program', $course);
+        }
+
+        if ($yearLevel) {
+            $non_submitted->where('year_level', $yearLevel);
+        }
+
+        if ($section) {
+            $non_submitted->where('section', $section);
+        }
+
+        $non_submitted->orderBy('stud_lastname')
+            ->groupBy('id_no', 'program', 'section', 'year_level', 'stud_firstname', 'stud_lastname', 'stud_middlename')
             ->havingRaw('total_subjects > answered_subjects OR answered_subjects IS NULL')
             ->whereNotExists(function ($query) {
                 $query->select(DB::raw(1))
                     ->from('answers')
                     ->whereRaw('answers.cl_id = class_list.cl_id');
-            })
-            ->get();
+            });
 
-        $lists = DB::table('class_list')
-            ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
-            ->selectRaw('COUNT(subject) as total_subjects')
-            ->leftJoin('answers', function ($join) {
-                $join->on('class_list.cl_id', '=', 'answers.cl_id');
-            })
-            ->selectRaw('COUNT(answers.question_id) as answered_subjects')
-            ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-            ->where('evaluation.school_year', $sy)
-            ->where('evaluation.semester', $sem)
-            ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
-            ->havingRaw('total_subjects = answered_subjects')
-            ->get();
+        $non_submitted = $non_submitted->get();
 
-        return view('components.report_per_yr.sub_non_list', compact('non_submitted', 'lists'));
+        return view('components.report_per_yr.sub_non_list', compact('non_submitted', 'courses', 'yearLevels', 'sections'));
+    }
+
+
+    public function sublists(Request $request, $sy, $sem)
+    {
+
+       // Fetch distinct values for course, year level, and section
+       $courses = DB::table('class_list')->distinct()->pluck('program');
+       $yearLevels = DB::table('class_list')->distinct()->pluck('year_level');
+       $sections = DB::table('class_list')->distinct()->pluck('section');
+   
+       // Get filter parameters from the request
+       $course = $request->input('course');
+       $yearLevel = $request->input('year_level');
+       $section = $request->input('section');
+   
+       $lists = DB::table('class_list')
+           ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename', 'program', 'section', 'year_level')
+           ->selectRaw('COUNT(subject) as total_subjects')
+           ->leftJoin('answers', function ($join) {
+               $join->on('class_list.cl_id', '=', 'answers.cl_id');
+           })
+           ->selectRaw('COUNT(answers.question_id) as answered_subjects')
+           ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+           ->where('evaluation.status', 1);
+   
+       // Apply filters if provided
+       if ($course) {
+           $lists->where('program', $course);
+       }
+   
+       if ($yearLevel) {
+           $lists->where('year_level', $yearLevel);
+       }
+   
+       if ($section) {
+           $lists->where('section', $section);
+       }
+   
+       $lists->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename', 'program', 'section', 'year_level')
+           ->havingRaw('total_subjects = answered_subjects');
+   
+       $lists = $lists->get();
+
+        return view('components.report_per_yr.sub_list', compact('lists', 'courses', 'yearLevels', 'sections'));
     }
 
     

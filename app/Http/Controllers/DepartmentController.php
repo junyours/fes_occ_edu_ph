@@ -435,7 +435,7 @@ class DepartmentController extends Controller
         ->orderBy('class_list.faculty', 'ASC')
         ->get();
 
-        return view('department_dash.report.faculty_list', compact('detail', 'user'));
+        return view('department_dash.report.faculty_list', compact('detail', 'user', 'sy', 'sem'));
     }
 
     public function subject_load($faculty, $program, $sy, $sem)
@@ -461,7 +461,7 @@ class DepartmentController extends Controller
             ->groupBy('class_list.subject', 'class_list.program')
             ->get();
 
-        return view('department_dash.report.subject_load', ['faculty' => $faculty, 'program' => $program, 'subjects' => $subjects,  'meanPerSub' => $meanPerSub]);
+        return view('department_dash.report.subject_load', ['faculty' => $faculty, 'program' => $program, 'subjects' => $subjects,  'meanPerSub' => $meanPerSub], compact('sy', 'sem'));
     }
 
 

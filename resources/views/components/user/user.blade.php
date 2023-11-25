@@ -45,7 +45,8 @@
                             <tr data-department-id="{{ $user->id }}">
                                 <td scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $loop->iteration }}</td>
                                 <td class="text-center text-secondary text-s font-weight-bold">{{ $user->id_number }}</td>
-                                <td class="text-center text-secondary text-s font-weight-bold">{{ $user->stud_lastname }}, {{ $user->stud_firstname }}</td>
+                                <td class="text-center text-uppercase text-secondary text-s font-weight-bold">{{ $user->stud_lastname }} {{ $user->stud_firstname }}
+                                {{ $user->dh_lastname }} {{ $user->dh_firstname }}</td>
                                 <td class="text-center text-secondary text-s font-weight-bold">{{ $user->user_type }}</td>
                                 <td class="text-center text-secondary text-s font-weight-bold">
                                     <button type="button" class="btn btn-sm btn-rounded btn-outline-warning edit-user" data-toggle="modal" data-target="#editModal" data-user-id="{{ $user->id }}" data-id-number="{{ $user->id_number }}" data-user-type="{{ $user->user_type }}" title="Edit">

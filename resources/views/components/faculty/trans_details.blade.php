@@ -79,7 +79,8 @@
                 @endforeach
                 <div class="comment" style="margin-top: 20px; font-weight: bold; margin-left: -90px;">
                     @if ($comments->where('cl_id', $datas->where('question_id', $question->question_id)->first()->cl_id)->first())
-                        <p>Comment: {{ $comments->where('cl_id', $datas->where('question_id', $question->question_id)->first()->cl_id)->first()->comment }}</p>
+                        <p>Strength Characteristics: {{ $comments->where('cl_id', $datas->where('question_id', $question->question_id)->first()->cl_id)->first()->strength }}</p>
+                        <p>Weakness Characteristics: {{ $comments->where('cl_id', $datas->where('question_id', $question->question_id)->first()->cl_id)->first()->weak }}</p>
                     @endif
                 </div>
             </div>

@@ -218,12 +218,6 @@
 
 
 @section('scripts')
-<!-- Include SweetAlert CSS and JS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.20/dist/sweetalert2.min.css">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.0.20/dist/sweetalert2.all.min.js"></script>
-<!-- DataTables Script -->
-<!-- Include DataTables JavaScript -->
-<!-- jQuery -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -248,7 +242,7 @@ document.addEventListener("DOMContentLoaded", function() {
     const categoryInput = document.getElementById("criteria");
 
     addItemBtn.addEventListener("click", function(event) {
-        event.preventDefault(); // Prevent the default form submission
+        event.preventDefault(); 
         const criteria = categoryInput.value.trim();
         // Show the loading spinner
         $('#addItemBtn .spinner-border').show();

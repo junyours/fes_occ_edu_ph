@@ -386,15 +386,16 @@
                                 <h6>Strength Characteristics</h6>
                             </div>
                             <div class="chart-analysis">
-                                <div class="mean-table">
+                                <ul class="mean-list">
                                     @foreach($responses as $strength)
-                                        <span class="text-left" style="font-weight: bold;">{{ $strength->strength }}</span>
+                                        <li class="text-left" style="font-weight: bold;">{{ $strength->strength }}</li>
                                     @endforeach
-                                </div>
+                                </ul>
                             </div>
                         </div>
                     </div>
                 </div>
+
                 <div class="col-md-6" id="col-md-6">
                     <div class="box" style="margin-top: 20px;" id="weak">
                         <div class="comment card-body px-0 pt-0 pb-2">
@@ -402,11 +403,11 @@
                                 <h6>Weakness Characteristics</h6>
                             </div>
                             <div class="chart-analysis">
-                                <div class="mean-table">
+                                <ul class="mean-list">
                                     @foreach($responses as $weak)
-                                        <span class="text-left" style="font-weight: bold;">{{ $weak->weak }}</span>
+                                        <li class="text-left" style="font-weight: bold;">{{ $weak->weak }}</li>
                                     @endforeach
-                                </div>
+                                </ul>
                             </div>
                         </div>
                     </div>

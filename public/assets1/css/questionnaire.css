@@ -470,6 +470,10 @@ span {
         margin-top: 10px;
     }
 
+    .comment-section #comment-weak{
+        margin-right: 50px;
+    }
+
     .gif-header img{
         width: 100%;
     }

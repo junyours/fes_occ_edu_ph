@@ -6,20 +6,20 @@
 <link rel="stylesheet" href="{{ asset('assets1/css/questionnaire.css') }}">
 
 
+<div class="container-fluid py-4">
+
 @if(session('success'))
     <div class="alert alert-success" id="success-alert">
         {{ session('success') }}
     </div>
 @endif
 
-<!-- Show error message --> 
 @if(session('error'))
     <div class="alert alert-danger" id="error-alert">
         {{ session('error') }}
     </div>
 @endif
 
-<div class="container-fluid py-4">
     <div class="col-12" style="margin-top: 10px;">
         <div class="card mb-4" style="padding: 15px;">
             <div class="txt-title" style="text-align: center; font-weight: bold; font-size: 20px;">Student's Assessment of Faculty Teaching Performance</div>
@@ -103,8 +103,8 @@
                     @endforeach
                     <h6>Leave some comment here. (NOTE: As much as possible use English)</h6>
                     <div class="comment-section d-flex justify-content-space-between">
-                        <textarea name="strength" id="comment-strength" cols="70" rows="2" placeholder="Input Strength Characteristics..." required></textarea>
-                        <textarea name="weak" id="comment-weak" cols="70" rows="2" style="margin-left:20px;" placeholder="Input Weakness Characteristics..." required></textarea>
+                        <textarea name="strength" id="comment-strength" cols="70" rows="2" style="margin-right: 10px;" placeholder="Input Strength Characteristics..." required></textarea>
+                        <textarea name="weak" id="comment-weak" cols="70" rows="2" placeholder="Input Weakness Characteristics..." required></textarea>
                         <!-- <p style="margin-left: -0px;">Translation: <strong id="translated-comment"></strong></p> -->
                     </div>
                 </div>
@@ -129,28 +129,24 @@
 <script>
     setTimeout(function() {
         $("#success-alert").fadeOut("slow");
-    }, 1000);
+    }, 3000);
 
     setTimeout(function() {
         $("#error-alert").fadeOut("slow");
-    }, 1000);
+    }, 3000);
 </script>
 
 <script>
     $(document).ready(function() {
         var delayTimer;
 
-        // Attach an event listener to the textarea for input changes
         $('#comment-strength').on('input', function() {
-            // Clear the previous timer
             clearTimeout(delayTimer);
 
-            // Set a new timer to wait for 1 second (adjust as needed)
             delayTimer = setTimeout(function() {
                 // Get the comment from the textarea
                 var comment = $('#comment-strength').val();
 
-                // Make an AJAX request to your Laravel route for translation
                 $.ajax({
                     type: 'POST',
                     url: '/translate-comment',
@@ -166,24 +162,21 @@
                         console.error('Error translating comment:', error);
                     }
                 });
-            }, 1000); // Adjust the delay time (in milliseconds) as needed
+            }, 1000);
         });
     });
 
     $(document).ready(function() {
         var delayTimer;
 
-        // Attach an event listener to the textarea for input changes
         $('#comment-weak').on('input', function() {
             // Clear the previous timer
             clearTimeout(delayTimer);
 
-            // Set a new timer to wait for 1 second (adjust as needed)
             delayTimer = setTimeout(function() {
                 // Get the comment from the textarea
                 var comment = $('#comment-weak').val();
 
-                // Make an AJAX request to your Laravel route for translation
                 $.ajax({
                     type: 'POST',
                     url: '/translate-comment',
@@ -199,7 +192,7 @@
                         console.error('Error translating comment:', error);
                     }
                 });
-            }, 1000); // Adjust the delay time (in milliseconds) as needed
+            }, 1000);
         });
     });
 </script>

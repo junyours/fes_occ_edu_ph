@@ -6,11 +6,27 @@
 
 
 <div class="container-fluid py-4">
+<form action="{{ route('student_list', ['sy' => $sy, 'sem' => $sem]) }}" method="GET" class="my-3">
+    <div class="row align-items-center">
+        <div class="col-md-3" style="margin-left: 20px;">
+            <select name="course" id="course" class="form-control">
+                <option value="">Select Course</option>
+                @foreach($courses as $courseOption)
+                    <option value="{{ $courseOption }}" {{ isset($course) && $course == $courseOption ? 'selected' : '' }}>{{ $courseOption }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary" style="margin-top: 2px; margin-left: 0px;">Filter</button>
+        </div>
+    </div>
+</form>
 
 <div class="col-12" style="margin-top: 10px;">
     <div class="card mb-4" style="padding: 15px;">
         <div class="card-header pb-0" style="margin-bottom: 20px;">
             <h6>Student List</h6> 
+            <h6>SY: {{ $sy }} - {{ $sem }} Semester</h6>
 </div>
     <div class="card-body px-0 pt-0 pb-2">
         <div class="table-responsive p-0">

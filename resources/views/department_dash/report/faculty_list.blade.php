@@ -7,7 +7,7 @@
 <div class="container-fluid py-4">
     <div class="card">
             <div class="card-body">
-              <h5 class="card-title">Faculty List</h5>
+              <h5 class="card-title">Faculty List (SY: {{ $sy }} - {{ $sem }} Semester)</h5>
               <table class="table table-hover" id="table" style="width: 100%">
                 <thead>
                   <tr>

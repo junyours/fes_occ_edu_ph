@@ -6,12 +6,27 @@
 
 
 <div class="container-fluid py-4">
-
-<div class="col-12" style="margin-bottom: 10px;">
-    <div class="search-bar">
-        <input type="search" class="form-control" placeholder="Find student here" name="search" style="width: 30%; border-radius: 20px;">
+<form action="{{ route('students.index') }}" method="GET" class="my-3">
+    <div class="row align-items-center">
+        <div class="col-md-3" style="margin-left: 20px;">
+            <select name="course" id="course" class="form-control">
+                <option value="">Select Course</option>
+                @foreach($courses as $courseOption)
+                    <option value="{{ $courseOption }}" {{ isset($course) && $course == $courseOption ? 'selected' : '' }}>{{ $courseOption }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-outline-primary" style="margin-top: 2px; margin-left: 0px;">Filter</button>
+        </div>
+        <div class="col-md-4" style="margin-left: 250px;">
+            <div class="search-bar">
+                <input type="search" class="form-control" placeholder="Find student here" name="search" style="width: 100%; border-radius: 20px;">
+            </div>
+        </div>
     </div>
-</div>
+</form>
+
 
 <div class="col-12" style="margin-top: 10px;">
     <div class="card mb-4" style="padding: 15px;">
@@ -49,9 +64,6 @@
                         @endforeach
                     </tbody>
                 </table>
-                <div class="d-flex justify-content-center">
-                    {{ $students->links('components.default') }}
-                </div>
             </div>
         </div>
         </div>

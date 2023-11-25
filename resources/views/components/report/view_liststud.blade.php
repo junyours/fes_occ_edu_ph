@@ -59,6 +59,9 @@
                         <th class="text-center text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
                         <th class="text-center text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">ID Number</th>
                         <th class="text-center text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Student Name</th>
+                        <th class="text-center text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Course</th>
+                        <th class="text-center text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Year Level</th>
+                        <th class="text-center text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">Section</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -67,6 +70,9 @@
                             <td scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $loop->iteration }}</td>
                             <td scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $list->id_no }}</td>
                             <td class="text-center text-secondary text-s font-weight-bold">{{ $list->stud_lastname }}, {{ $list->stud_firstname }} {{ $list->stud_middlename }}</td>
+                            <td scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $list->program }}</td>
+                            <td scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $list->year_level }}</td>
+                            <td scope="row" class="text-center text-secondary text-s font-weight-bold">{{ $list->section }}</td>
                         </tr>
                         @endforeach
                     </tbody>

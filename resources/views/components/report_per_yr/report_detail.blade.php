@@ -36,12 +36,16 @@
                 <div class="row">
                     <div class="col-sm-6">
                         <div class="card">
-                            <div class="card-header d-f;ex justify-content-space-between">
+                            <div class="card-header">
                                 <h4 class="card-title">Evaluation Entry</h4>
-                                <a href="{{ route('lists', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}">Submitted and Non-Submitted List</a>
                             </div>
                             <div class="card-body">
                                 <canvas id="pieChart"></canvas>
+                            </div>
+                            <hr>
+                            <div style="margin-left: 20px; margin-bottom: 10px;">
+                                <h6><a href="{{ route('sublists', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}">Submitted List</a></h6>
+                                <h6><a href="{{ route('lists', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}">Non-Submitted List</a></h6>
                             </div>
                         </div>
                     </div>
@@ -125,30 +129,33 @@
 </script>
 
 <script>
-    var totalSubmitted = {{ $totalSubmitted }};
-    var totalNonSubmitted = {{ $totalnonSubmitted }};
-
     var ctx = document.getElementById('pieChart').getContext('2d');
-    var pieChart = new Chart(ctx, {
-        type: 'pie', // Change this to 'pie'
-        data: {
-            labels: ['Total Submitted', 'Total Non-Submitted'],
-            datasets: [{
-                data: [totalSubmitted, totalNonSubmitted],
-                backgroundColor: [
-                    'rgba(75, 192, 192, 0.5)',
-                    'rgba(255, 99, 132, 0.5)',
-                ],
-                borderColor: [
-                    'rgba(75, 192, 192, 1)',
-                    'rgba(255, 99, 132, 1)',
-                ],
-                borderWidth: 1
-            }]
-        },
-        options: {
-            // Additional options for the pie chart, if needed
+
+    var data = {
+        datasets: [{
+            data: [{{ $totalSubmitted }}, {{ $totalnonSubmitted }}],
+            backgroundColor: ['green', 'red'],
+        }],
+        labels: ['Submitted', 'Not Submitted']
+    };
+
+    var options = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    color: 'green'
+                }
+            },
         }
+    };
+
+    var pieChart = new Chart(ctx, {
+        type: 'pie',
+        data: data,
+        options: options
     });
 </script>
 

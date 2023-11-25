@@ -81,6 +81,9 @@
 </div>
 </div>
 </div>
+<div class="d-flex justify-content-center">
+                    {{ $students->links('components.default') }}
+                </div>
 
 
 @endsection

@@ -68,10 +68,10 @@
                                         @foreach($meanPerSub as $subject)
                                             <tr>
                                                 <td class="table-info" style="font-weight: bold;">{{ $subject->subject }}</td>
-                                                <td class="text-center" style="font-weight: bold; color: red;">
+                                                <td class="text-center" style="font-weight: bold; color: green;">
                                                     {{ number_format($subject->Mean, 2) }}
                                                 </td>
-                                                <td class="text-center" style="font-weight: bold; color: red;">
+                                                <td class="text-center" style="font-weight: bold; color: green;">
                                                 @if ($subject->Mean >= 4.21 && $subject->Mean <= 5.00)
                                                     This subject is excelling brilliantly!
                                                 @elseif ($subject->Mean >= 3.41 && $subject->Mean <= 4.20)

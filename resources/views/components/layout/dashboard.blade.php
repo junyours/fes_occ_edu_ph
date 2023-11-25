@@ -150,7 +150,7 @@
     new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: faculties,
+            labels: faculties.map((faculty, index) => faculty + ': ' + means[index].toFixed(2)),
             datasets: [{
                 label: 'Total Average',
                 data: means,
@@ -164,10 +164,11 @@
                 y: {
                     beginAtZero: true
                 }
-            }
+            },
         }
     });
 </script>
+
 
 
 <script>
@@ -212,8 +213,7 @@
     var data = {
         datasets: [{
             data: [{{ $totalSubmitted }}, {{ $totalnonSubmitted }}],
-            backgroundColor: ['rgba(75, 192, 192, 0.2)',
-                        'rgba(255, 99, 132, 0.2)'],
+            backgroundColor: ['green', 'red'],
         }],
         labels: ['Submitted', 'Not Submitted']
     };
@@ -221,6 +221,14 @@
     var options = {
         responsive: true,
         maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    color: 'green'
+                }
+            },
+        }
     };
 
     var pieChart = new Chart(ctx, {
@@ -229,5 +237,6 @@
         options: options
     });
 </script>
+
 
 @endsection

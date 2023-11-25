@@ -380,38 +380,39 @@
             </div>
             </div>
             <div class="row" id="row">
-            <div class="col-md-6" id="col-md-6">
-                <div class="box" style="margin-top: 20px;" id="strength">
-                    <div class="comment card-body px-0 pt-0 pb-2">
-                        <div class="card-header" style="margin-bottom: 10px;">
-                            <h6>Strength Characteristics</h6>
-                        </div>
-                        <div class="chart-analysis">
-                            <div class="mean-table">
-                                @foreach($responses as $strength)
-                                    <span class="text-left" style="font-weight: bold;">{{ $strength->strength }}</span>
-                                @endforeach
+                <div class="col-md-6" id="col-md-6">
+                    <div class="box" style="margin-top: 20px;" id="strength">
+                        <div class="comment card-body px-0 pt-0 pb-2">
+                            <div class="card-header" style="margin-bottom: 10px;">
+                                <h6>Strength Characteristics</h6>
+                            </div>
+                            <div class="chart-analysis">
+                                <ul class="mean-list">
+                                    @foreach($responses as $strength)
+                                        <li class="text-left" style="font-weight: bold;">{{ $strength->strength }}</li>
+                                    @endforeach
+                                </ul>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-6" id="col-md-6">
-                <div class="box" style="margin-top: 20px;" id="weak">
-                    <div class="comment card-body px-0 pt-0 pb-2">
-                        <div class="card-header" style="margin-bottom: 10px;">
-                            <h6>Weakness Characteristics</h6>
-                        </div>
-                        <div class="chart-analysis">
-                            <div class="mean-table">
-                                @foreach($responses as $weak)
-                                    <span class="text-left" style="font-weight: bold;">{{ $weak->weak }}</span>
-                                @endforeach
+
+                <div class="col-md-6" id="col-md-6">
+                    <div class="box" style="margin-top: 20px;" id="weak">
+                        <div class="comment card-body px-0 pt-0 pb-2">
+                            <div class="card-header" style="margin-bottom: 10px;">
+                                <h6>Weakness Characteristics</h6>
+                            </div>
+                            <div class="chart-analysis">
+                                <ul class="mean-list">
+                                    @foreach($responses as $weak)
+                                        <li class="text-left" style="font-weight: bold;">{{ $weak->weak }}</li>
+                                    @endforeach
+                                </ul>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
             </div>
         </div>
     </div>
@@ -513,12 +514,20 @@ var sectionMeanChart = new Chart(ctxBar, {
 
         // Create the chart
         var chart = new Chart(ctx, {
-            type: 'bar',
+            type: 'bubble', // Change the chart type to 'bubble'
             data: {
-                labels: [positiveCount, negativeCount],
+                labels: ['Positive', 'Negative'],
                 datasets: [{
                     label: 'Sentiment Counts',
-                    data: [positiveCount, negativeCount],
+                    data: [{
+                        x: 0.1, // X-coordinate for 'Positive'
+                        y: positiveCount, // Y-coordinate for 'Positive'
+                        r: 20 // Radius for 'Positive'
+                    }, {
+                        x: 0.9, // X-coordinate for 'Negative'
+                        y: negativeCount, // Y-coordinate for 'Negative'
+                        r: 20 // Radius for 'Negative'
+                    }],
                     backgroundColor: [
                         'rgba(75, 192, 192, 0.2)', // Positive color
                         'rgba(255, 99, 132, 0.2)', // Negative color
@@ -531,8 +540,11 @@ var sectionMeanChart = new Chart(ctxBar, {
                 }]
             },
             options: {
-                indexAxis: 'y',
                 scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 1 // Adjust the maximum value on the x-axis as needed
+                    },
                     y: {
                         beginAtZero: true
                     }
@@ -541,6 +553,7 @@ var sectionMeanChart = new Chart(ctxBar, {
         });
     });
 </script>
+
 
 <script>
 function printPage() {
@@ -558,15 +571,14 @@ function printPage() {
         printWindow.document.write('<html><head><link rel="stylesheet" type="text/css" href="{{ asset("assets/css/print_result.css") }}" media="print"><title>Summary Report</title></head><body>' + printContent.innerHTML + '</body></html>');
         printWindow.document.close();
 
-        // Wait for the content to be fully loaded before printing
+        // loaded before printing
         printWindow.onload = function () {
-            // Give some time for the content to load
+            //content to load
             setTimeout(function () {
                 printWindow.print();
                 printWindow.onafterprint = function () {
                     printWindow.close();
                     
-                    // Show graphs after printing (optional)
                     document.querySelectorAll('.chart-container').forEach(function(element) {
                         element.style.display = 'block';
                     });
