@@ -178,86 +178,84 @@ class EvaluationController extends Controller
 
 
         public function classList(Request $request)
-    {
-        $file = $request->file('file');
-        
-        // Check if a file was uploaded
-        if ($file) {
-            $extension = $file->getClientOriginalExtension();
+        {
+            $file = $request->file('file');
+            
+            // Check if a file was uploaded
+            if ($file) {
+                $extension = $file->getClientOriginalExtension();
 
-            // Check if the uploaded file has an allowed extension
-            if ($extension == 'xlsx' || $extension == 'xls') {
-                $filename = $file->getClientOriginalName();
-                $evaluationId = $request->input('evaluation_id');
-                
-                $original = Filename::create(['evaluation_id' => $evaluationId, 'filename' => $filename]);
-                $duplicateRows = [];
-                
-                $spreadsheet = IOFactory::load($file);
-                $worksheet = $spreadsheet->getActiveSheet();
-                $data = $worksheet->toArray();
-                
-                foreach ($data as $row) {
-                    // skip
-                    if ($row[0] == 'Program') {
-                        continue;
+                // Check if the uploaded file has an allowed extension
+                if ($extension == 'xlsx' || $extension == 'xls') {
+                    $filename = $file->getClientOriginalName();
+                    $evaluationId = $request->input('evaluation_id');
+                    
+                    $original = Filename::create(['evaluation_id' => $evaluationId, 'filename' => $filename]);
+                    $duplicateRows = [];
+                    
+                    $spreadsheet = IOFactory::load($file);
+                    $worksheet = $spreadsheet->getActiveSheet();
+                    $data = $worksheet->toArray();
+                    
+                    foreach ($data as $row) {
+                        // skip
+                        if ($row[0] == 'Program') {
+                            continue;
+                        }
+
+                        // Check if the data already exists in the database
+                        $existingRecord = ClassList::where([
+                            'evaluation_id' => $evaluationId,
+                            'program' => $row[0],
+                            'year_level' => $row[1],
+                            'section' => $row[2],
+                            'faculty' => $row[3],
+                            'subject' => $row[4],
+                            'id_no' => $row[5],
+                            'stud_lastname' => $row[6],
+                            'stud_firstname' => $row[7],
+                            'stud_middlename' => $row[8],
+                            'gender' => $row[9],
+                            'contact_no' => $row[10],
+                            'email_add' => $row[11],
+                        ])->first();
+
+                        if (!$existingRecord) {
+                                ClassList::create([
+                                    'evaluation_id' => $evaluationId,
+                                    'program' => $row[0],
+                                    'year_level' => $row[1],
+                                    'section' => $row[2],
+                                    'faculty' => $row[3],
+                                    'subject' => $row[4],
+                                    'id_no' => $row[5],
+                                    'stud_lastname' => $row[6],
+                                    'stud_firstname' => $row[7],
+                                    'stud_middlename' => $row[8],
+                                    'gender' => $row[9],
+                                    'contact_no' => $row[10],
+                                    'email_add' => $row[11],
+                                ]);
+                                
+                        } else {
+                            $duplicateRows[] = $row;
+                        }
                     }
-
-                    // Check if the data already exists in the database
-                    $existingRecord = ClassList::where([
-                        'evaluation_id' => $evaluationId,
-                        'program' => $row[0],
-                        'year_level' => $row[1],
-                        'section' => $row[2],
-                        'faculty' => $row[3],
-                        'subject' => $row[4],
-                        'id_no' => $row[5],
-                        'stud_lastname' => $row[6],
-                        'stud_firstname' => $row[7],
-                        'stud_middlename' => $row[8],
-                        'gender' => $row[9],
-                        'contact_no' => $row[10],
-                        'email_add' => $row[11],
-                    ])->first();
-
-                    if (!$existingRecord) {
-                            ClassList::create([
-                                'evaluation_id' => $evaluationId,
-                                'program' => $row[0],
-                                'year_level' => $row[1],
-                                'section' => $row[2],
-                                'faculty' => $row[3],
-                                'subject' => $row[4],
-                                'id_no' => $row[5],
-                                'stud_lastname' => $row[6],
-                                'stud_firstname' => $row[7],
-                                'stud_middlename' => $row[8],
-                                'gender' => $row[9],
-                                'contact_no' => $row[10],
-                                'email_add' => $row[11],
-                            ]);
-    
-        
-                            
-                    } else {
-                        $duplicateRows[] = $row;
+                    
+                    if (!empty($duplicateRows)) {
+                        return redirect()->back()
+                            ->with('error', 'Data duplication, but some were stored, which were not duplicates.')
+                            ->with('duplicateRows', $duplicateRows);
                     }
+                    
+                    return redirect()->back()->with('success', 'Excel file uploaded and processed successfully.');
+                } else {
+                    return redirect()->back()->with('error', 'Please upload a valid Excel file.');
                 }
-                
-                if (!empty($duplicateRows)) {
-                    return redirect()->back()
-                        ->with('error', 'Data duplication, but some were stored, which were not duplicates.')
-                        ->with('duplicateRows', $duplicateRows);
-                }
-                
-                return redirect()->back()->with('success', 'Excel file uploaded and processed successfully.');
             } else {
-                return redirect()->back()->with('error', 'Please upload a valid Excel file.');
+                return redirect()->back()->with('error', 'No file uploaded.');
             }
-        } else {
-            return redirect()->back()->with('error', 'No file uploaded.');
         }
-    }
 
 
     //     public function updateStatus(Request $request, $evaluation)

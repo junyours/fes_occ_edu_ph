@@ -37,18 +37,24 @@ class EvalQuestController extends Controller
 }
 
 public function store(Request $request)
-    {
-        $evaluationId = $request->input('evaluation');
-        $usedQuestionnaireId = $request->input('school_year');
+{
+    $evaluationId = $request->input('evaluation');
+    $usedQuestionnaireId = $request->input('school_year');
 
-        // Retrieve the selected Evaluation data
-        $selectedEvaluation = Evaluation::find($evaluationId);
+    // Retrieve the selected Evaluation data
+    $selectedEvaluation = Evaluation::find($evaluationId);
 
-        // Retrieve all related Used Questionnaire data based on the selected school_year
-        $usedQuestionnaires = QuestList::where('evaluation_id', $usedQuestionnaireId)->get();
+    // Retrieve all related Used Questionnaire data based on the selected school_year
+    $usedQuestionnaires = QuestList::where('evaluation_id', $usedQuestionnaireId)->get();
 
-        if ($selectedEvaluation && $usedQuestionnaires->isNotEmpty()) {
-            foreach ($usedQuestionnaires as $usedQuestionnaire) {
+    if ($selectedEvaluation && $usedQuestionnaires->isNotEmpty()) {
+        foreach ($usedQuestionnaires as $usedQuestionnaire) {
+            // Check if the questionnaire already exists for the selected evaluation
+            $existingQuestionnaire = QuestList::where('evaluation_id', $evaluationId)
+                ->where('question_id', $usedQuestionnaire->question_id)
+                ->first();
+
+            if (!$existingQuestionnaire) {
                 // Create a new EvalQuestion instance for each questionnaire
                 $newQuestionnaire = new QuestList();
 
@@ -63,16 +69,21 @@ public function store(Request $request)
 
                 // Save the new questionnaire
                 $newQuestionnaire->save();
+            } else {
+                // Return with an error message for duplicate questionnaires
+                return redirect()->back()->with('error', 'This questionnaire is already added for this evaluation.');
             }
-
-            // Redirect or return a response as needed
-            // For example:
-            return redirect()->back()->with('success', 'New questionnaires created successfully!');
         }
 
-        // Handle the case where the selections were invalid or data not found
-        return redirect()->back()->with('error', 'Invalid selections or data not found!');
+        // Redirect or return a response as needed
+        // For example:
+        return redirect()->back()->with('success', 'New questionnaires created successfully!');
     }
+
+    // Handle the case where the selections were invalid or data not found
+    return redirect()->back()->with('error', 'Invalid selections or data not found!');
+}
+
 }
 
  // $evalquest = DB::table('answers')

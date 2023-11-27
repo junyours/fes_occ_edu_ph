@@ -47,29 +47,30 @@ class AddEvalController extends Controller
             'questions.*' => 'exists:questions,question_id',
             'evaluation' => 'required|exists:evaluation,evaluation_id',
         ]);
-    
+
         $evalId = $validatedData['evaluation'];
-    
+
         $evaluation = Evaluation::find($evalId);
-    
+
         if (!$evaluation) {
             return redirect('/add')->with('error', 'Selected evaluation does not exist.');
         }
-    
+
         $schoolYear = $evaluation->school_year;
         $semester = $evaluation->semester;
-    
+
         foreach ($validatedData['questions'] as $selectedQuestionId) {
             $selectedQuestion = Questionnaire::find($selectedQuestionId);
-    
+
             if (!$selectedQuestion) {
                 return redirect('/add')->with('error', 'Selected question does not exist.');
             }
-    
+
+            // Check if the question already exists in QuestList for the given evaluation
             $existingQuestion = QuestList::where('evaluation_id', $evalId)
                 ->where('question_id', $selectedQuestion->question_id)
                 ->first();
-    
+
             if (!$existingQuestion) {
                 $questList = new QuestList();
                 $questList->evaluation_id = $evalId;
@@ -80,12 +81,15 @@ class AddEvalController extends Controller
                 $questList->school_year = $schoolYear;
                 $questList->semester = $semester;
                 $questList->save();
+            } else {
+                return redirect('/add')->with('error', 'This question is already added for this evaluation.');
             }
         }
-    
+
         return redirect('/add')->with('success', 'Evaluation Questionnaire added successfully!');
     }
-    
+
+        
 
         public function update(Request $request, $evaluationId)
         {

@@ -9,19 +9,28 @@ use Illuminate\Http\Request;
 class CategoryController extends Controller
 {
     public function store(Request $request)
-    {
-        // Validate the incoming request data
-        $validatedData = $request->validate([
-            'criteria' => 'required|string|max:255',
-        ]);
+{
+    // Validate the incoming request data
+    $validatedData = $request->validate([
+        'criteria' => 'required|string|max:255',
+    ]);
 
-        // Create a new Category instance
-        $criteria = new Category();
-        $criteria->criteria = $validatedData['criteria'];
-        $criteria->save();
+    // Check if the criteria already exists
+    $existingCriteria = Category::where('criteria', $validatedData['criteria'])->first();
 
-        return redirect()->back()->with('success', 'Criteria added successfully!');
+    if ($existingCriteria) {
+        // Return with an error message for duplicate criteria
+        return redirect()->back()->with('error', 'Criteria "' . $validatedData['criteria'] . '" already exists.');
     }
+
+    // Create a new Category instance
+    $criteria = new Category();
+    $criteria->criteria = $validatedData['criteria'];
+    $criteria->save();
+
+    return redirect()->back()->with('success', 'Criteria added successfully!');
+}
+
 
     public function index()
     {

@@ -394,6 +394,8 @@ $('#view').on('show.bs.modal', function (event) {
             console.error('Error fetching questions.');
         }
     });
+
+
 // Handle form submission for publish (status)
 modal.find('#publish').submit(function (e) {
     e.preventDefault();

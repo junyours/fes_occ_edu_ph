@@ -91,12 +91,14 @@
                         </select>
                     </div>
                     <div class="mb-3">
-                    <label for="criteria" class="col-form-label">Select Questions:</label>
-                        @foreach($questions as $question)
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="questions[]" value="{{ $question->question_id }}" id="question-{{ $question->question_id }}">
-                                <label class="form-check-label" for="question-{{ $question->question_id }}">{{ $question->question }}</label>
-                            </div>
+                    @foreach($questions->groupBy('criteria_id') as $criterionId => $groupedQuestions)
+                            <label for="criteria-{{ $criterionId }}" class="col-form-label">{{ $groupedQuestions->first()->criteria->criteria }}</label>
+                            @foreach($groupedQuestions as $question)
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="questions[]" value="{{ $question->question_id }}" id="question-{{ $question->question_id }}">
+                                    <label class="form-check-label" for="question-{{ $question->question_id }}">{{ $question->question }}</label>
+                                </div>
+                            @endforeach
                         @endforeach
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" id="select-all-checkbox">
@@ -123,7 +125,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Used the published questionnaire</h5>
+                <h5 class="modal-title" id="exampleModalLabel">Used the past questionnaire</h5>
                 <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
             </div>
             <div class="modal-body">
