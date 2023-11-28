@@ -96,7 +96,12 @@ class DepartmentController extends Controller
             ->groupBy('class_list.subject', 'class_list.program')
             ->get();
 
-        return view('department_dash.evaluation.subjects', ['faculty' => $faculty, 'program' => $program, 'subjects' => $subjects,  'meanPerSub' => $meanPerSub]);
+        $sum = $meanPerSub->sum('Mean');
+        $subNum = $meanPerSub->count();
+
+        $overall = $subNum > 0 ? $sum / $subNum : 0; 
+
+        return view('department_dash.evaluation.subjects', ['faculty' => $faculty, 'program' => $program, 'subjects' => $subjects, 'meanPerSub' => $meanPerSub, 'overall' => $overall]);
     }
 
 
@@ -333,8 +338,8 @@ class DepartmentController extends Controller
             DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-            ->whereIn('evaluation.school_year', $school_yr)
-            ->whereIn('evaluation.semester', $semester)
+            ->where('evaluation.school_year', $sy)
+            ->where('evaluation.semester', $sem)
             ->where('class_list.program', $dept)
             ->groupBy('class_list.faculty')
             ->orderBy('Mean', 'asc') 
@@ -357,8 +362,8 @@ class DepartmentController extends Controller
                 $join->on('class_list.cl_id', '=', 'answers.cl_id');
             })
             ->selectRaw('COUNT(answers.question_id) as answered_subjects')
-            ->whereIn('evaluation.school_year', $school_yr)
-            ->whereIn('evaluation.semester', $semester)
+            ->where('evaluation.school_year', $sy)
+            ->where('evaluation.semester', $sem)
             ->groupBy('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_lastname', 'class_list.stud_middlename')
             ->havingRaw('total_subjects = answered_subjects')
             ->get();
@@ -375,8 +380,8 @@ class DepartmentController extends Controller
             })
             ->selectRaw('COUNT(answers.question_id) as answered_subjects')
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-            ->whereIn('evaluation.school_year', $school_yr)
-            ->whereIn('evaluation.semester', $semester)
+            ->where('evaluation.school_year', $sy)
+            ->where('evaluation.semester', $sem)
             ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
             ->havingRaw('total_subjects > answered_subjects OR answered_subjects IS NULL')
             ->get();
@@ -388,8 +393,8 @@ class DepartmentController extends Controller
         $courses = DB::table('class_list')
             ->select('class_list.program', DB::raw('COUNT(DISTINCT class_list.id_no) as student'))
             ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
-            ->whereIn('evaluation.school_year', $school_yr)
-            ->whereIn('evaluation.semester', $semester)
+            ->where('evaluation.school_year', $sy)
+            ->where('evaluation.semester', $sem)
             ->groupBy('class_list.program')
             ->get();
 
@@ -398,8 +403,8 @@ class DepartmentController extends Controller
         $faculty = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
             ->select(DB::raw('COUNT(faculty) AS totalFaculty'))
             ->where('class_list.program', $dept)
-            ->whereIn('evaluation.school_year', $school_yr)
-            ->whereIn('evaluation.semester', $semester)
+            ->where('evaluation.school_year', $sy)
+            ->where('evaluation.semester', $sem)
             ->groupBy('class_list.faculty')
             ->get();;
 
@@ -408,8 +413,8 @@ class DepartmentController extends Controller
         $student = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
             ->select(DB::raw('COUNT(id_no) AS totalStudent'))
             ->where('class_list.program', $dept)
-            ->whereIn('evaluation.school_year', $school_yr)
-            ->whereIn('evaluation.semester', $semester)
+            ->where('evaluation.school_year', $sy)
+            ->where('evaluation.semester', $sem)
             ->groupBy('class_list.id_no')
             ->get();
 
@@ -461,7 +466,12 @@ class DepartmentController extends Controller
             ->groupBy('class_list.subject', 'class_list.program')
             ->get();
 
-        return view('department_dash.report.subject_load', ['faculty' => $faculty, 'program' => $program, 'subjects' => $subjects,  'meanPerSub' => $meanPerSub], compact('sy', 'sem'));
+        $sum = $meanPerSub->sum('Mean');
+        $subNum = $meanPerSub->count();
+
+        $overall = $subNum > 0 ? $sum / $subNum : 0; 
+
+        return view('department_dash.report.subject_load', ['faculty' => $faculty, 'program' => $program, 'subjects' => $subjects,  'meanPerSub' => $meanPerSub, 'overall' => $overall], compact('sy', 'sem'));
     }
 
 

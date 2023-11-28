@@ -127,7 +127,7 @@ Route::middleware(['auth', 'role:Student'])->group(function () {
     Route::get('/eval_questionnaire/{evaluation}/{faculty}/{sub}', [StudEvalQuestController::class, 'index'])->name('eval.index');
     Route::get('/done-eval', [StudEvalQuestController::class, 'done'])->name('done');
     Route::post('/submit_evaluation', [StudEvalQuestController::class, 'submitEvaluation'])->name('submit_evaluation');
-    Route::get('/evaluation-done/{evaluation}/{faculty}/{sub}', [StudEvalController::class, 'show'])->name('evaluation_done');
+    Route::get('/evaluation-done/{evaluation}/{faculty}/{sub}/{sy}/{sem}', [StudEvalController::class, 'show'])->name('evaluation_done');
     //Route::get('/translate-comment', [StudEvalQuestController::class, 'translateComment'])->name('translate_comment');
     Route::post('/translate-comment', [StudEvalQuestController::class, 'translateComment'])->name('translate.comment');
 

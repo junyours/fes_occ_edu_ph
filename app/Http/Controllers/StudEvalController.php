@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\QuestList;
 use App\Models\Answer;
 use App\Models\Comment;
+use App\Models\Evaluation;
 
 class StudEvalController extends Controller
 {
@@ -34,30 +35,48 @@ class StudEvalController extends Controller
         ], compact('user'));
     }
 
-    public function show($evaluation, $faculty, $sub)
-    {
-        $criterias = Category::all();
-        $datas = QuestList::join('evaluation', 'eval_question.evaluation_id', '=', 'evaluation.evaluation_id')->where('eval_question.evaluation_id', $evaluation)->get();
-        $student = Auth::user()->id_number;
+    public function show($evaluation, $faculty, $sub, $sy, $sem)
+{
+    // Fetch the evaluation record based on school year and semester
+    $evaluationRecord = Evaluation::where('school_year', $sy)->where('semester', $sem)->first();
 
-        // Fetch the student's answers for this faculty and subject
-        $studentAnswers = Answer::whereHas('classList', function ($query) use ($faculty, $sub, $student) {
-            $query->where('faculty', $faculty)
-                ->where('subject', $sub)
-                ->where('id_no', $student);
-        })->get();
-
-        // Fetch the comments associated with the answers
-        $comments = Comment::whereIn('cl_id', $studentAnswers->pluck('cl_id'))->get();
-
-        return view('student_dash.stud_eval.answer', [
-            'faculty' => $faculty,
-            'sub' => $sub,
-            'student' => $student,
-            'studentAnswers' => $studentAnswers,
-            'comments' => $comments,
-        ], compact('criterias', 'datas'));
+    if (!$evaluationRecord) {
+        // Handle the case where the evaluation record is not found
+        // You might want to redirect or display an error message
     }
+
+    $criterias = Category::all();
+
+    $datas = QuestList::join('evaluation', 'eval_question.evaluation_id', '=', 'evaluation.evaluation_id')
+        ->where('eval_question.evaluation_id', $evaluation)
+        ->where('evaluation.school_year', $sy)
+        ->where('evaluation.semester', $sem)
+        ->get();
+
+    $student = Auth::user()->id_number;
+
+    // Fetch the student's answers for this faculty, subject, and evaluation
+    $studentAnswers = Answer::whereHas('classList', function ($query) use ($faculty, $sub, $student, $evaluationRecord) {
+        $query->where('faculty', $faculty)
+            ->where('subject', $sub)
+            ->where('id_no', $student)
+            ->where('evaluation_id', $evaluationRecord->evaluation_id);
+    })->get();
+
+    // Fetch the comments associated with the answers
+    $comments = Comment::whereIn('cl_id', $studentAnswers->pluck('cl_id'))->get();
+
+    return view('student_dash.stud_eval.answer', [
+        'faculty' => $faculty,
+        'sub' => $sub,
+        'student' => $student,
+        'studentAnswers' => $studentAnswers,
+        'comments' => $comments,
+        'school_year' => $evaluationRecord->school_year,
+        'semester' => $evaluationRecord->semester,
+    ], compact('criterias', 'datas'));
+}
+
 
 
 }

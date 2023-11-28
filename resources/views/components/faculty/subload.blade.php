@@ -97,9 +97,14 @@
                                                     Invalid Range
                                                 @endif
                                             </td>
-                                            </tr>
-                                        
+                                        </tr>
                                     @endforeach
+                                    <tr>
+                                        <td colspan="2" class="table-info" style="font-weight: bold; color: red;">OverAll Average</td>
+                                        <td class="text-center" style="font-weight: bold; color: green;">
+                                            {{ number_format($overall, 2) }}%
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>

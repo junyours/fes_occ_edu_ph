@@ -19,7 +19,6 @@ return new class extends Migration
             $table->tinyInteger('statuspub')->default(0)->comment('0=Need to deploy, 1=Deployed');
             $table->timestamps();
             $table->softDeletes();
-            
         });
     }
 

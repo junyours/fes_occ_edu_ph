@@ -205,32 +205,32 @@
                                                     @endif
                                                 </td>
                                             </tr>
-                                            <tr>
-                                                <td colspan="1" style="font-weight: bold; color: red;">General Average:</td>
-                                                <td class="text-center" style="font-weight: bold; color: green;">
-                                                    {{ number_format($overallMeanCriteria, 2) }}
-                                                </td>
-                                                <td class="text-center" style="font-weight: bold; color: green;" title="Verbal Description">
-                                                    @if ($overallMeanCriteria >= 4.21 && $overallMeanCriteria <= 5.00)
-                                                        Excellent
-                                                    @elseif ($overallMeanCriteria >= 3.41 && $overallMeanCriteria <= 4.20)
-                                                        Very Good
-                                                    @elseif ($overallMeanCriteria >= 2.61 && $overallMeanCriteria <= 3.40)
-                                                        Good
-                                                    @elseif ($overallMeanCriteria >= 1.81 && $overallMeanCriteria <= 2.60)
-                                                        Fair
-                                                    @elseif ($overallMeanCriteria >= 1.00 && $overallMeanCriteria <= 1.80)
-                                                        Poor
-                                                    @else
-                                                        Invalid Range
-                                                    @endif
-                                                </td>
-                                            </tr>
                                             @php
                                                 $currentCriteria = $result->criteria;
                                             @endphp
                                         @endif
                                     @endforeach
+                                    <tr>
+                                        <td colspan="1" style="font-weight: bold; color: red;">OverAll Average:</td>
+                                        <td class="text-center" style="font-weight: bold; color: green;">
+                                            {{ number_format($overallMeanCriteria, 2) }}
+                                        </td>
+                                        <td class="text-center" style="font-weight: bold; color: green;" title="Verbal Description">
+                                            @if ($overallMeanCriteria >= 4.21 && $overallMeanCriteria <= 5.00)
+                                                Excellent
+                                            @elseif ($overallMeanCriteria >= 3.41 && $overallMeanCriteria <= 4.20)
+                                                Very Good
+                                            @elseif ($overallMeanCriteria >= 2.61 && $overallMeanCriteria <= 3.40)
+                                                Good
+                                            @elseif ($overallMeanCriteria >= 1.81 && $overallMeanCriteria <= 2.60)
+                                                Fair
+                                            @elseif ($overallMeanCriteria >= 1.00 && $overallMeanCriteria <= 1.80)
+                                                Poor
+                                            @else
+                                                Invalid Range
+                                            @endif
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>

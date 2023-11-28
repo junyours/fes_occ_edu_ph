@@ -68,10 +68,10 @@
                                         @foreach($meanPerSub as $subject)
                                             <tr>
                                                 <td class="table-info" style="font-weight: bold;">{{ $subject->subject }}</td>
-                                                <td class="text-center" style="font-weight: bold; color: green;">
+                                                <td class="text-center" style="font-weight: bold;">
                                                     {{ number_format($subject->Mean, 2) }}
                                                 </td>
-                                                <td class="text-center" style="font-weight: bold; color: green;">
+                                                <td class="text-center" style="font-weight: bold;">
                                                 @if ($subject->Mean >= 4.21 && $subject->Mean <= 5.00)
                                                     This subject is excelling brilliantly!
                                                 @elseif ($subject->Mean >= 3.41 && $subject->Mean <= 4.20)
@@ -86,9 +86,14 @@
                                                     Invalid Range
                                                 @endif
                                             </td>
-                                            </tr>
-                                        
+                                        </tr>
                                     @endforeach
+                                    <tr>
+                                        <td colspan="2" class="table-info" style="font-weight: bold; color: red;">OverAll Average</td>
+                                        <td class="text-center" style="font-weight: bold; color: green;">
+                                            {{ number_format($overall, 2) }}%
+                                        </td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>

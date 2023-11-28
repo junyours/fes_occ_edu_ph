@@ -22,7 +22,8 @@
 
     <div class="col-12" style="margin-top: 10px;">
         <div class="card mb-4" style="padding: 15px;">
-            <div class="txt-title" style="text-align: center; font-weight: bold; font-size: 20px;">Student's Assessment of Faculty Teaching Performance</div>
+            <div class="txt-title" style="text-align: center; font-weight: bold; font-size: 20px;">Student's Assessment of Faculty Teaching Performance
+            <h6>SY: </h6></div>
             <div class="card-header" style="margin-bottom: 20px; margin-top: 10px;">
                 <div class="detail-item">
                     <h6>Name:</h6>
@@ -123,8 +124,8 @@
 @section('scripts')
 <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/stichoza/google-translate-php/translate.js"></script>
-<script src="{{ asset('js/translate.js') }}"></script>
+<!-- <script src="https://cdn.jsdelivr.net/npm/stichoza/google-translate-php/translate.js"></script>
+<script src="{{ asset('js/translate.js') }}"></script> -->
 
 <script>
     setTimeout(function() {
@@ -136,7 +137,7 @@
     }, 3000);
 </script>
 
-<script>
+<!-- <script>
     $(document).ready(function() {
         var delayTimer;
 
@@ -195,7 +196,7 @@
             }, 1000);
         });
     });
-</script>
+</script> -->
 
 
 @endsection

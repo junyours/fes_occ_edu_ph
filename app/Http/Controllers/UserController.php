@@ -17,51 +17,59 @@ class UserController extends Controller
 {
 
     public function store(Request $request)
-{
-    // Validate the incoming request data
-    $validatedData = $request->validate([
-        'id_number' => 'required|unique:users,id_number',
-        'user_type' => 'required|in:Admin,Student,VPAA,Program Head',
-    ]);
+    {
+        try {
+            // Validate the incoming request data
+            $validatedData = $request->validate([
+                'id_number' => 'required|unique:users,id_number',
+                'user_type' => 'required|in:Admin,Student,VPAA,Program Head',
+            ]);
 
-    // Generate a random password
-    $randomPassword = Str::random(8);
+            // Generate a random password
+            $randomPassword = Str::random(8);
 
-    // Set the default password for the "Student" user type
-    $defaultPassword = $validatedData['user_type'] === 'Student' ? bcrypt($randomPassword) : bcrypt($request->input('password'));
+            // Set the default password for the "Student" user type
+            $defaultPassword = $validatedData['user_type'] === 'Student' ? bcrypt($randomPassword) : bcrypt($request->input('password'));
 
-    // Create a new User instance
-    $user = new User();
-    $user->id_number = $validatedData['id_number'];
-    $user->password = $defaultPassword; // Set the default password here
-    $user->user_type = $validatedData['user_type'];
-    $user->save();
+            // Check if the user type is "Student"
+            if ($validatedData['user_type'] === 'Student') {
+                // Retrieve the email address from the class_list table based on id_number
+                $emailAddress = DB::table('class_list')->where('id_no', $validatedData['id_number'])->value('email_add');
 
-    // Check if the user type is "Student"
-    if ($validatedData['user_type'] === 'Student') {
-        // Retrieve the email address from the class_list table based on id_number
-        $emailAddress = DB::table('class_list')->where('id_no', $validatedData['id_number'])->value('email_add');
+                // Send the random password to the user via email
+                Mail::to($emailAddress)->send(new UserCredentialsMail($validatedData['id_number'], $randomPassword));
 
-        // Send the random password to the user via email
-        Mail::to($emailAddress)->send(new UserCredentialsMail($user->id_number, $randomPassword));
+                // Create a new User instance
+                $user = new User();
+                $user->id_number = $validatedData['id_number'];
+                $user->password = $defaultPassword; // Set the default password here
+                $user->user_type = $validatedData['user_type'];
+                $user->save();
+
+                // Return with success message
+                return redirect()->back()->with('success', 'User added successfully. An email with the login credentials has been sent.');
+            }
+
+            // Check if the user type is "Program Head"
+            if ($validatedData['user_type'] === 'Program Head') {
+                $request->validate([
+                    'department' => 'required|string',
+                ]);
+
+                // Create a new Department instance
+                $department = new Department();
+                $department->user_id = $user->id;
+                $department->department = $request->input('department');
+                $department->save();
+            }
+
+            return redirect()->back()->with('success', 'User added successfully.');
+
+        } catch (\Exception $e) {
+            // Display a user-friendly error message
+            return redirect()->back()->with('error', 'Error sending email: Please check your internet connection and try again.');
+        }
     }
-
-    // Check if the user type is "Program Head"
-    if ($validatedData['user_type'] === 'Program Head') {
-        $request->validate([
-            'department' => 'required|string',
-        ]);
-
-        // Create a new Department instance
-        $department = new Department();
-        $department->user_id = $user->id;
-        $department->department = $request->input('department');
-        $department->save();
-    }
-
-    return redirect()->back()->with('success', 'User added successfully.' . ($validatedData['user_type'] === 'Student' ? ' An email with the login credentials has been sent.' : ''));
-}
-
 
 
     public function index()

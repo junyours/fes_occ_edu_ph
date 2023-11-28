@@ -8,7 +8,8 @@
 
     <div class="col-12" style="margin-top: 10px;">
         <div class="card mb-4" style="padding: 15px;">
-            <div class="txt-title" style="text-align: center; font-weight: bold;">Student's Assessment of Faculty Teaching Performance</div>
+            <div class="txt-title" style="text-align: center; font-weight: bold;">Student's Assessment of Faculty Teaching Performance
+            <h6>SY: {{ $school_year }} - {{ $semester }} Semester</h6></div>
             <div class="card-header" style="margin-bottom: 20px;">
                 <div class="detail-item">
                     <h6>Name:</h6>

@@ -11,8 +11,8 @@ use App\Models\QuestList;
 use App\Models\ClassList;
 use App\Models\Sentiment;
 use Illuminate\Support\Facades\Auth;
-use Stichoza\GoogleTranslate\GoogleTranslate;
-use Text_LanguageDetect;
+// use Stichoza\GoogleTranslate\GoogleTranslate;
+// use Text_LanguageDetect;
 use DB;
 
 class StudEvalQuestController extends Controller
@@ -59,25 +59,25 @@ class StudEvalQuestController extends Controller
 
     if (!$existingComment) {
         // Initialize the GoogleTranslate object
-        $translate = new GoogleTranslate();
+        // $translate = new GoogleTranslate();
 
         // Set the source language to auto-detect and target language to English
-        $translate->setSource('auto');
-        $translate->setTarget('en');
+        // $translate->setSource('auto');
+        // $translate->setTarget('en');
 
         // Translate the comment to English
-        $translatedStrong = $translate->translate($strong);
-        $translatedWeak = $translate->translate($weak);
+        // $translatedStrong = $translate->translate($strong);
+        // $translatedWeak = $translate->translate($weak);
 
         // Store the translated comment in the database
         $commentModel = Comment::create([
             'cl_id' => $restrictionId,
-            'strength' => $translatedStrong,
-            'weak' => $translatedWeak,
+            'strength' => $strong,
+            'weak' => $weak,
         ]);
 
         // Extract words from the comment
-        $commentWords = str_word_count($translatedStrong . ' ' . $translatedWeak, 1);
+        $commentWords = str_word_count($strong . ' ' . $weak, 1);
 
         // Filter stop words (you can define your own list)
         $stopWords = [
@@ -137,43 +137,43 @@ class StudEvalQuestController extends Controller
 
 
     
-    private function translateCommentToEnglish($comment)
-    {
-        // Initialize the LanguageDetect object
-        $languageDetect = new Text_LanguageDetect();
+    // private function translateCommentToEnglish($comment)
+    // {
+    //     // Initialize the LanguageDetect object
+    //     $languageDetect = new Text_LanguageDetect();
     
-        // Detect the language of the comment
-        $detectedLanguage = $languageDetect->detectSimple($comment);
+    //     // Detect the language of the comment
+    //     $detectedLanguage = $languageDetect->detectSimple($comment);
     
-        // Initialize the GoogleTranslate object
-        $translate = new GoogleTranslate();
+    //     // Initialize the GoogleTranslate object
+    //     $translate = new GoogleTranslate();
     
-        // Set the source and target languages
-        $translate->setSource($detectedLanguage);
-        $translate->setTarget('en');
+    //     // Set the source and target languages
+    //     $translate->setSource($detectedLanguage);
+    //     $translate->setTarget('en');
     
-        // Translate the comment
-        $translatedComment = $translate->translate($comment);
+    //     // Translate the comment
+    //     $translatedComment = $translate->translate($comment);
     
-        return $translatedComment;
-    }
+    //     return $translatedComment;
+    // }
 
 
-    public function translateComment(Request $request)
-    {
-        // Get the comment from the request
-        $comment = $request->input('comment');
+    // public function translateComment(Request $request)
+    // {
+    //     // Get the comment from the request
+    //     $comment = $request->input('comment');
 
-        // Set the target language to English
-        $targetLanguage = 'en';
+    //     // Set the target language to English
+    //     $targetLanguage = 'en';
 
-        // Perform translation with automatic source language detection
-        $translator = new GoogleTranslate($targetLanguage);
-        $translatedComment = $translator->translate($comment);
+    //     // Perform translation with automatic source language detection
+    //     $translator = new GoogleTranslate($targetLanguage);
+    //     $translatedComment = $translator->translate($comment);
 
-        // Return the translated comment or use it as needed
-        return response()->json(['translated_comment' => $translatedComment]);
-    }
+    //     // Return the translated comment or use it as needed
+    //     return response()->json(['translated_comment' => $translatedComment]);
+    // }
 
 
     // public function translateComment(Request $request)

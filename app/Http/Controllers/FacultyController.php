@@ -337,7 +337,12 @@ class FacultyController extends Controller
             ->groupBy('class_list.subject', 'class_list.program')
             ->get();
 
-        return view('components.faculty.subload', ['faculty' => $faculty, 'subjects' => $subjects, 'meanPerSub' => $meanPerSub, 'sy' => $sy, 'program' => $program]);
+        $sum = $meanPerSub->sum('Mean');
+        $subNum = $meanPerSub->count();
+
+        $overall = $subNum > 0 ? $sum / $subNum : 0; 
+
+        return view('components.faculty.subload', ['faculty' => $faculty, 'subjects' => $subjects, 'meanPerSub' => $meanPerSub, 'sy' => $sy, 'program' => $program, 'overall' => $overall]);
     }
 
 

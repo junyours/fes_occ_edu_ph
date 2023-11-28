@@ -33,7 +33,7 @@
                 <td>{{ $eval->subject }}</td>
                 <td>
                   <a type="button" class="btn btn-sm btn-rounded btn-outline-info"
-                      href="{{ $eval->answers->count() > 0 ? route('evaluation_done', ['evaluation' => $eval->evaluation->evaluation_id, 'classList' => $eval->cl_id, 'faculty' => $eval->faculty, 'sub' => $eval->subject]) : route('eval.index', ['evaluation' => $eval->evaluation->evaluation_id, 'classList' => $eval->cl_id, 'faculty' => $eval->faculty, 'sub' => $eval->subject]) }}">
+                      href="{{ $eval->answers->count() > 0 ? route('evaluation_done', ['evaluation' => $eval->evaluation->evaluation_id, 'classList' => $eval->cl_id, 'faculty' => $eval->faculty, 'sub' => $eval->subject, 'sy' => $eval->evaluation->school_year, 'sem' => $eval->evaluation->semester]) : route('eval.index', ['evaluation' => $eval->evaluation->evaluation_id, 'classList' => $eval->cl_id, 'faculty' => $eval->faculty, 'sub' => $eval->subject]) }}">
                       <span class="btn-icon-center text-danger"></span>
                       {{ $eval->answers->count() > 0 ? 'Done' : 'Start' }}
                   </a>

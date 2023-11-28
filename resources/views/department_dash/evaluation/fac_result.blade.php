@@ -191,10 +191,10 @@
                                             @if ($currentCriteria !== $result->criteria)
                                                 <tr>
                                                     <td class="table-info" style="font-weight: bold;">{{ $result->criteria }}</td>
-                                                    <td class="text-center" style="font-weight: bold; color: green;">
+                                                    <td class="text-center" style="font-weight: bold;">
                                                         {{ number_format($criteriaMean[$result->criteria], 2) }}
                                                     </td>
-                                                    <td class="text-center" style="font-weight: bold; color: green;">
+                                                    <td class="text-center" style="font-weight: bold;">
                                                         @if ($criteriaMean[$result->criteria] >= 4.21 && $criteriaMean[$result->criteria] <= 5.00)
                                                             Excellent
                                                         @elseif ($criteriaMean[$result->criteria] >= 3.41 && $criteriaMean[$result->criteria] <= 4.20)
@@ -210,32 +210,32 @@
                                                         @endif
                                                     </td>
                                                 </tr>
-                                                <tr>
-                                                <td colspan="1" style="font-weight: bold; color: red;">General Average:</td>
-                                                <td class="text-center" style="font-weight: bold; color: green;">
-                                                    {{ number_format($overallMeanCriteria, 2) }}
-                                                </td>
-                                                <td class="text-center" style="font-weight: bold; color: green;" title="Verbal Description">
-                                                    @if ($overallMeanCriteria >= 4.21 && $overallMeanCriteria <= 5.00)
-                                                        Excellent
-                                                    @elseif ($overallMeanCriteria >= 3.41 && $overallMeanCriteria <= 4.20)
-                                                        Very Good
-                                                    @elseif ($overallMeanCriteria >= 2.61 && $overallMeanCriteria <= 3.40)
-                                                        Good
-                                                    @elseif ($overallMeanCriteria >= 1.81 && $overallMeanCriteria <= 2.60)
-                                                        Fair
-                                                    @elseif ($overallMeanCriteria >= 1.00 && $overallMeanCriteria <= 1.80)
-                                                        Poor
-                                                    @else
-                                                        Invalid Range
-                                                    @endif
-                                                </td>
-                                            </tr>
                                                 @php
                                                     $currentCriteria = $result->criteria;
                                                 @endphp
                                             @endif
                                         @endforeach
+                                        <tr>
+                                            <td colspan="1" style="font-weight: bold; color: red;">OverAll Average:</td>
+                                            <td class="text-center" style="font-weight: bold; color: green;">
+                                                {{ number_format($overallMeanCriteria, 2) }}
+                                            </td>
+                                            <td class="text-center" style="font-weight: bold; color: green;" title="Verbal Description">
+                                                @if ($overallMeanCriteria >= 4.21 && $overallMeanCriteria <= 5.00)
+                                                    Excellent
+                                                @elseif ($overallMeanCriteria >= 3.41 && $overallMeanCriteria <= 4.20)
+                                                    Very Good
+                                                @elseif ($overallMeanCriteria >= 2.61 && $overallMeanCriteria <= 3.40)
+                                                    Good
+                                                @elseif ($overallMeanCriteria >= 1.81 && $overallMeanCriteria <= 2.60)
+                                                    Fair
+                                                @elseif ($overallMeanCriteria >= 1.00 && $overallMeanCriteria <= 1.80)
+                                                    Poor
+                                                @else
+                                                    Invalid Range
+                                                @endif
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -507,12 +507,20 @@ var sectionMeanChart = new Chart(ctxBar, {
 
         // Create the chart
         var chart = new Chart(ctx, {
-            type: 'bar',
+            type: 'bubble', // Change the chart type to 'bubble'
             data: {
                 labels: ['Positive', 'Negative'],
                 datasets: [{
                     label: 'Sentiment Counts',
-                    data: [positiveCount, negativeCount],
+                    data: [{
+                        x: 0.1, // X-coordinate for 'Positive'
+                        y: positiveCount, // Y-coordinate for 'Positive'
+                        r: 20 // Radius for 'Positive'
+                    }, {
+                        x: 0.9, // X-coordinate for 'Negative'
+                        y: negativeCount, // Y-coordinate for 'Negative'
+                        r: 20 // Radius for 'Negative'
+                    }],
                     backgroundColor: [
                         'rgba(75, 192, 192, 0.2)', // Positive color
                         'rgba(255, 99, 132, 0.2)', // Negative color
@@ -525,8 +533,11 @@ var sectionMeanChart = new Chart(ctxBar, {
                 }]
             },
             options: {
-                indexAxis: 'y',
                 scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 1 // Adjust the maximum value on the x-axis as needed
+                    },
                     y: {
                         beginAtZero: true
                     }
@@ -535,7 +546,6 @@ var sectionMeanChart = new Chart(ctxBar, {
         });
     });
 </script>
-
 
 <script>
 function printPage() {
