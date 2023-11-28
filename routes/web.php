@@ -124,7 +124,7 @@ Route::middleware(['auth', 'role:Student'])->group(function () {
     Route::get('/eval', [StudEvalController::class, 'index'])->name('studeval.index');
     //Route::get('/faculty-details', [StudEvalController::class, 'facultyDetails'])->name('eval.faculty');
 
-    Route::get('/eval_questionnaire/{evaluation}/{faculty}/{sub}', [StudEvalQuestController::class, 'index'])->name('eval.index');
+    Route::get('/eval_questionnaire/{evaluation}/{faculty}/{sub}/{sy}/{sem}', [StudEvalQuestController::class, 'index'])->name('eval.index');
     Route::get('/done-eval', [StudEvalQuestController::class, 'done'])->name('done');
     Route::post('/submit_evaluation', [StudEvalQuestController::class, 'submitEvaluation'])->name('submit_evaluation');
     Route::get('/evaluation-done/{evaluation}/{faculty}/{sub}/{sy}/{sem}', [StudEvalController::class, 'show'])->name('evaluation_done');

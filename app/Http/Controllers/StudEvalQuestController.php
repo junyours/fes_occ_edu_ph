@@ -17,8 +17,9 @@ use DB;
 
 class StudEvalQuestController extends Controller
 {
-    public function index($evaluation, $faculty, $sub)
+    public function index($evaluation, $faculty, $sub, $sy, $sem)
     {
+        $del = Evaluation::where('school_year', $sy)->where('semester', $sem)->first();
         //$questions = Questionnaire::all();
         $criterias = Category::all(); 
         //$evaluations = Evaluation::all();
@@ -29,7 +30,8 @@ class StudEvalQuestController extends Controller
         return view('student_dash.stud_eval.questions', 
         ['evaluation' => $evaluation,
         'faculty' => $faculty,
-        'sub' => $sub],
+        'sub' => $sub,
+        'del' => $del],
         compact('criterias', 'datas', 'classList'));
     }
 

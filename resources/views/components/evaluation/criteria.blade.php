@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="{{asset('assets/css/criteria.css')}}">
 
 <div class="container-fluid py-4">
+    
 
 <div class="alert alert-success" style="display: none;">
     <!-- Success message will be displayed here -->
@@ -260,7 +261,7 @@ document.addEventListener("DOMContentLoaded", function() {
             .catch(function(error) {
                 console.error(error);
                 $('#addItemBtn .spinner-border').hide();
-                $(".alert-danger").show().html("An error occurred!");
+                $(".alert-danger").show().html(error.response.data.error || "An error occurred!");
             });
         }
     });

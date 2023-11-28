@@ -20,7 +20,7 @@ class CategoryController extends Controller
 
     if ($existingCriteria) {
         // Return with an error message for duplicate criteria
-        return redirect()->back()->with('error', 'Criteria "' . $validatedData['criteria'] . '" already exists.');
+        return response()->json(['error' => 'Criteria "' . $validatedData['criteria'] . '" already exists.'], 422);
     }
 
     // Create a new Category instance
@@ -28,7 +28,7 @@ class CategoryController extends Controller
     $criteria->criteria = $validatedData['criteria'];
     $criteria->save();
 
-    return redirect()->back()->with('success', 'Criteria added successfully!');
+    return response()->json(['success' => 'Criteria added successfully!']);
 }
 
 

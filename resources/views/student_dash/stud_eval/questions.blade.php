@@ -23,7 +23,7 @@
     <div class="col-12" style="margin-top: 10px;">
         <div class="card mb-4" style="padding: 15px;">
             <div class="txt-title" style="text-align: center; font-weight: bold; font-size: 20px;">Student's Assessment of Faculty Teaching Performance
-            <h6>SY: </h6></div>
+            <h6>SY: {{ $del->school_year }} - {{ $del->semester }} Semester</h6></div>
             <div class="card-header" style="margin-bottom: 20px; margin-top: 10px;">
                 <div class="detail-item">
                     <h6>Name:</h6>
