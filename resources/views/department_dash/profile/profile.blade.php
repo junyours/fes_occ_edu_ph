@@ -74,7 +74,7 @@
                             <div class="form-group row">
                                 <label for="dh_firstname" class="col-md-4 col-lg-3 col-form-label">First Name:</label>
                                 <div class="col-md-8 col-lg-9">
-                                    <input type="text" class="form-control" id="dh_firstname" name="dh_firstname">
+                                    <input type="text" class="form-control" id="dh_firstname" name="dh_firstname" value="{{ old('dh_firstname', $programHead->dh_firstname) }}">
                                 </div>
                             </div>
 
@@ -82,7 +82,7 @@
                             <div class="form-group row">
                                 <label for="dh_middlename" class="col-md-4 col-lg-3 col-form-label">Middle Name:</label>
                                 <div class="col-md-8 col-lg-9">
-                                    <input type="text" class="form-control" id="dh_middlename" name="dh_middlename">
+                                    <input type="text" class="form-control" id="dh_middlename" name="dh_middlename" value="{{ old('dh_firstname', $programHead->dh_middlename) }}" placeholder="If No middle name leave it blank.">
                                 </div>
                             </div>
 
@@ -90,7 +90,7 @@
                             <div class="form-group row">
                                 <label for="dh_lastname" class="col-md-4 col-lg-3 col-form-label">Last Name:</label>
                                 <div class="col-md-8 col-lg-9">
-                                    <input type="text" class="form-control" id="dh_lastname" name="dh_lastname">
+                                    <input type="text" class="form-control" id="dh_lastname" name="dh_lastname" value="{{ old('dh_firstname', $programHead->dh_lastname) }}">
                                 </div>
                             </div>
 

@@ -20,8 +20,10 @@ class DepartmentController extends Controller
     public function index()
     {
         $user = Auth::user();
+
+        $programHead = $user->program_head;
         
-        $dept= $user->program_head->department;
+        $dept= $programHead->department;
 
         $evaluation = DB::table('answers')
         ->select('evaluation.school_year', 'evaluation.semester')
@@ -31,7 +33,7 @@ class DepartmentController extends Controller
         ->groupBy('evaluation.school_year', 'evaluation.semester')
         ->get();
 
-        return view('department_dash.profile.profile', compact('dept', 'evaluation'));
+        return view('department_dash.profile.profile', compact('programHead', 'dept', 'evaluation'));
     }
 
 
