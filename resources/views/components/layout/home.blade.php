@@ -105,7 +105,7 @@
 
     <!-- Vectormap -->
     <script src="{{asset('assets/vendor/raphael/raphael.min.js')}}"></script>
-    <script src="{{asset('assets/vendor/morris/morris.min.js')}}"></script>
+    <!-- <script src="{{asset('assets/vendor/morris/morris.min.js')}}"></script> -->
 
 
     <script src="{{asset('assets/vendor/circle-progress/circle-progress.min.js')}}"></script>

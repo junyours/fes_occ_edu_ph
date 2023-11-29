@@ -163,3 +163,34 @@
 
 /* .custom-dropdown-icon {
     transform: rotate(180deg); /* Rotate the icon 90 degrees clockwise */
+
+
+	@media print {
+		button {
+			display: none;
+		}
+	
+		body * {
+			visibility: hidden;
+		}
+	
+		.printcontent,
+		.printcontent * {
+			visibility: visible;
+		}
+	
+		.printcontent {
+			position: absolute;
+			left: 0;
+			top: 0;
+		}
+	
+		.printcontent #bargraph {
+			width: 50%; /* Set the desired width for the bar chart */
+			height: auto; /* Allow the height to adjust proportionally */
+		}
+	
+		.printcontent h5, h6{
+			font-size: 50px; 
+		}
+	}

@@ -2,16 +2,24 @@
 
 @section('content')
 <link rel="stylesheet" href="{{ asset('assets/css/eval_quest.css') }}">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js">
 
 <div class="container-fluid py-4">
-
-    <div class="col-12" style="margin-top: 5px;">
+<div class="d-flex justify-content-end">
+<button onclick="printPage()" class="btn btn-md btn-rounded btn-outline-danger" style="margin-bottom: 10px; margin-right: 15px;">Print / PDF</button>
+</div>
+<div class="col-12 printcontent" style="margin-top: 5px;">
         <div class="card mb-4" style="padding: 15px;">
             <div class="header-report" style="margin-bottom: 10px; text-align: center;">
-                <h5>Student's Assessment of Faculty Teaching Performance</h5>
-                <h6>Report</h6>
-                <h6>SY: {{ $school_yr->school_year }} - {{ $semester->semester }} semester</h6>
+                <div class="logo" style="display: flex; align-items: center;">
+                    <!-- Logo on the left side -->
+                    <img src="{{ asset('assets/images/logo.png') }}" alt="Logo Description" style="width: 100px; height: auto; margin-right: 200px; margin-left: 50px;">
+                
+                    <div class="title_report">
+                    <h5>Student's Assessment of Faculty Teaching Performance</h5>
+                    <h6>Report</h6>
+                    <h6>SY: {{ $school_yr->school_year }} - {{ $semester->semester }} semester</h6>
+                    </div>
+                </div>
                 <hr>
             </div>
             <div class="intro-report" style="text-align: justify; text-indent: 50px;">
@@ -22,7 +30,7 @@
                 <div class="card-header">
                     <h4 class="card-title">Overall</h4>
                 </div>
-                <div class="card-body">
+                <div class="card-body" id="bargraph">
                     <canvas id="meanFacultyChart" width="400" height="200"></canvas>
                     <hr>
                     @if ($highestFaculty)
@@ -36,20 +44,20 @@
                 <div class="row">
                     <div class="col-sm-6">
                         <div class="card">
-                            <div class="card-header">
+                            <div class="card-header" id="entry">
                                 <h4 class="card-title">Evaluation Entry</h4>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body" id="entry">
                                 <canvas id="pieChart"></canvas>
                             </div>
                             <hr>
-                            <div style="margin-left: 20px; margin-bottom: 10px;">
-                                <h6><a href="{{ route('sublists', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}">Submitted List</a></h6>
-                                <h6><a href="{{ route('lists', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}">Non-Submitted List</a></h6>
+                            <div class="details" style="margin-left: 20px; margin-bottom: 10px;">
+                                <h6><a href="{{ route('sublists', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}">Submitted List ({{ $totalSubmitted }})</a></h6>
+                                <h6><a href="{{ route('lists', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}">Non-Submitted List ({{ $totalnonSubmitted }})</a></h6>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-6" id="entry">
                         <div class="card">
                             <div class="card-header">
                                 <h4 class="card-title">Enrolled Students</h4>
@@ -90,6 +98,8 @@
 @section('scripts')
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
 
 <script>
     // Extract data for labels and means
@@ -123,6 +133,28 @@
                 y: {
                     beginAtZero: true
                 }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            annotation: {
+                annotations: faculties.map((faculty, index) => {
+                    return {
+                        type: 'line',
+                        mode: 'vertical',
+                        scaleID: 'x',
+                        value: index,
+                        borderColor: 'black',
+                        borderWidth: 1,
+                        label: {
+                            content: means[index],
+                            enabled: true,
+                            position: 'top'
+                        }
+                    };
+                })
             }
         }
     });
@@ -193,6 +225,88 @@
             }
         }
     });
+</script>
+
+<script>
+    function printPage() {
+        // Clone the printcontent div
+        var printContent = document.querySelector('.printcontent').cloneNode(true);
+
+        // Create a new div to hold the image of the bar chart
+        var chartImageContainer = document.createElement('div');
+
+        // Convert meanFacultyChart to image and append
+        convertCanvasToImage('meanFacultyChart', chartImageContainer, 800, 400); // Set the desired width and height
+
+        // Find the container where you want to insert the chart
+        var targetContainer = printContent.querySelector('#bargraph');
+
+        // Clear the content of the target container
+        targetContainer.innerHTML = '';
+
+        // Append the chart image to the target container
+        targetContainer.appendChild(chartImageContainer);
+
+        // Create a new window for printing
+        var printWindow = window.open('', '_blank');
+
+        // Set the HTML content of the new window to the modified print content
+        printWindow.document.body.innerHTML = `
+            <html>
+            <head>
+                <style>
+                    /* Add your print styles here */
+                    body {
+                        font-size: 20px;
+                    }
+
+                    .logo-container {
+                        display: block;
+                        text-align: center;
+                        margin-bottom: 10px;
+                    }
+
+                    .logo-container img {
+                        width: 100px;
+                    }
+
+                    .title_report {
+                        margin-left: -120px;
+                    }
+
+                    .title_report h5{
+                        margin-bottom: -15px;
+                    }
+                    #entry{
+                        display: none;
+                    }
+
+                    .details{
+                        display: visible !important;
+                        font-size: 20px;
+                    }
+                </style>
+            </head>
+            <body>${printContent.innerHTML}</body>
+            </html>
+        `;
+
+        // Print the new window
+        printWindow.print();
+    }
+
+    function convertCanvasToImage(chartId, container, width, height) {
+        var canvas = document.getElementById(chartId);
+        var image = new Image();
+        image.src = canvas.toDataURL('image/png');
+        
+        // Set the width and height for the image
+        image.width = width;
+        image.height = height;
+
+        container.appendChild(image);
+    }
+
 </script>
 
 @endsection

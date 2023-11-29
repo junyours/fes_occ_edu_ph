@@ -4,14 +4,24 @@
 <link rel="stylesheet" href="{{ asset('assets/css/eval_quest.css') }}">
 
 <div class="container-fluid py-4">
+<div class="d-flex justify-content-end">
+<button onclick="printPage()" class="btn btn-md btn-rounded btn-outline-danger" style="margin-bottom: 10px; margin-right: 15px;">Print / PDF</button>
+</div>
 
-    <div class="col-12" style="margin-top: 5px;">
+    <div class="col-12 printcontent" style="margin-top: 5px;">
         <div class="card mb-4" style="padding: 15px;">
             <div class="header-report" style="margin-bottom: 10px; text-align: center;">
-                <h5>Student's Assessment of Faculty Teaching Performance</h5>
-                <h6>Report</h6>
-                <h6>SY: {{ $school_yr->school_year }} - {{ $semester->semester }} semester</h6>
-                <hr>
+                <div class="logo" style="display: flex; align-items: center;">
+                    <!-- Logo on the left side -->
+                    <img src="{{ asset('assets/images/logo.png') }}" alt="Logo Description" style="width: 100px; height: auto; margin-right: 200px; margin-left: 50px;">
+                
+                <div class="title_report">
+                    <h5>Student's Assessment of Faculty Teaching Performance</h5>
+                    <h6>Report</h6>
+                    <h6>SY: {{ $school_yr->school_year }} - {{ $semester->semester }} semester</h6>
+                </div>
+                </div>
+                    <hr>
             </div>
             <div class="intro-report" style="text-align: justify; text-indent: 50px;">
                 <h6>This report presents the consolidated results of the Student Assessment of Faculty Teaching Performance.</h6>
@@ -20,9 +30,9 @@
             <div class="card-body px-0 pt-0 pb-2">
                 <div class="card-header d-flex justify-content-space-between">
                     <h4 class="card-title">Insight</h4>
-                    <a href="{{ route('faculty_list', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}"><span>List of Faculty</span></a>
+                    <a href="{{ route('faculty_list', ['sy' => $school_yr->school_year, 'sem' => $semester->semester]) }}" id="entry"><span>List of Faculty</span></a>
                 </div>
-                <div class="card-body">
+                <div class="card-body" id="bargraph">
                     <canvas id="meanFacultyChart" width="400" height="200"></canvas>
                     <hr>
                     @if ($highestFaculty)
@@ -115,7 +125,7 @@
     });
 </script>
 
-<script>
+<!-- <script>
     var totalSubmitted = {{ $totalSubmitted }};
     var totalNonSubmitted = {{ $totalnonSubmitted }};
 
@@ -145,9 +155,9 @@
             }
         }
     });
-</script>
+</script> -->
 
-<script>
+<!-- <script>
     // Extract data for labels and student counts
     var programs = @json($courses->pluck('program'));
     var students = @json($courses->pluck('student'));
@@ -181,6 +191,102 @@
             }
         }
     });
+</script> -->
+
+<script>
+    function printPage() {
+        // Clone the printcontent div
+        var printContent = document.querySelector('.printcontent').cloneNode(true);
+
+        // div to hold the image of the bar chart
+        var chartImageContainer = document.createElement('div');
+
+        // Convert meanFacultyChart to image and append
+        convertCanvasToImage('meanFacultyChart', chartImageContainer, 800, 400); 
+
+        // container where to insert the chart
+        var targetContainer = printContent.querySelector('#bargraph');
+
+        // Clear the content of the target container
+        targetContainer.innerHTML = '';
+
+        // Append the chart image to the target container
+        targetContainer.appendChild(chartImageContainer);
+
+        // Append the highest and lowest faculty information
+        var highestFaculty = @json($highestFaculty);
+        var lowestFaculty = @json($lowestFaculty);
+
+        if (highestFaculty) {
+            targetContainer.innerHTML += `<h6>Highest: <strong style="font-style: italic;">${highestFaculty.faculty}</strong></h6>`;
+        }
+
+        if (lowestFaculty) {
+            targetContainer.innerHTML += `<h6>Lowest: <strong style="font-style: italic; color: red;">${lowestFaculty.faculty}</strong></h6>`;
+        }
+
+        // new window for printing
+        var printWindow = window.open('', '_blank');
+
+        // HTML content of the new window to the modified print content
+        printWindow.document.body.innerHTML = `
+            <html>
+            <head>
+                <style>
+                    /* Add your print styles here */
+                    body {
+                        font-size: 20px;
+                    }
+
+                    .logo-container {
+                        display: block;
+                        text-align: center;
+                        margin-bottom: 10px;
+                    }
+
+                    .logo-container img {
+                        width: 100px;
+                    }
+
+                    .title_report {
+                        margin-left: -140px;
+                    }
+
+                    .title_report h5{
+                        margin-bottom: -15px;
+                    }
+                    #entry{
+                        display: none;
+                    }
+
+                    .details{
+                        display: visible !important;
+                        font-size: 20px;
+                    }
+                </style>
+            </head>
+            <body>${printContent.innerHTML}</body>
+            </html>
+        `;
+
+        // Print the new window
+        printWindow.print();
+    }
+
+    function convertCanvasToImage(chartId, container, width, height) {
+        var canvas = document.getElementById(chartId);
+        var image = new Image();
+        image.src = canvas.toDataURL('image/png');
+        
+        // Set the width and height for the image
+        image.width = width;
+        image.height = height;
+
+        container.appendChild(image);
+    }
+
 </script>
+
+
 
 @endsection
