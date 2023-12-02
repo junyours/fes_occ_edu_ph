@@ -24,40 +24,84 @@ class UserController extends Controller
     }
 
     public function store(Request $request)
-    {
-        try {
-            // Validate the incoming request data
-            $validatedData = $request->validate([
-                'id_number' => 'required|unique:users,id_number',
-                'user_type' => 'required|in:Admin,Student,VPAA,Program Head',
-            ]);
+{
+    try {
+        // Validate the incoming request data
+        $validatedData = $request->validate([
+            'id_number' => 'required|unique:users,id_number',
+            'user_type' => 'required|in:Admin,Student,VPAA,Program Head',
+        ]);
 
-            // Check if the user type is "Student"
-            if ($validatedData['user_type'] === 'Student') {
-                $this->userService->storeUser($validatedData['id_number']);            
+         // Check if the user type is "Student"
+         if ($validatedData['user_type'] === 'Student') {
+            // Check if a user with the same id_number already exists
+            $existingUser = User::where('id_number', $validatedData['id_number'])->first();
+
+            // Only process the student logic if it's the selected user type and the user doesn't exist
+            if (!$existingUser) {
+                // Generate a random password
+                $randomPassword = Str::random(8);
+
+                // Retrieve the email address from the class_list table based on id_number
+                $emailAddress = DB::table('class_list')->where('id_no', $validatedData['id_number'])->value('email_add');
+
+                // Send the random password to the user via email
+                Mail::to($emailAddress)->send(new UserCredentialsMail($validatedData['id_number'], $randomPassword));
+
+                // Create a new User instance
+                $user = new User();
+                $user->id_number = $validatedData['id_number'];
+                $user->password = bcrypt($randomPassword);
+                $user->user_type = $validatedData['user_type'];
+                $user->save();
 
                 // Return with success message
                 return redirect()->back()->with('success', 'User added successfully. An email with the login credentials has been sent.');
+            } else {
+                // If the user already exists, you may want to handle this case appropriately (e.g., show an error message)
+                return redirect()->back()->with('error', 'User with the same id_number already exists.');
             }
+        } elseif ($validatedData['user_type'] === 'Program Head') {
+            $request->validate([
+                'department' => 'required|string',
+            ]);
 
-            // Check if the user type is "Program Head"
-            if ($validatedData['user_type'] === 'Program Head') {
-                $request->validate([
-                    'department' => 'required|string',
-                ]);
+            // Store the user in the users table
+            $user = new User();
+            $user->id_number = $validatedData['id_number'];
+            $user->password = bcrypt($request->input('password')); // Assuming you have a password field in your request
+            $user->user_type = $validatedData['user_type'];
+            $user->save();
 
-                // Create a new Department instance
-                $department = new Department();
-                $department->department = $request->input('department');
-                $department->save();
-            }
+            // Store the program head's department in the departments table
+            $department = new Department();
+            $department->user_id = $user->id; // Assign the user_id to the department
+            $department->department = $request->input('department');
+            $department->save();
 
-            return redirect()->back()->with('success', 'User added successfully.');
-
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Error sending email: Please check your internet connection and try again.');
+            // Return with success message
+            return redirect()->back()->with('success', 'User (Program Head) added successfully.');
         }
+
+        // Return with success message for non-student user types
+        return redirect()->back()->with('success', 'User added successfully.');
+    } catch (\Exception $e) {
+        return redirect()->back()->with('error', 'Error: ' . $e->getMessage());
     }
+}
+
+private function commonUserLogic($validatedData)
+{
+    // Check if a user with the same id_number already exists
+    $existingUser = User::where('id_number', $validatedData['id_number'])->first();
+
+    // Only process the common logic if the user doesn't exist
+    if (!$existingUser) {
+        // Use the additional option for storing and sending for students
+        $this->userService->storeUser($validatedData['id_number']);
+    }
+}
+
 
     public function index()
 {
