@@ -13,10 +13,18 @@ use Illuminate\Http\Request;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Services\UserService;
 
 
 class EvaluationController extends Controller
 {
+
+        protected $userService;
+
+        public function __construct(UserService $userService)
+        {
+            $this->userService = $userService;
+        }
 
         public function index()
         {
@@ -221,6 +229,9 @@ class EvaluationController extends Controller
                         ])->first();
 
                         if (!$existingRecord) {
+
+                                $this->userService->storeUser($row[5], null);
+
                                 ClassList::create([
                                     'evaluation_id' => $evaluationId,
                                     'program' => $row[0],
@@ -236,6 +247,8 @@ class EvaluationController extends Controller
                                     'contact_no' => $row[10],
                                     'email_add' => $row[11],
                                 ]);
+
+
                                 
                         } else {
                             $duplicateRows[] = $row;

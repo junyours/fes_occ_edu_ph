@@ -12,9 +12,16 @@ use App\Mail\UserCredentialsMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Services\UserService;
 
 class UserController extends Controller
 {
+    protected $userService;
+
+    public function __construct(UserService $userService)
+    {
+        $this->userService = $userService;
+    }
 
     public function store(Request $request)
     {
@@ -25,26 +32,9 @@ class UserController extends Controller
                 'user_type' => 'required|in:Admin,Student,VPAA,Program Head',
             ]);
 
-            // Generate a random password
-            $randomPassword = Str::random(8);
-
-            // Set the default password for the "Student" user type
-            $defaultPassword = $validatedData['user_type'] === 'Student' ? bcrypt($randomPassword) : bcrypt($request->input('password'));
-
             // Check if the user type is "Student"
             if ($validatedData['user_type'] === 'Student') {
-                // Retrieve the email address from the class_list table based on id_number
-                $emailAddress = DB::table('class_list')->where('id_no', $validatedData['id_number'])->value('email_add');
-
-                // Send the random password to the user via email
-                Mail::to($emailAddress)->send(new UserCredentialsMail($validatedData['id_number'], $randomPassword));
-
-                // Create a new User instance
-                $user = new User();
-                $user->id_number = $validatedData['id_number'];
-                $user->password = $defaultPassword; // Set the default password here
-                $user->user_type = $validatedData['user_type'];
-                $user->save();
+                $this->userService->storeUser($validatedData['id_number']);            
 
                 // Return with success message
                 return redirect()->back()->with('success', 'User added successfully. An email with the login credentials has been sent.');
@@ -58,7 +48,6 @@ class UserController extends Controller
 
                 // Create a new Department instance
                 $department = new Department();
-                $department->user_id = $user->id;
                 $department->department = $request->input('department');
                 $department->save();
             }
@@ -66,11 +55,9 @@ class UserController extends Controller
             return redirect()->back()->with('success', 'User added successfully.');
 
         } catch (\Exception $e) {
-            // Display a user-friendly error message
             return redirect()->back()->with('error', 'Error sending email: Please check your internet connection and try again.');
         }
     }
-
 
     public function index()
 {

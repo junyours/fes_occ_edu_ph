@@ -318,7 +318,7 @@ document.addEventListener("DOMContentLoaded", function() {
             $(".alert-danger").show().html("An error occurred!");
         }
     });
-    });
+});
 
     // Handle Archive Department Modal
     $(document).on('click', '.archive-category', function () {

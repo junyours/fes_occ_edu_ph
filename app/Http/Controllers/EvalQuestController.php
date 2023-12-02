@@ -31,8 +31,6 @@ class EvalQuestController extends Controller
     
     $adds = Evaluation::with('question')->where('statuspub', 0)->get();
 
-   
-
     return view('components.evaluation.questionnaire_eval', compact('evalquest', 'adds'));
 }
 
@@ -74,9 +72,6 @@ public function store(Request $request)
                 return redirect()->back()->with('error', 'This questionnaire is already added for this evaluation.');
             }
         }
-
-        // Redirect or return a response as needed
-        // For example:
         return redirect()->back()->with('success', 'New questionnaires created successfully!');
     }
 

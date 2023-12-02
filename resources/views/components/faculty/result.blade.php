@@ -253,11 +253,16 @@
             <div class="col-md-12">
                 <div class="box" style="margin-top: 10px;">
                     <div class="criteria-info" id="recomsug">
-                        <p>In the tabulation of data, the lowest criteria is <strong style="font-style: italic; color: red;">{{ $lowestCriteria }} - {{ number_format($lowestMean, 2) }}%</strong>, and accompanying this finding are the following recommendations and suggestions:</p>
+                    <p>In the tabulation of data, the lowest criteria is 
+                        <strong style="font-style: italic; color: red;">
+                            {{ implode(', ', $lowestCriteria) }} - {{ number_format($lowestMean, 2) }}%
+                        </strong>, 
+                        and accompanying this finding are the following recommendations and suggestions:
+                    </p>
                         <br>
-                        <p><strong>Recommendation: </strong>{{ $recommendation }}</p>
+                        <p><strong>Recommendation: </strong>{{ implode(' ', $recommendations) }}</p>
                         <br>
-                        <p><strong>Suggestion: </strong>{{ $suggestion }}</p>
+                        <p><strong>Suggestion: </strong>{{ implode(' ', $suggestions) }}</p>
                     </div>
                 </div>
             </div>
@@ -425,9 +430,12 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-var criteriaMeanArray = @json($criteriaMean->toArray());
+ var criteriaMeanArray = @json(array_map(function($value) {
+        return number_format($value, 2);
+    }, $criteriaMean->toArray()));
+    
+    var criteriaData = Object.entries(criteriaMeanArray);
 
-var criteriaData = Object.entries(criteriaMeanArray);
 
 function getRandomColor() {
     var letters = '0123456789ABCDEF';
@@ -440,7 +448,7 @@ function getRandomColor() {
 
 // Pie chart data
 var pieChartData = {
-    labels: criteriaData.map(entry => entry[0]),
+    labels: criteriaData.map(entry => `${entry[0]}: ${entry[1]}`),
     datasets: [{
         data: criteriaData.map(entry => entry[1]),
         backgroundColor: criteriaData.map(entry => getRandomColor()),
@@ -504,6 +512,59 @@ var sectionMeanChart = new Chart(ctxBar, {
 </script>
 
 <script>
+// var sectionMeans = {!! json_encode($sectionMeans) !!};
+// var sectionLabels = {!! json_encode($sectionLabels) !!};
+
+// var ctxBar = document.getElementById('meanSection').getContext('2d');
+// var sectionMeanChart = new Chart(ctxBar, {
+//     type: 'bar',
+//     data: {
+//         labels: sectionLabels,
+//         datasets: [{
+//             label: 'Section',
+//             data: sectionMeans,
+//             backgroundColor: sectionLabels.map(entry => getRandomColor()),
+//             borderWidth: 2,
+//         }]
+//     },
+//     options: {
+//         scales: {
+//             x: {
+//                 beginAtZero: true
+//             },
+//             y: {
+//                 beginAtZero: true,
+//                 reverse: false,
+//             }
+//         },
+//         plugins: {
+//             legend: {
+//                 display: false
+//             },
+//             datalabels: {
+//                 anchor: 'end',
+//                 align: 'end',
+//                 color: 'black',
+//                 formatter: function(value, context) {
+//                     return value.toFixed(2); // Adjust the number of decimal places as needed
+//                 }
+//             }
+//         }
+//     }
+// });
+
+// function getRandomColor() {
+//     // Function to generate a random color (you can customize it)
+//     var letters = '0123456789ABCDEF';
+//     var color = '#';
+//     for (var i = 0; i < 6; i++) {
+//         color += letters[Math.floor(Math.random() * 16)];
+//     }
+//     return color;
+// }
+</script>
+
+<script>
     document.addEventListener('DOMContentLoaded', function () {
         // Get the counts from the PHP variable
         var positiveCount = {{ $totalSentiment[0]->positive }};
@@ -514,7 +575,7 @@ var sectionMeanChart = new Chart(ctxBar, {
 
         // Create the chart
         var chart = new Chart(ctx, {
-            type: 'bubble', // Change the chart type to 'bubble'
+            type: 'bubble', 
             data: {
                 labels: ['Positive', 'Negative'],
                 datasets: [{
@@ -522,11 +583,11 @@ var sectionMeanChart = new Chart(ctxBar, {
                     data: [{
                         x: 0.1, // X-coordinate for 'Positive'
                         y: positiveCount, // Y-coordinate for 'Positive'
-                        r: 20 // Radius for 'Positive'
+                        r: positiveCount // Radius for 'Positive'
                     }, {
-                        x: 0.9, // X-coordinate for 'Negative'
-                        y: negativeCount, // Y-coordinate for 'Negative'
-                        r: 20 // Radius for 'Negative'
+                        x: 0.9,
+                        y: negativeCount,
+                        r: negativeCount
                     }],
                     backgroundColor: [
                         'rgba(75, 192, 192, 0.2)', // Positive color
@@ -543,7 +604,7 @@ var sectionMeanChart = new Chart(ctxBar, {
                 scales: {
                     x: {
                         beginAtZero: true,
-                        max: 1 // Adjust the maximum value on the x-axis as needed
+                        max: 1
                     },
                     y: {
                         beginAtZero: true

@@ -4,14 +4,15 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Sentiment;
+use DB;
 
 class SentimentController extends Controller
 {
     public function index()
     {
-        $positive = Sentiment::select('word')->where('sentiment', 1)->groupBy('word')->get();
-        $negative = Sentiment::select('word')->where('sentiment', 2)->groupBy('word')->get();
-        $neutral = Sentiment::select('word')->where('sentiment', 0)->groupBy('word')->get();
+        $positive = Sentiment::select('word', DB::raw('ANY_VALUE(sentiment_id) as sentiment_id'))->where('sentiment', 1)->groupBy('word')->get();
+        $negative = Sentiment::select('word', DB::raw('ANY_VALUE(sentiment_id) as sentiment_id'))->where('sentiment', 2)->groupBy('word')->get();
+        $neutral = Sentiment::select('word', DB::raw('ANY_VALUE(sentiment_id) as sentiment_id'))->where('sentiment', 0)->groupBy('word')->get();
         return view('components.sentiment.sentiment', compact('positive', 'negative', 'neutral'));
     }
 
@@ -50,6 +51,27 @@ class SentimentController extends Controller
 
         // Return the updated word
         return response()->json(['updatedWord' => $word]);
+    }
+
+    public function editWord(Request $request, $sentimentId)
+    {
+        // Validate the incoming request data
+        $validatedData = $request->validate([
+            'word' => 'required|string|max:255',
+        ]);
+
+        // Find the department by ID
+        $word = Sentiment::where('word', $sentimentId);
+
+        if (!$word) {
+            return redirect()->back()->with('error', 'Sentiment not found!');
+        }
+
+        // Update the department attributes
+        $word->word = $validatedData['word'];
+        $word->save();
+
+        return response()->json(['message' => 'Sentiment updateded successfully!']);
     }
 
 }

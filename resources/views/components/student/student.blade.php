@@ -35,7 +35,7 @@
 </div>
     <div class="card-body px-0 pt-0 pb-2">
         <div class="table-responsive p-0">
-            <table class="table table-hover" id="" style="width: 100%">
+            <table class="table table-hover" id="table" style="width: 100%">
                 <thead>
                         <tr>
                         <th class="text-center text-uppercase text-secondary text-xs font-weight-bolder opacity-7" scope="col">#</th>
@@ -101,7 +101,7 @@
                     </div>
                     <div class="mb-3">
                         <label for="edit-middle-name" class="col-form-label">Middle Name:</label>
-                        <input type="text" class="form-control" id="edit-middle-name" name="stud_middlename" required>
+                        <input type="text" class="form-control" id="edit-middle-name" name="stud_middlename">
                     </div>
                     <div class="mb-3">
                         <label for="edit-last-name" class="col-form-label">Last Name:</label>
@@ -133,6 +133,14 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script>
+
+// $(document).ready(function () {
+//     $('#table').DataTable({
+//         "language": {
+//             "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 50%; height: 50%; justify-content: center;'>"
+//         }
+//     });
+// });
 
 // Add click event listener for edit button
 $('.edit-student').on('click', function () {

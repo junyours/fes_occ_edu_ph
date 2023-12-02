@@ -116,6 +116,7 @@ Route::middleware(['auth', 'role:Admin'])->group(function () {
     //SENTIMENT
     Route::get('/sentiment', [SentimentController::class, 'index'])->name('sentiment.index');
     Route::post('/sentiment', [SentimentController::class, 'store'])->name('sentiment.store');
+    Route::post('/sentiment/{sentiment}', [SentimentController::class, 'editWord'])->name('sentiment.editWord');
     Route::post('/sentiment-update', [SentimentController::class, 'update'])->name('sentiment.update');
 });
 

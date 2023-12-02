@@ -19,6 +19,7 @@ class DashboardController extends Controller
     {
 
         $evaluations = Evaluation::where('status', 1)->first();
+
         $student = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
             ->select(DB::raw('COUNT(id_no) AS totalStudent'))
             ->where('evaluation.status', 1)
@@ -27,7 +28,6 @@ class DashboardController extends Controller
 
         $totalStudents = $student->count();
 
-
         $faculty = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
             ->select(DB::raw('COUNT(faculty) AS totalFaculty'))
             ->where('evaluation.status', 1)
@@ -35,7 +35,6 @@ class DashboardController extends Controller
             ->get();;
 
         $totalFaculty = $faculty->count();
-
 
         $courses = DB::table('class_list')
         ->select('class_list.program', DB::raw('COUNT(DISTINCT class_list.id_no) as student'))

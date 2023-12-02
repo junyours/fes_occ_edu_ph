@@ -60,7 +60,7 @@
                             <label for="pass">Password</label>
                             <span toggle="#pass" class="toggle-password fa fa-eye-slash"></span>
                         </div> 
-                        
+                        <!-- <p style="margin-left: 10px;"><a href="">Forgot Password?</a></p> -->
                         <div class="input-field">
                             <input type="submit" class="submit" value="Sign In">
                         </div> 

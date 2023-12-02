@@ -184,21 +184,27 @@ class DepartmentController extends Controller
 
         // Calculate the mean for each criteria
         $criteriaMean = $mean->groupBy('criteria')
-            ->map(function ($groupedItems) {
-                return $groupedItems->avg('Mean');
-            });
+        ->map(function ($groupedItems) {
+            return $groupedItems->avg('Mean');
+        });
 
         $criteriaLabels = $mean->pluck('criteria')->unique()->values()->all();
 
-        // Find the criteria with the lowest mean
-        $lowestCriteria = $criteriaMean->sort()->keys()->first();
+        // criteria with the lowest mean
         $lowestMean = $criteriaMean->min();
+        $lowestCriteria = $criteriaMean->filter(function ($value) use ($lowestMean) {
+        return $value == $lowestMean;
+        })->keys()->all();
 
         // Retrieve the recommendation and suggestion for the criteria with the lowest mean
-        $lowestCriteriaData = Category::where('criteria', $lowestCriteria)->first();
+        $lowestCriteriaData = Category::whereIn('criteria', $lowestCriteria)->get();
 
-        $recommendation = $lowestCriteriaData->recommendation ?? 'No recommendation available';
-        $suggestion = $lowestCriteriaData->suggestion ?? 'No suggestion available';
+        $recommendations = $suggestions = [];
+
+        foreach($lowestCriteriaData as $data){
+            $recommendations[] = $data->recommendation ?? 'No recommendation available';
+            $suggestions[] = $data->suggestion ?? 'No suggestion available';
+        }
 
         $sumMean = $criteriaMean->sum();
         $countMean = $criteriaMean->count();
@@ -300,7 +306,7 @@ class DepartmentController extends Controller
 
             $concludeSentiment = $totalSentiment->first()->positive - $totalSentiment->first()->negative;
  
-    return view('department_dash.evaluation.fac_result', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'program', 'reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'lowestCriteria', 'lowestMean', 'recommendation', 'suggestion', 'overallMeanCriteria'));
+    return view('department_dash.evaluation.fac_result', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'program', 'reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'lowestCriteria', 'lowestMean', 'recommendations', 'suggestions', 'overallMeanCriteria'));
 }
 
 
@@ -549,21 +555,27 @@ class DepartmentController extends Controller
 
         // Calculate the mean for each criteria
         $criteriaMean = $mean->groupBy('criteria')
-            ->map(function ($groupedItems) {
-                return $groupedItems->avg('Mean');
-            });
+        ->map(function ($groupedItems) {
+            return $groupedItems->avg('Mean');
+        });
 
         $criteriaLabels = $mean->pluck('criteria')->unique()->values()->all();
 
-        // Find the criteria with the lowest mean
-        $lowestCriteria = $criteriaMean->sort()->keys()->first();
+        // criteria with the lowest mean
         $lowestMean = $criteriaMean->min();
+        $lowestCriteria = $criteriaMean->filter(function ($value) use ($lowestMean) {
+        return $value == $lowestMean;
+        })->keys()->all();
 
         // Retrieve the recommendation and suggestion for the criteria with the lowest mean
-        $lowestCriteriaData = Category::where('criteria', $lowestCriteria)->first();
+        $lowestCriteriaData = Category::whereIn('criteria', $lowestCriteria)->get();
 
-        $recommendation = $lowestCriteriaData->recommendation ?? 'No recommendation available';
-        $suggestion = $lowestCriteriaData->suggestion ?? 'No suggestion available';
+        $recommendations = $suggestions = [];
+
+        foreach($lowestCriteriaData as $data){
+            $recommendations[] = $data->recommendation ?? 'No recommendation available';
+            $suggestions[] = $data->suggestion ?? 'No suggestion available';
+        }
 
         $sumMean = $criteriaMean->sum();
         $countMean = $criteriaMean->count();
@@ -671,7 +683,7 @@ class DepartmentController extends Controller
 
             $concludeSentiment = $totalSentiment->first()->positive - $totalSentiment->first()->negative;
  
-    return view('department_dash.report.result_sub', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'program', 'reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'lowestCriteria', 'lowestMean', 'recommendation', 'suggestion', 'overallMeanCriteria'));
+    return view('department_dash.report.result_sub', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'program', 'reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'lowestCriteria', 'lowestMean', 'recommendations', 'suggestions', 'overallMeanCriteria'));
 }
 
 

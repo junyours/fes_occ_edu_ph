@@ -412,23 +412,29 @@ class ReportController extends Controller
         $totalMean = $mean->sum('Mean');
         $numQuestions = $mean->count();
 
-        // Calculate the mean for each criteria
+        //mean for each criteria
         $criteriaMean = $mean->groupBy('criteria')
-            ->map(function ($groupedItems) {
-                return $groupedItems->avg('Mean');
-            });
+        ->map(function ($groupedItems) {
+            return $groupedItems->avg('Mean');
+        });
 
         $criteriaLabels = $mean->pluck('criteria')->unique()->values()->all();
 
-        // Find the criteria with the lowest mean
-        $lowestCriteria = $criteriaMean->sort()->keys()->first();
+        // criteria with the lowest mean
         $lowestMean = $criteriaMean->min();
+        $lowestCriteria = $criteriaMean->filter(function ($value) use ($lowestMean) {
+        return $value == $lowestMean;
+        })->keys()->all();
 
-        // Retrieve the recommendation and suggestion for the criteria with the lowest mean
-        $lowestCriteriaData = Category::where('criteria', $lowestCriteria)->first();
+        //recommendation and suggestion for the criteria with the lowest mean
+        $lowestCriteriaData = Category::whereIn('criteria', $lowestCriteria)->get();
 
-        $recommendation = $lowestCriteriaData->recommendation ?? 'No recommendation available';
-        $suggestion = $lowestCriteriaData->suggestion ?? 'No suggestion available';
+        $recommendations = $suggestions = [];
+
+        foreach($lowestCriteriaData as $data){
+            $recommendations[] = $data->recommendation ?? 'No recommendation available';
+            $suggestions[] = $data->suggestion ?? 'No suggestion available';
+        }
 
         $sumMean = $criteriaMean->sum();
         $countMean = $criteriaMean->count();
@@ -536,7 +542,7 @@ class ReportController extends Controller
 
             $concludeSentiment = $totalSentiment->first()->positive - $totalSentiment->first()->negative;
  
-    return view('components.report_per_yr.sub_detail', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'syId', 'semId', 'facultyName', 'subjectName', 'program', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'lowestCriteria', 'lowestMean', 'recommendation', 'suggestion', 'overallMeanCriteria'));
+    return view('components.report_per_yr.sub_detail', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'syId', 'semId', 'facultyName', 'subjectName', 'program', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'lowestCriteria', 'lowestMean', 'recommendations', 'suggestions', 'overallMeanCriteria'));
 }
 
     public function trans_list($facultyName, $subjectName, $program, $sy, $sem)

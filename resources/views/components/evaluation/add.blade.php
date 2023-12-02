@@ -30,7 +30,6 @@
       <div class="card-body">
       <form action="{{ route('adds.store') }}" method="POST">
         @csrf
-          <!-- 2 column grid layout with text inputs for the first and last names -->
           <div class="row mb-4">
             <div class="col">
               <div class="form-outline">
@@ -82,8 +81,8 @@
 </div>
 </div>
 <div class="d-flex justify-content-center">
-                    {{ $students->links('components.default') }}
-                </div>
+  {{ $students->links('components.default') }}
+</div>
 
 
 @endsection

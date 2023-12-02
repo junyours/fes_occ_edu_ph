@@ -14,13 +14,12 @@ class UserCredentialsMail extends Mailable
     use Queueable, SerializesModels;
 
     public $idNumber;
-    public $password;
+    public $randomPassword;
 
-    public function __construct($idNumber, $password)
+    public function __construct($idNumber, $randomPassword)
     {
-        
         $this->idNumber = $idNumber;
-        $this->password = $password;
+        $this->randomPassword = $randomPassword;
     }
 
     public function build()
@@ -29,4 +28,6 @@ class UserCredentialsMail extends Mailable
             ->subject('STUDENTS ASSESSMENT OF FACULTY TEACHING PERFORMANCE')
             ->view('components.user.mail');
     }
+
 }
+

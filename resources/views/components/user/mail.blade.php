@@ -7,7 +7,7 @@
     <p>Below are your account credentials:</p>
     <ul>
         <li><strong>ID Number/Username:</strong> {{ $idNumber }}</li>
-        <li><strong>Password:</strong> {{ $password }}</li>
+        <li><strong>Password:</strong> {{ $randomPassword }}</li>
     </ul>
     <p>Please take the following steps to get started:</p>
     <ul>

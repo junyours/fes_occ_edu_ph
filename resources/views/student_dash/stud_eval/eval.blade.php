@@ -16,32 +16,34 @@
         <div class="card-body">
           <h5 class="card-title">To be Evaluated</h5>
           <!-- Table with stripped rows -->
-          <table class="table table-hover" id="table" style="width: 100%">
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col">Instructor</th>
-                <th scope="col">Subject</th>
-                <th scope="col">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-            @foreach ($classLists as $eval)
-            <tr>
-                <th scope="row">{{ $loop->iteration }}</th>
-                <td>{{ $eval->faculty }}</td>
-                <td>{{ $eval->subject }}</td>
-                <td>
-                  <a type="button" class="btn btn-sm btn-rounded btn-outline-info"
-                      href="{{ $eval->answers->count() > 0 ? route('evaluation_done', ['evaluation' => $eval->evaluation->evaluation_id, 'classList' => $eval->cl_id, 'faculty' => $eval->faculty, 'sub' => $eval->subject, 'sy' => $eval->evaluation->school_year, 'sem' => $eval->evaluation->semester]) : route('eval.index', ['evaluation' => $eval->evaluation->evaluation_id, 'classList' => $eval->cl_id, 'faculty' => $eval->faculty, 'sub' => $eval->subject, 'sy' => $eval->evaluation->school_year, 'sem' => $eval->evaluation->semester]) }}">
-                      <span class="btn-icon-center text-danger"></span>
-                      {{ $eval->answers->count() > 0 ? 'Done' : 'Start' }}
-                  </a>
-                </td>
-            </tr>
-            @endforeach
-          </tbody>
-        </table>
+          <div class="table-responsive">
+                <table class="table table-hover" id="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Instructor</th>
+                            <th scope="col">Subject</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($classLists as $eval)
+                        <tr>
+                            <th scope="row">{{ $loop->iteration }}</th>
+                            <td>{{ $eval->faculty }}</td>
+                            <td>{{ $eval->subject }}</td>
+                            <td>
+                                <a type="button" class="btn btn-sm btn-rounded btn-outline-info"
+                                    href="{{ $eval->answers->count() > 0 ? route('evaluation_done', ['evaluation' => $eval->evaluation->evaluation_id, 'classList' => $eval->cl_id, 'faculty' => $eval->faculty, 'sub' => $eval->subject, 'sy' => $eval->evaluation->school_year, 'sem' => $eval->evaluation->semester]) : route('eval.index', ['evaluation' => $eval->evaluation->evaluation_id, 'classList' => $eval->cl_id, 'faculty' => $eval->faculty, 'sub' => $eval->subject, 'sy' => $eval->evaluation->school_year, 'sem' => $eval->evaluation->semester]) }}">
+                                    <span class="btn-icon-center text-danger"></span>
+                                    {{ $eval->answers->count() > 0 ? 'Done' : 'Start' }}
+                                </a>
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
       <!-- End Table with stripped rows -->
     </div>
   </div>

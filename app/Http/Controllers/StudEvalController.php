@@ -23,7 +23,7 @@ class StudEvalController extends Controller
         // Get class lists based on evaluation status
         $classLists = ClassList::with('evaluation', 'answers')
             ->whereHas('evaluation', function ($query) {
-                // Filter by evaluation status (e.g., status = 1 for active evaluations)
+                // Filter by evaluation status (status = 1 for active evaluations)
                 $query->where('status', 1);
             })
             ->where('id_no', $student)
@@ -41,8 +41,6 @@ class StudEvalController extends Controller
     $evaluationRecord = Evaluation::where('school_year', $sy)->where('semester', $sem)->first();
 
     if (!$evaluationRecord) {
-        // Handle the case where the evaluation record is not found
-        // You might want to redirect or display an error message
     }
 
     $criterias = Category::all();

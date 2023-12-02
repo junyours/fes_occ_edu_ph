@@ -110,7 +110,7 @@
                     </div>
                 </div>
                 <div class="d-flex justify-content-end" style="margin-top: 20px;">
-                    <button type="submit" class="btn btn-sm btn-rounded btn-outline-primary" style="width: 150px;">Submit</button>
+                    <button type="submit" class="btn btn-md btn-rounded btn-outline-primary" style="width: 150px;">Submit</button>
                 </div>
             </form>
         </div>

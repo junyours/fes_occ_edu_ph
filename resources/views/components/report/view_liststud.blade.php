@@ -87,7 +87,18 @@
 
 @section('scripts')
 
+<!-- <script src="//cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script> -->
+
 <script>
+
+// $(document).ready(function () {
+//     $('#table').DataTable({
+//         "language": {
+//             "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 50%; height: 50%; justify-content: center;'>"
+//         }
+//     });
+// });
+
     function printTable() {
         var printWindow = window.open('', '_blank');
         var printContent = document.getElementById('table');
@@ -102,6 +113,7 @@
             // Create a title and logo for the print page
             var printTitle = '<h3 style="text-align: center; margin-right: 70px;">Students Assessment of Faculty Teaching Performance</h3>';
             var printHead = '<h4 style="text-align: center; margin-right: 70px;">List of Students with Evaluation Submission</h4>';
+            var printsy = '<h4 style="text-align: center; margin-right: 70px;"></h4>';
             var logo = '<img src="{{ asset("assets/images/logo.png") }}" alt="Logo" style="max-width: 50px; max-height: 50px; float: left; margin-left: 50px;">';
             var content = '<div>' + printTitle + printHead + clonedTable.outerHTML + '</div>';
 

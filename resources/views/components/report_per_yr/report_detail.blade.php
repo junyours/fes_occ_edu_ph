@@ -120,7 +120,7 @@
     new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: faculties,
+            labels: faculties.map((faculty, index) => faculty + ': ' + means[index].toFixed(2)),
             datasets: [{
                 label: 'Total Average',
                 data: means,
