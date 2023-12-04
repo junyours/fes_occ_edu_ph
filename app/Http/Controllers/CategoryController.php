@@ -68,7 +68,7 @@ class CategoryController extends Controller
                 return redirect()->back()->with('error', 'Criteria not found!');
             }
     
-            $category->delete(); // Soft delete the criteria
+            $category->delete(); 
     
             return redirect()->back()->with('success', 'Criteria archived successfully!');
         }
