@@ -33,7 +33,7 @@ class UserController extends Controller
 
                 // Only process the student logic if it's the selected user type and the user doesn't exist
                 if (!$existingUser) {
-                    // Generate a random password
+                   
                     $randomPassword = Str::random(8);
 
                     // Retrieve the email address from the class_list table based on id_number
