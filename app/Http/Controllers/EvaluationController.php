@@ -13,18 +13,13 @@ use Illuminate\Http\Request;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
-use App\Services\UserService;
+use Illuminate\Support\Facades\Hash;
+use App\Mail\UserCredentialsMail;
+use Illuminate\Support\Facades\Mail;
 
 
 class EvaluationController extends Controller
 {
-
-        protected $userService;
-
-        public function __construct(UserService $userService)
-        {
-            $this->userService = $userService;
-        }
 
         public function index()
         {
@@ -211,6 +206,13 @@ class EvaluationController extends Controller
                             continue;
                         }
 
+                        $emailAddress = trim($row[11]);
+
+                        // Validate the email address
+                        if (!filter_var($emailAddress, FILTER_VALIDATE_EMAIL)) {
+                            continue;
+                        }
+
                         // Check if the data already exists in the database
                         $existingRecord = ClassList::where([
                             'evaluation_id' => $evaluationId,
@@ -230,8 +232,6 @@ class EvaluationController extends Controller
 
                         if (!$existingRecord) {
 
-                                $this->userService->storeUser($row[5], null);
-
                                 ClassList::create([
                                     'evaluation_id' => $evaluationId,
                                     'program' => $row[0],
@@ -248,8 +248,17 @@ class EvaluationController extends Controller
                                     'email_add' => $row[11],
                                 ]);
 
+                                $randomPassword = Str::random(8);
+                                // Create a user
+                                $user = User::create([
+                                    'id_number' => $row[5], 
+                                    'password' =>  bcrypt($randomPassword),
+                                    'user_type' => 'Student',
+                                ]);
 
-                                
+                                // Send email to the user
+                                Mail::to($emailAddress)->send(new UserCredentialsMail($user->id_number, $randomPassword));
+   
                         } else {
                             $duplicateRows[] = $row;
                         }

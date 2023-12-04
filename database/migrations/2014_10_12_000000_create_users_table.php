@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('id_number')->unique();
             $table->string('password');
-            $table->enum('user_type', ['Admin', 'Student', 'VPAA', 'Program Head'])->default('student');
+            $table->enum('user_type', ['Admin', 'Student', 'Faculty', 'Program Head'])->default('Student');
             $table->tinyInteger('pass_stats')->default(0)->comment('0=No, 1=Yes');
             $table->rememberToken();
             $table->timestamps();

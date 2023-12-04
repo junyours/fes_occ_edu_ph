@@ -12,119 +12,102 @@ use App\Mail\UserCredentialsMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
-use App\Services\UserService;
 
 class UserController extends Controller
 {
-    protected $userService;
-
-    public function __construct(UserService $userService)
-    {
-        $this->userService = $userService;
-    }
 
     public function store(Request $request)
-{
-    try {
-        // Validate the incoming request data
-        $validatedData = $request->validate([
-            'id_number' => 'required|unique:users,id_number',
-            'user_type' => 'required|in:Admin,Student,VPAA,Program Head',
-        ]);
+    {
+        try {
+            // Validate the incoming request data
+            $validatedData = $request->validate([
+                'id_number' => 'required|unique:users,id_number',
+                'user_type' => 'required|in:Admin,Student,VPAA,Program Head',
+            ]);
 
-         // Check if the user type is "Student"
-         if ($validatedData['user_type'] === 'Student') {
-            // Check if a user with the same id_number already exists
-            $existingUser = User::where('id_number', $validatedData['id_number'])->first();
+            // Check if the user type is "Student"
+            if ($validatedData['user_type'] === 'Student') {
+                
+                // Check if a user with the same id_number already exists
+                $existingUser = User::where('id_number', $validatedData['id_number'])->first();
 
-            // Only process the student logic if it's the selected user type and the user doesn't exist
-            if (!$existingUser) {
-                // Generate a random password
-                $randomPassword = Str::random(8);
+                // Only process the student logic if it's the selected user type and the user doesn't exist
+                if (!$existingUser) {
+                    // Generate a random password
+                    $randomPassword = Str::random(8);
 
-                // Retrieve the email address from the class_list table based on id_number
-                $emailAddress = DB::table('class_list')->where('id_no', $validatedData['id_number'])->value('email_add');
+                    // Retrieve the email address from the class_list table based on id_number
+                    $emailAddress = DB::table('class_list')->where('id_no', $validatedData['id_number'])->value('email_add');
 
-                // Send the random password to the user via email
-                Mail::to($emailAddress)->send(new UserCredentialsMail($validatedData['id_number'], $randomPassword));
+                    // Send the random password to the user via email
+                    Mail::to($emailAddress)->send(new UserCredentialsMail($validatedData['id_number'], $randomPassword));
 
-                // Create a new User instance
+                    // Create a new User instance
+                    $user = new User();
+                    $user->id_number = $validatedData['id_number'];
+                    $user->password = bcrypt($randomPassword);
+                    $user->user_type = $validatedData['user_type'];
+                    $user->save();
+
+                    // Return with success message
+                    return redirect()->back()->with('success', 'User added successfully. An email with the login credentials has been sent.');
+                } else {
+                    // If the user already exists, you may want to handle this case appropriately (e.g., show an error message)
+                    return redirect()->back()->with('error', 'User with the same id_number already exists.');
+                }
+                
+                } elseif ($validatedData['user_type'] === 'Program Head') {
+                $request->validate([
+                    'department' => 'required|string',
+                ]);
+
+                // Store the user in the users table
                 $user = new User();
                 $user->id_number = $validatedData['id_number'];
-                $user->password = bcrypt($randomPassword);
+                $user->password = bcrypt($request->input('password')); // Assuming you have a password field in your request
                 $user->user_type = $validatedData['user_type'];
                 $user->save();
 
+                // Store the program head's department in the departments table
+                $department = new Department();
+                $department->user_id = $user->id; // Assign the user_id to the department
+                $department->department = $request->input('department');
+                $department->save();
+
                 // Return with success message
-                return redirect()->back()->with('success', 'User added successfully. An email with the login credentials has been sent.');
-            } else {
-                // If the user already exists, you may want to handle this case appropriately (e.g., show an error message)
-                return redirect()->back()->with('error', 'User with the same id_number already exists.');
+                return redirect()->back()->with('success', 'User (Program Head) added successfully.');
             }
-        } elseif ($validatedData['user_type'] === 'Program Head') {
-            $request->validate([
-                'department' => 'required|string',
-            ]);
 
-            // Store the user in the users table
-            $user = new User();
-            $user->id_number = $validatedData['id_number'];
-            $user->password = bcrypt($request->input('password')); // Assuming you have a password field in your request
-            $user->user_type = $validatedData['user_type'];
-            $user->save();
-
-            // Store the program head's department in the departments table
-            $department = new Department();
-            $department->user_id = $user->id; // Assign the user_id to the department
-            $department->department = $request->input('department');
-            $department->save();
-
-            // Return with success message
-            return redirect()->back()->with('success', 'User (Program Head) added successfully.');
+            // Return with success message for non-student user types
+            return redirect()->back()->with('success', 'User added successfully.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Error: Please check your internet connection and try again later' . $e->getMessage());
         }
-
-        // Return with success message for non-student user types
-        return redirect()->back()->with('success', 'User added successfully.');
-    } catch (\Exception $e) {
-        return redirect()->back()->with('error', 'Error: ' . $e->getMessage());
     }
-}
-
-private function commonUserLogic($validatedData)
-{
-    // Check if a user with the same id_number already exists
-    $existingUser = User::where('id_number', $validatedData['id_number'])->first();
-
-    // Only process the common logic if the user doesn't exist
-    if (!$existingUser) {
-        // Use the additional option for storing and sending for students
-        $this->userService->storeUser($validatedData['id_number']);
-    }
-}
 
 
     public function index()
-{
-    $userIds = DB::table('users')->pluck('id_number');
+    {
+        $userIds = DB::table('users')->pluck('id_number');
 
-    $users = DB::table('users')
-    ->leftJoin('class_list', 'class_list.id_no', '=', 'users.id_number')
-    ->leftJoin('department_head', 'department_head.user_id', '=', 'users.id')
-    ->whereIn('users.id_number', $userIds)
-    ->whereNull('users.deleted_at')
-    ->where(function($query) {
-        $query->where('users.user_type', 'Student')
-            ->orWhere('users.user_type', 'Program Head');
-    })
-    ->select('users.id', 'users.id_number', 'class_list.stud_lastname', 'class_list.stud_firstname', 'users.user_type', 'department_head.dh_firstname', 'department_head.dh_lastname')
-    ->groupBy('users.id', 'class_list.stud_lastname', 'class_list.stud_firstname', 'users.id_number', 'users.user_type', 'department_head.dh_firstname', 'department_head.dh_lastname')
-    ->get();
+        $users = DB::table('users')
+        ->leftJoin('class_list', 'class_list.id_no', '=', 'users.id_number')
+        ->leftJoin('department_head', 'department_head.user_id', '=', 'users.id')
+        ->whereIn('users.id_number', $userIds)
+        ->whereNull('users.deleted_at')
+        ->where(function($query) {
+            $query->where('users.user_type', 'Student')
+                ->orWhere('users.user_type', 'Program Head');
+        })
+        ->select('users.id', 'users.id_number', 'class_list.stud_lastname', 'class_list.stud_firstname', 'users.user_type', 'department_head.dh_firstname', 'department_head.dh_lastname')
+        ->groupBy('users.id', 'class_list.stud_lastname', 'class_list.stud_firstname', 'users.id_number', 'users.user_type', 'department_head.dh_firstname', 'department_head.dh_lastname')
+        ->get();
 
 
 
-    $dept = ClassList::select('program')->groupBy('program')->get();
-    return view('components.user.user', compact('users', 'dept'));
-}
+        $dept = ClassList::select('program')->groupBy('program')->get();
+        return view('components.user.user', compact('users', 'dept'));
+    }
 
     public function changepass(Request $request)
     {
