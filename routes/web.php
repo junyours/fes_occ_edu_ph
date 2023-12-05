@@ -34,6 +34,8 @@ use App\Http\Controllers\SentimentController;
 
 Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::get('/admin-dashboard', [DashboardController::class, 'adminDashboard'])->name('admin.dashboard');
+    Route::get('/change_pass', [UserController::class ,'admin_pass'])->name('admin_pass');
+    Route::put('/change_pass', [UserController::class ,'adminpass'])->name('adminpass');
     //EVALUATION
     Route::get('/add', [AddEvalController::class, 'index'])->name('adds.index');
     Route::post('/add', [AddEvalController::class, 'store'])->name('adds.store');

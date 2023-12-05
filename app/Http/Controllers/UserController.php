@@ -150,6 +150,32 @@ class UserController extends Controller
             return redirect()->route('profile.department')->with('error', 'Current password is incorrect.');
         }
     } 
+
+    public function admin_pass()
+    {
+        return view('components.user.adminpass');
+    }
+
+    public function adminpass(Request $request)
+    {
+        $request->validate([
+            'current_password' => 'required',
+            'newpassword' => 'required|confirmed|min:12',
+        ]);
+    
+        $user = Auth::user();
+    
+        if (Hash::check($request->input('current_password'), $user->password)) {
+            $user->update([
+                'password' => Hash::make($request->input('newpassword')),
+                'pass_stats' => 1,
+            ]);
+    
+            return redirect()->route('admin_pass')->with('success', 'Password changed successfully.');
+        } else {
+            return redirect()->route('admin_pass')->with('error', 'Current password is incorrect.');
+        }
+    } 
     
     
     public function update(Request $request, $userId)
