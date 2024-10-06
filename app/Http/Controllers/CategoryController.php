@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use Illuminate\Support\Facades\Auth;
 
 use Illuminate\Http\Request;
 
@@ -34,8 +35,9 @@ class CategoryController extends Controller
 
     public function index()
     {
+        $user = Auth::user();
         $criterias = Category::all();
-        return view('components.evaluation.criteria', compact('criterias'));
+        return view('components.evaluation.criteria', compact('criterias', 'user'));
     }
 
     public function update(Request $request, $categoryId)

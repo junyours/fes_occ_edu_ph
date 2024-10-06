@@ -12,7 +12,7 @@
                     <div class="d-flex align-items-center">
                         <div>
                             <p class="mb-0 text-secondary">Total of Students</p>
-                            <h4 class="my-1 text-info">{{ $totalStudents }}</h4>
+                            <a href="{{ route('students.index') }}"><h4 class="my-1 text-info">{{ $totalStudents }}</h4></a>
                         </div>
                             <div class="widgets-icons-2 rounded-circle bg-gradient-scooter text-white ms-auto"><i class="fa fa-users"></i>
                         </div>
@@ -26,7 +26,7 @@
                     <div class="d-flex align-items-center">
                         <div>
                             <p class="mb-0 text-secondary">Total of Faculty</p>
-                            <h4 class="my-1 text-warning">{{ $totalFaculty }}</h4>
+                            <a href="{{ route('faculties.index') }}"><h4 class="my-1 text-warning">{{ $totalFaculty }}</h4></a>
                         </div>
                         <div class="widgets-icons-2 rounded-circle bg-gradient-bloody text-white ms-auto"><i class="fa fa-chalkboard-teacher"></i>
                         </div>
@@ -61,7 +61,7 @@
                 </div>
             </div>
         </div>
-    </div> 
+    </div>
     <!-- /# card -->
 </div>
     <!-- /# column -->
@@ -69,32 +69,40 @@
 @if($evaluations)
 <div class="chart-container" style="margin-left: 30px; margin-right: 30px;">
     <div class="row">
-        <div class="col-lg-8">
+        <div class="col-lg-7">
             <div class="card">
                 <div class="card-header">
                     <h4 class="card-title">Insight</h4>
                 </div>
                 <div class="card-body">
-                    <canvas id="meanFacultyChart" width="400" height="205"></canvas>
+                    <canvas id="meanFacultyChart" width="400" height="500"></canvas>
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-5">
             <div class="card">
                 <div class="card-header" style="background-color: #AFEEEE">
                     <span><i class="fas fa-solid fa-thumbtack"></i></span>
                 </div>
                 <div class="card-body" style="font-size: 18px; text-align: justify; text-indent: 20px;">
-                    <p>In the school year of <strong style="font-style: italic;">{{ $evaluations->school_year }} - {{ $evaluations->semester }} Semester</strong> Student’s Assessment of Faculty Teaching Performance, 
+                    <p>In the school year of <strong style="font-style: italic;">{{ $evaluations->school_year }} - {{ $evaluations->semester }} Semester</strong> Student’s Assessment of Faculty Teaching Performance,
                     @if ($highestFaculty)
-                    <strong style="font-style: italic; color: green;">{{ $highestFaculty->faculty }}</strong> 
+                    <strong style="font-style: italic; color: green;">{{ $highestFaculty->faculty }}</strong>
                     @endif
-                    received the highest recognition for exceptional teaching methods and subject mastery. On the flip side, 
+                    received the highest recognition for exceptional teaching methods and subject mastery. On the flip side,
                     @if ($lowestFaculty)
-                    <strong style="font-style: italic; color: red;">{{ $lowestFaculty->faculty }}</strong> 
+                    <strong style="font-style: italic; color: red;">{{ $lowestFaculty->faculty }}</strong>
                     @endif
                     was identified with areas for improvement in teaching strategies. These assessments guide our commitment to ongoing improvement and academic excellence.
                     </p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Submitted vs. Non-Submitted Evaluation per Course</h4>
+                </div>
+                <div class="card-body">
+                    <canvas id="comparisonChart" width="400" height="205"></canvas>
                 </div>
             </div>
         </div>
@@ -111,7 +119,7 @@
         <div class="col-md-6">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="card-title">Evaluation Entry</h4>
+                    <h4 class="card-title">Total Evaluation Entry</h4>
                 </div>
                 <div class="card-body">
                     <canvas id="pieChart" height="335"></canvas>
@@ -122,6 +130,38 @@
     @endif
 </div>
 </div>
+</div>
+
+@if ($user->pass_stats === 0)
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var myModal = new bootstrap.Modal(document.getElementById('form'), {
+                backdrop: 'static',
+                keyboard: false
+            });
+
+            myModal.show();
+        });
+    </script>
+@endif
+
+<div class="modal fade" id="form" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-confirm" role="document">
+        <div class="modal-content">
+            <div class="modal-header flex-column">
+                <div class="icon-box">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h4 class="modal-title w-100">Security Purposes</h4>
+            </div>
+            <div class="modal-body">
+                <p>You are required to change your temporary password to secure your account.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <a href="{{ route('profile.guidance') }}"><button type="submit" class="btn btn-danger">Change</button></a>
+            </div>
+        </div>
+    </div>
 </div>
 
 @endsection
@@ -168,7 +208,6 @@
         }
     });
 </script>
-
 
 
 <script>
@@ -238,5 +277,34 @@
     });
 </script>
 
+<script>
+    var ctx = document.getElementById('comparisonChart').getContext('2d');
+    var comparisonChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: <?php echo json_encode($program); ?>,
+            datasets: [{
+                label: 'Submitted',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1,
+                data: <?php echo json_encode($submittedData); ?>
+            }, {
+                label: 'Non-Submitted',
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                borderColor: 'rgba(255, 99, 132, 1)',
+                borderWidth: 1,
+                data: <?php echo json_encode($nonSubmittedData); ?>
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
 
 @endsection

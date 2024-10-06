@@ -48,26 +48,29 @@
     </div>
                    
                    <header>Forgot Password</header>
-                   <form action="{{route('login.post')}}" method="POST">
+                   <form action="{{ route('password.update') }}" method="POST">
                         @csrf
                         <div class="input-field">
                             <input type="text" class="input" id="id_number" name="id_number">
                             <label for="id_number">ID Number/Username</label> 
                         </div> 
                         <div class="input-field">
-                            <input type="password" class="input" id="pass" name="password">
-                            <label for="pass">New Password</label>
-                            <span toggle="#pass" class="toggle-password fa fa-eye-slash"></span>
-                        </div> 
+                            <input type="password" class="input" id="new_pass" name="new_password">
+                            <label for="new_pass">New Password</label>
+                            <span toggle="#new_pass" class="toggle-password fa fa-eye-slash"></span>
+                        </div>
                         <div class="input-field">
-                            <input type="password" class="input" id="pass" name="password">
-                            <label for="pass">Re-write New Password</label>
-                            <span toggle="#pass" class="toggle-password fa fa-eye-slash"></span>
-                        </div> 
+                            <input type="password" class="input" id="confirm_pass" name="new_password_confirmation">
+                            <label for="confirm_pass">Re-write New Password</label>
+                            <span toggle="#confirm_pass" class="toggle-password fa fa-eye-slash"></span>
+                        </div>                      
                         <div class="input-field">
                             <input type="submit" class="submit" value="Submit">
                         </div> 
                     </form>
+                    <div class="forgot" style="font-size: 15px; padding: 10px; display: flex; justify-content: flex-end;">
+                        <a href="{{route('login')}}">Login?</a>
+                    </div>
                 </div>  
             </div>
         </div>
@@ -75,17 +78,21 @@
 </div>
 
 <script>
-        // JavaScript to toggle password visibility
-        const togglePassword = document.querySelector('.toggle-password');
-        const passwordInput = document.querySelector('#pass');
+    // JavaScript to toggle password visibility
+const togglePasswords = document.querySelectorAll('.toggle-password');
+const passwordInputs = document.querySelectorAll('input[type="password"]');
 
-        togglePassword.addEventListener('click', function () {
-            const isPasswordVisible = passwordInput.getAttribute('type') === 'text';
-            passwordInput.setAttribute('type', isPasswordVisible ? 'password' : 'text');
-            this.classList.toggle('fa-eye', !isPasswordVisible);
-            this.classList.toggle('fa-eye-slash', isPasswordVisible);
-        });
-    </script>
+togglePasswords.forEach(togglePassword => {
+    togglePassword.addEventListener('click', function () {
+        const passwordInput = document.querySelector(this.getAttribute('toggle'));
+        const isPasswordVisible = passwordInput.getAttribute('type') === 'text';
+        passwordInput.setAttribute('type', isPasswordVisible ? 'password' : 'text');
+        this.classList.toggle('fa-eye', !isPasswordVisible);
+        this.classList.toggle('fa-eye-slash', isPasswordVisible);
+    });
+});
+
+</script>
 
 </body>
 </html>

@@ -20,7 +20,7 @@
             <!-- <label for="year_level" class="form-label">Year Level:</label> -->
             <select name="year_level" id="year_level" class="form-control">
                 <option value="">Select Year Level</option>
-                @foreach($yearLevels as $yearLevelOption)
+                @foreach($yearLevels as $yearLevelOption)http://127.0.0.1:8000/admin-dashboard
                     <option value="{{ $yearLevelOption }}" {{ isset($yearLevel) && $yearLevel == $yearLevelOption ? 'selected' : '' }}>{{ $yearLevelOption }}</option>
                 @endforeach
             </select>
@@ -39,7 +39,15 @@
         <div class="col-md-2" style="margin-bottom: 30px;">
             <button type="submit" class="btn btn-sm btn-rounded btn-outline-primary">Filter</button>
         </div>
+
+        <div class="search-bar">
+            <input type="search" class="form-control" placeholder="Find student here" name="search" style="width: 100%; border-radius: 20px;">
+        </div>
+        
     </div>
+
+    
+            
 </form>
 
 
@@ -138,6 +146,28 @@
             });
         });
     });
+
+    $(document).ready(function () {
+    // Handle the keyup event on the search input
+    $('input[name="search"]').keyup(function () {
+        var searchText = $(this).val().toLowerCase();
+
+        // Loop through each table and filter rows
+        $('.table').each(function () {
+            var table = $(this);
+
+            table.find('tbody tr').each(function () {
+                var row = $(this);
+
+                // Check if the row contains the search text
+                var containsSearchText = row.text().toLowerCase().includes(searchText);
+
+                // Show/hide the row based on the search result
+                row.toggle(containsSearchText);
+            });
+        });
+    });
+});
 </script>
 
 <script>
@@ -159,15 +189,19 @@
             clonedTable.style.borderCollapse = 'collapse';
             clonedTable.style.border = '1px solid #000';
 
+             // Center the table for printing
+            clonedTable.style.margin = 'auto';
+
             // Create a title and logo for the print page
-            var printTitle = '<h3 style="text-align: center; margin-right: 70px;">Students Assessment of Faculty Teaching Performance</h3>';
-            var printHead = '<h4 style="text-align: center; margin-right: 70px;">List of Students with No Evaluation Submission</h4>';
+            var printTitle = '<h3 style="text-align: center; margin-bottom: -10px; margin-right: 70px;">Students Assessment of Faculty Teaching Performance</h3>';
+            var printHead = '<h4 style="text-align: center; margin-bottom: -10px; margin-right: 70px;">List of Students with No Evaluation Submission</h4>';
+            var printHead1 = '<h4 style="text-align: center; margin-left: 20px;">@foreach($sysem as $ss) {{ $ss->school_year }} - {{ $ss->semester }} Semester @endforeach</h4>';
             var logo = '<img src="{{ asset("assets/images/logo.png") }}" alt="Logo" style="max-width: 50px; max-height: 50px; float: left; margin-left: 50px;">';
-            var content = '<div>' + printTitle + printHead + clonedTable.outerHTML + '</div>';
+            var content = '<div>' + printTitle + printHead + printHead1 + clonedTable.outerHTML + '</div>';
 
 
             printWindow.document.open();
-            printWindow.document.write('<html><head><title>Print Table</title><style>@media print { th, td { border: 1px solid #000; text-align: center; } }</style></head><body>' + logo + content + '</body></html>');
+            printWindow.document.write('<html><head><title>Print Table</title><style>@media print { th, td { border: 1px solid #000; text-align: center; padding: 15px;} }</style></head><body>' + logo + content + '</body></html>');
             printWindow.document.close();
 
             printWindow.onload = function () {
@@ -182,6 +216,8 @@
             console.error("Table element with ID 'table' not found.");
         }
     }
+
+    
 </script>
 
 @endsection

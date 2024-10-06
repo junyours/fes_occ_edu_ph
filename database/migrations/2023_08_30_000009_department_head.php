@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('dh_firstname')->nullable();
             $table->string('dh_middlename')->nullable();
             $table->string('dh_lastname')->nullable();
+            $table->string('email')->nullable();
             $table->foreignId('user_id');
             $table->string('department')->nullable();
             $table->tinyInteger('status')->default(1)->comment('0=Inactive, 1=Active');

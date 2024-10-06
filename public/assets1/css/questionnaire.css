@@ -381,7 +381,7 @@ span {
 
     .number span {
         font-size: 10px;
-        margin-right: 55px;
+        margin-right: 47px;
     }
 
     .question-item {
@@ -404,13 +404,14 @@ span {
     }
 
     .radio-buttons label {
-        margin-right: 50px; /* Reduce spacing between radio labels */
+        margin-right: 40px; /* Reduce spacing between radio labels */
     }
 
     .radio-buttons input[type="radio"] {
         margin: 0;
         width: auto; /* Adjust the width of radio buttons */
         height: auto; /* Adjust the height of radio buttons */
+        
     }
 
     .questions ul li {

@@ -5,14 +5,20 @@
 
 <!-- row -->
 <div class="container-fluid">
+    @if($request->isNotEmpty() && $request->first())
+    <div class="alert alert-warning alert-dismissible">
+        <a href="#" class="close" data-dismiss="alert" aria-label="close">&times;</a>
+        <strong>Request Change Grade!</strong> <a href="{{ route('ph.request')}}">Click this.</a>
+    </div>
+    @endif
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4">
         <div class="col">
             <div class="card radius-10 border-start border-0 border-3 border-info">
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div>
-                            <p class="mb-0 text-secondary">Total of Faculty</p>
-                            <h4 class="my-1 text-info">{{ $totalFaculty }}</h4>
+                            <p class="mb-0 text-secondary">Uploading of Grades</p>
+                            <h4 class="my-1 text-info">{{ $start }} to {{ $end }}</h4>
                         </div>
                             <div class="widgets-icons-2 rounded-circle bg-gradient-scooter text-white ms-auto"><i class="fa fa-users"></i>
                         </div>
@@ -61,13 +67,23 @@
         @endif
     </div>
     <div class="row">
-        <div class="col-lg-12">
+        <div class="col-lg-6">
             <div class="card">
                 <div class="card-header">
                     <h4 class="card-title">Insight</h4>
                 </div>
                 <div class="card-body">
-                    <canvas id="meanFacultyChart" width="400" height="200"></canvas>
+                    <canvas id="meanFacultyChart" width="400" height="600"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">Submitted vs. Non-Submitted Evaluation</h4>
+                </div>
+                <div class="card-body">
+                    <canvas id="comparisonChart" width="400" height="500"></canvas>
                 </div>
             </div>
         </div>
@@ -141,6 +157,7 @@
             }]
         },
         options: {
+            indexAxis: 'y',
             scales: {
                 y: {
                     beginAtZero: true
@@ -149,5 +166,36 @@
         }
     });
 </script>
+
+<script>
+    var ctx = document.getElementById('comparisonChart').getContext('2d');
+    var comparisonChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: <?php echo json_encode($yearLevels); ?>,
+            datasets: [{
+                label: 'Submitted',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1,
+                data: <?php echo json_encode($submittedData); ?>
+            }, {
+                label: 'Non-Submitted',
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                borderColor: 'rgba(255, 99, 132, 1)',
+                borderWidth: 1,
+                data: <?php echo json_encode($nonSubmittedData); ?>
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+
 
 @endsection

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Questionnaire;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class QuestionnaireController extends Controller
 {
@@ -39,9 +40,10 @@ class QuestionnaireController extends Controller
 
     public function index()
     {
+        $user = Auth::user();
         $questions = Questionnaire::all();
         $criterias = Category::all(); 
-        return view('components.evaluation.questionnaire', compact('questions', 'criterias'));
+        return view('components.evaluation.questionnaire', compact('questions', 'criterias', 'user'));
     }
 
 

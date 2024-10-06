@@ -41,6 +41,11 @@
         <div class="col-md-2" >
             <button type="submit" class="btn btn-sm btn-rounded btn-outline-primary" style="margin-top: 2px; margin-left: 0px;">Filter</button>
         </div>
+
+        <div class="search-bar">
+            <input type="search" class="form-control" placeholder="Find student here" name="search" style="width: 100%; border-radius: 20px;">
+        </div>
+
     </div>
 </form>
     
@@ -91,49 +96,68 @@
 
 <script>
 
-// $(document).ready(function () {
-//     $('#table').DataTable({
-//         "language": {
-//             "emptyTable": "<img src='{{ asset('assets/images/nodata.jpg') }}' alt='No Data' style='width: 50%; height: 50%; justify-content: center;'>"
-//         }
-//     });
-// });
+$(document).ready(function () {
+    // Handle the keyup event on the search input
+    $('input[name="search"]').keyup(function () {
+        var searchText = $(this).val().toLowerCase();
 
-    function printTable() {
-        var printWindow = window.open('', '_blank');
-        var printContent = document.getElementById('table');
+        // Loop through each table and filter rows
+        $('.table').each(function () {
+            var table = $(this);
 
-        if (printContent) {
-            // Clone the table and add borders to the cloned table
-            var clonedTable = printContent.cloneNode(true);
+            table.find('tbody tr').each(function () {
+                var row = $(this);
 
-            clonedTable.style.borderCollapse = 'collapse';
-            clonedTable.style.border = '1px solid #000';
+                // Check if the row contains the search text
+                var containsSearchText = row.text().toLowerCase().includes(searchText);
 
-            // Create a title and logo for the print page
-            var printTitle = '<h3 style="text-align: center; margin-right: 70px;">Students Assessment of Faculty Teaching Performance</h3>';
-            var printHead = '<h4 style="text-align: center; margin-right: 70px;">List of Students with Evaluation Submission</h4>';
-            var printsy = '<h4 style="text-align: center; margin-right: 70px;"></h4>';
-            var logo = '<img src="{{ asset("assets/images/logo.png") }}" alt="Logo" style="max-width: 50px; max-height: 50px; float: left; margin-left: 50px;">';
-            var content = '<div>' + printTitle + printHead + clonedTable.outerHTML + '</div>';
+                // Show/hide the row based on the search result
+                row.toggle(containsSearchText);
+            });
+        });
+    });
+});
+
+function printTable() {
+    var printWindow = window.open('', '_blank');
+    var printContent = document.getElementById('table');
+
+    if (printContent) {
+        // Clone the table and add borders to the cloned table
+        var clonedTable = printContent.cloneNode(true);
+
+        clonedTable.style.borderCollapse = 'collapse';
+        clonedTable.style.border = '1px solid #000';
+
+        // Center the table for printing
+        clonedTable.style.margin = 'auto';
+
+        // Create a title and logo for the print page
+        var printTitle = '<h3 style="text-align: center; margin-bottom: -10px; margin-right: 70px;">Students Assessment of Faculty Teaching Performance</h3>';
+        var printHead = '<h4 style="text-align: center; margin-bottom: -10px; margin-right: 70px;">List of Students with Evaluation Submission</h4>';
+        var printHead1 = '<h4 style="text-align: center; margin-left: 20px;">@foreach($sysem as $ss) {{ $ss->school_year }} - {{ $ss->semester }} Semester @endforeach</h4>';
+        var printsy = '<h4 style="text-align: center; margin-right: 70px;"></h4>';
+        var logo = '<img src="{{ asset("assets/images/logo.png") }}" alt="Logo" style="max-width: 50px; max-height: 50px; float: left; margin-left: 50px;">';
+        var content = '<div>' + printTitle + printHead + printHead1 + clonedTable.outerHTML + '</div>';
 
 
-            printWindow.document.open();
-            printWindow.document.write('<html><head><title>Print Table</title><style>@media print { th, td { border: 1px solid #000; text-align: center; } }</style></head><body>' + logo + content + '</body></html>');
-            printWindow.document.close();
+        printWindow.document.open();
+        printWindow.document.write('<html><head><title>Print Table</title><style>@media print { th, td { border: 1px solid #000; text-align: center; padding: 15px; } table {margin: auto;} }</style></head><body>' + logo + content + '</body></html>');
+        printWindow.document.close();
 
-            printWindow.onload = function () {
-                setTimeout(function () {
-                    printWindow.print();
-                    printWindow.onafterprint = function () {
-                        printWindow.close();
-                    };
-                }, 500);
-            };
-        } else {
-            console.error("Table element with ID 'table' not found.");
-        }
+        printWindow.onload = function () {
+            setTimeout(function () {
+                printWindow.print();
+                printWindow.onafterprint = function () {
+                    printWindow.close();
+                };
+            }, 500);
+        };
+    } else {
+        console.error("Table element with ID 'table' not found.");
     }
+}
+
 </script>
 
 @endsection

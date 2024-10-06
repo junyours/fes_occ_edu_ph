@@ -7,7 +7,7 @@
 
 <div class="container-fluid py-4">
 <div class="d-flex justify-content-end">
-<button onclick="printPage()" class="btn btn-md btn-rounded btn-outline-danger" style="margin-bottom: 10px; margin-right: 15px;">Print / PDF</button>
+    <button onclick="printPage()" class="btn btn-md btn-rounded btn-outline-danger" style="margin-bottom: 10px; margin-right: 15px;">Print / PDF</button>
 </div>
     <div class="col-12 printcontent" style="margin-top: 10px;">
         <div class="card mb-4" style="padding: 15px;">
@@ -30,7 +30,7 @@
             <div class="card_header">
                 <div class="detail-item">
                     <h6>Name:</h6>
-                    <span>{{ $facultyName }}</span>
+                    <span>{{ $name->faculty }}</span>
                 </div>
                 <div class="detail-item">
                     <h6>Subject:</h6>

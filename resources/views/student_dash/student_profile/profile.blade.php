@@ -21,12 +21,7 @@
             <div class="card">
                 <div class="card-body profile-card pt-4 d-flex flex-column align-items-center">
                     <img src="{{ asset('assets/images/avatar/1.png') }}" alt="Default Profile" class="rounded-circle" style="margin-bottom: 10px;">
-                    @if($info && $info->evaluation && $info->evaluation->status == 1)
-                        <h6>{{ $info->program }} - {{ $info->year_level }}</h6>
-                        <h6>Section: {{ $info->section }}</h6>
-                    @else
-                        <h6>No information</h6>
-                    @endif
+                        <h6>Student</h6>
                 </div>
             </div>
         </div>
@@ -72,9 +67,13 @@
 
                         <div class="tab-pane fade pt-3" id="change-password">
                             <!-- Change Password Form -->
-                            <form method="POST" action="{{ route('profile.changepass') }}" enctype="multipart/form-data">
+                            <div id="changePasswordFormContainer">
+                            <form id="changePasswordForm" method="POST" action="{{ route('profile.changepass') }}" enctype="multipart/form-data">
                                 @csrf
                                 @method('PUT')
+
+                                <div id="success-alert" class="alert alert-success" style="display: none;"></div>
+                                <div id="error-alert" class="alert alert-danger" style="display: none;"></div>
 
                                 <div class="form-group row">
                                     <label for="current_password" class="col-md-4 col-lg-3 col-form-label">Current Password</label>
@@ -124,6 +123,7 @@
                                 </div>
                             </form><!-- End Change Password Form -->
                         </div>
+                    </div>
                     </div><!-- End Bordered Tabs -->
                 </div>
             </div>
@@ -167,8 +167,71 @@
                 </div>
             </div>
         </div>
+
+        <div class="col-xl-12" style="margin-top: 10px;">
+            <div class="card mb-4" style="padding: 15px;">
+                <div class="card-header pb-0" style="margin-bottom: 20px; justify-content: space-between;">
+                    <h6>Grade</h6>
+                    <p style="margin-left: 30px; font-size: 13px;">NOTE: Grades are only visible once they have been officially released by the registrar. Additionally, it's important to ensure that you have evaluated all your subject instructors to access your grade.</p>
+                </div>
+                @if ($gradelist->isEmpty())
+                <div class="text-center">
+                    <img src="{{ asset('assets/images/nodata.jpg') }}" alt="No Data Image" style="width: 50%; height: 50%" />
+                </div>
+                @else
+                <div class="row">
+                @foreach ($gradelist as $eval)
+                    <div class="col-md-4">
+                    <a href="#" class="open-subgrade-modal" data-sy="{{ $eval->school_year }}" data-sem="{{ $eval->semester }}">
+                        <div class="eval_card text-center">
+                                <div class="card-icon rounded-circle folder-open">
+                                    <i class="fas fa-folder-open" style="font-size: 70px;"></i>
+                                </div>
+                                <h6 class="desc" style="font-size: 15px; margin-top: 10px;">
+                                    {{ $eval->school_year }} - {{ $eval->semester }} Semester
+                                </h6>
+                            </div>
+                        </a>
+                    </div>
+                @endforeach
+                </div>
+                @endif
+            </div>
+        </div>
     </div>
 </div>
+
+<!-- <div class="modal fade" id="subgradeModal" tabindex="-1" role="dialog" aria-labelledby="sectionsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sectionsModalLabel">Grade Sheet</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body overflow-auto">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th class='text-center'>Section</th>
+                            <th class='text-center'>Instructor</th>
+                            <th class='text-center'>Subject Code</th>
+                            <th class='text-center'>Subject</th>
+                            <th class='text-center'>Midterm</th>
+                            <th class='text-center'>Final</th>
+                            <th class='text-center'>Final Rating</th>
+                            <th class='text-center'>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="subgradeContent">
+                        Content will be dynamically added here using JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div> -->
 
 @endsection
 
@@ -249,6 +312,86 @@ document.addEventListener('DOMContentLoaded', function () {
     handlePasswordValidation(newPasswordInput, newPasswordError, newPasswordForm);
 });
 
+function numberFormat(number, decimals) {
+    return parseFloat(number).toFixed(decimals);
+}
+
+
+// $(document).ready(function () {
+//     // Handle click event for opening the modal
+//     $('.open-subgrade-modal').on('click', function () {
+//         // Clear previous content
+//         $('#subgradeContent').empty();
+
+//         // Get data attributes
+//         var schoolYear = $(this).data('sy');
+//         var semester = $(this).data('sem');
+
+//         // Make an Ajax request to fetch subgrades
+//         $.ajax({
+//             url: "{{ route('subGrade') }}",
+//             method: 'GET',
+//             data: {
+//                 schoolYear: schoolYear,
+//                 semester: semester
+//             },
+//             success: function (response) {
+//                 // Iterate through the response and append rows to the table
+//                 $.each(response, function (index, subGrade) {
+//                     var passOrFailClass = subGrade.passOrFail == 'Passed' ? 'text-success' : 'text-danger';
+//                     var row = "<tr><td class='text-center'>" + subGrade.section + "</td><td class='text-center'>" + subGrade.faculty + "</td><td class='text-center'>" + subGrade.subject_code + "</td><td class='text-center'>" + subGrade.subject + "</td><td class='text-center'>" + subGrade.midterm + "</td><td class='text-center'>" + subGrade.final + "</td><td class='text-center'>" + numberFormat(subGrade.average_grade, 1) + "</td><td class='text-center " + passOrFailClass + "'>" + subGrade.passOrFail + "</td></tr>";
+//                     $("#subgradeContent").append(row);
+//                 });
+
+//                 // Open the modal
+//                 $('#subgradeModal').modal('show');
+//             },
+//             error: function (error) {
+//                 console.error('Error fetching subgrades:', error);
+//             }
+//         });
+
+//         return false; // Prevent default link behavior
+//     });
+// });
+
+$(document).ready(function() {
+        $('.open-subgrade-modal').on('click', function(e) {
+            e.preventDefault(); // Prevent the default link behavior
+            var schoolYear = $(this).data('sy');
+            var semester = $(this).data('sem');
+            window.location.href = "{{ route('gradesheet') }}?school_year=" + schoolYear + "&semester=" + semester;
+        });
+    });
+
+$(document).ready(function() {
+    $('#changePasswordForm').submit(function(event) {
+        event.preventDefault(); // Prevent the default form submission
+
+        var formData = $(this).serialize(); // Serialize form data
+
+        $.ajax({
+            url: $(this).attr('action'), // Form action URL
+            method: $(this).attr('method'), // Form method (POST)
+            data: formData, // Form data
+            success: function(response) {
+                $('#success-alert').text(response.success).show(); // Display success message
+                $('#error-alert').hide(); // Hide error message
+                setTimeout(function () {
+                // Redirect to the actual page
+                window.location.href = '/stud-profile';
+            }, 1000);
+            },
+            error: function(xhr, status, error) {
+                var errorMessage = xhr.responseJSON.error;
+                $('#error-alert').text(errorMessage).show(); // Display error message
+                $('#success-alert').hide(); // Hide success message
+            }
+        });
+    });
+});
+
 </script>
 
 @endsection
+

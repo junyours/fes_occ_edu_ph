@@ -68,5 +68,22 @@ public function student()
 {
     return $this->hasMany(ClassList::class, 'id_no', 'id_number');
 }
+
+public function faculty()
+{
+    return $this->hasOne(ClassList::class, 'faculty_id', 'id_number');
+}
+public function guidance()
+{
+    return $this->hasOne(Guidance::class, 'user_id');
+}
+public function mis()
+{
+    return $this->hasOne(Mis::class, 'user_id');
+}
+public function registrar()
+{
+    return $this->hasOne(Registrar::class, 'user_id');
+}
     
 }

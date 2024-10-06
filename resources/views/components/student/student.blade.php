@@ -6,6 +6,37 @@
 
 
 <div class="container-fluid py-4">
+     @if ($user->pass_stats === 0)
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var myModal = new bootstrap.Modal(document.getElementById('form'), {
+                backdrop: 'static',
+                keyboard: false
+            });
+
+            myModal.show();
+        });
+    </script>
+@endif
+
+<div class="modal fade" id="form" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-confirm" role="document">
+        <div class="modal-content">
+            <div class="modal-header flex-column">
+                <div class="icon-box">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h4 class="modal-title w-100">Security Purposes</h4>
+            </div>
+            <div class="modal-body">
+                <p>You are required to change your temporary password to secure your account.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <a href="{{ route('profile.guidance') }}"><button type="submit" class="btn btn-danger">Change</button></a>
+            </div>
+        </div>
+    </div>
+</div>
 <form action="{{ route('students.index') }}" method="GET" class="my-3">
     <div class="row align-items-center">
         <div class="col-md-3" style="margin-left: 20px;">
@@ -19,9 +50,9 @@
         <div class="col-md-2">
             <button type="submit" class="btn btn-sm btn-outline-primary" style="margin-top: 2px; margin-left: 0px;">Filter</button>
         </div>
-        <div class="col-md-4" style="margin-left: 250px;">
+        <div class="col-md-4" style="margin-left: 200px;">
             <div class="search-bar">
-                <input type="search" class="form-control" placeholder="Find student here" name="search" style="width: 100%; border-radius: 20px;">
+                <input type="search" class="form-control" placeholder="Find student here" name="search" style="width: 80%; border-radius: 20px;">
             </div>
         </div>
     </div>

@@ -10,7 +10,7 @@
     </div>
 @endif
 
-<!-- Show error message --> 
+<!-- Show error message -->
 @if(session('error'))
     <div class="alert alert-danger" id="error-alert">
         {{ session('error') }}
@@ -22,7 +22,7 @@
             <div class="card">
                 <div class="card-body profile-card pt-4 d-flex flex-column align-items-center">
                 @if(Auth::check() && Auth::user()->user_type === 'Program Head')
-                    <img src="{{ asset('assets/images/logo.png') }}" alt="Default Profile" class="rounded-circle">
+                    <img src="{{ asset('assets/images/logo.png') }}" alt="Default Profile" class="rounded-circle" style="width: 200px; height: auto;">
                     @if(Auth::user()->program_head)
                         <h2>{{ Auth::user()->program_head->dh_firstname }} {{ Auth::user()->program_head->dh_middlename }} {{ Auth::user()->program_head->dh_lastname }}</h2>
                     @endif
@@ -59,6 +59,8 @@
                             @if(Auth::user()->program_head)
                                 <div class="col-lg-3 col-md-4 label"><h6>Full Name:</h6></div>
                                 <div class="col-lg-9 col-md-8">{{ Auth::user()->program_head->dh_firstname }} {{ Auth::user()->program_head->dh_middlename }} {{ Auth::user()->program_head->dh_lastname }}</div>
+                                <div class="col-lg-3 col-md-4 label"><h6>Email:</h6></div>
+                                <div class="col-lg-9 col-md-8">{{ Auth::user()->program_head->email }}</div>
                             </div>
                         @endif
                         </div>
@@ -69,7 +71,7 @@
                         <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
                             @csrf
                             @method('PUT')
-                            
+
                             <!-- First Name -->
                             <div class="form-group row">
                                 <label for="dh_firstname" class="col-md-4 col-lg-3 col-form-label">First Name:</label>
@@ -102,9 +104,13 @@
 
                     <div class="tab-pane fade pt-3" id="profile-change-password" role="tabpanel" aria-labelledby="change-password-tab">
                         <!-- Change Password Form -->
-                        <form method="POST" action="{{ route('profile.depchangepass') }}" enctype="multipart/form-data">
+                        <div id="changePasswordFormContainer">
+                        <form id="changePasswordForm" method="POST" action="{{ route('profile.depchangepass') }}" enctype="multipart/form-data">
                             @csrf
                             @method('PUT')
+
+                            <div id="success-alert" class="alert alert-success" style="display: none;"></div>
+                            <div id="error-alert" class="alert alert-danger" style="display: none;"></div>
 
                             <div class="form-group row">
                                 <label for="current_password" class="col-md-4 col-lg-3 col-form-label">Current Password</label>
@@ -153,6 +159,7 @@
                                 <button type="submit" class="btn btn-primary">Change Password</button>
                             </div>
                         </form><!-- End Change Password Form -->
+                    </div>
                     </div>
                 </div><!-- End Bordered Tabs -->
             </div>
@@ -266,6 +273,33 @@
 
     // Apply password validation logic to each password field
     handlePasswordValidation(newPasswordInput, newPasswordError, newPasswordForm);
+});
+
+$(document).ready(function() {
+    $('#changePasswordForm').submit(function(event) {
+        event.preventDefault(); // Prevent the default form submission
+
+        var formData = $(this).serialize(); // Serialize form data
+
+        $.ajax({
+            url: $(this).attr('action'), // Form action URL
+            method: $(this).attr('method'), // Form method (POST)
+            data: formData, // Form data
+            success: function(response) {
+                $('#success-alert').text(response.success).show(); // Display success message
+                $('#error-alert').hide(); // Hide error message
+                setTimeout(function () {
+                // Redirect to the actual page
+                window.location.href = '/profile';
+            }, 1000);
+            },
+            error: function(xhr, status, error) {
+                var errorMessage = xhr.responseJSON.error;
+                $('#error-alert').text(errorMessage).show(); // Display error message
+                $('#success-alert').hide(); // Hide success message
+            }
+        });
+    });
 });
 </script>
 @endsection

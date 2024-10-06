@@ -6,12 +6,43 @@
 <link rel="stylesheet" href="{{ asset('assets/css/department.css') }}">
 
 <div class="container-fluid py-4">
-    <div class="d-flex justify-content-end">
+    @if ($user->pass_stats === 0)
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var myModal = new bootstrap.Modal(document.getElementById('form'), {
+                backdrop: 'static',
+                keyboard: false
+            });
+
+            myModal.show();
+        });
+    </script>
+@endif
+
+<div class="modal fade" id="form" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-confirm" role="document">
+        <div class="modal-content">
+            <div class="modal-header flex-column">
+                <div class="icon-box">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h4 class="modal-title w-100">Security Purposes</h4>
+            </div>
+            <div class="modal-body">
+                <p>You are required to change your temporary password to secure your account.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <a href="{{ route('profile.guidance') }}"><button type="submit" class="btn btn-danger">Change</button></a>
+            </div>
+        </div>
+    </div>
+</div>
+    <!-- <div class="d-flex justify-content-end">
         <button type="button" class="btn btn-rounded btn-primary" style="margin-bottom: 20px; margin-right: 20px;" data-toggle="modal" data-target="#eval">
             <span class="btn-icon-left text-info"><i class="fa fa-plus color-info"></i></span>
             Add Evaluation
         </button>
-    </div>
+    </div> -->
 
     <div id="loading" style="display: none;">
         <div class="text-center">
@@ -67,12 +98,10 @@
                                     {{ $evaluation->status == 0 ? 'Inactive' : 'Active' }}
                                 </td>
                                 <td class='text-center text-secondary text-s font-weight-bold'>
-                                    @if($evaluation->statuspub == 0)
-                                    <button type="button" class="btn btn-sm btn-rounded btn-outline-info assign-evaluation" data-toggle="modal" data-target="#assign" data-evaluation-id="{{ $evaluation->evaluation_id }}" title="Assign Evaluation">
-                                        <span class="btn-icon-center text-info"></span>
-                                        <i class="fa fa-plus color-info"></i>
+                                    <button type="button" class="btn btn-sm btn-rounded btn-outline-primary set-date" data-toggle="modal" data-target="#date" data-evaluation-id="{{ $evaluation->evaluation_id }}" title="Set a Date">
+                                        <span class="btn-icon-center text-primary"></span>
+                                        <i class="fa fa-calendar color-primary"></i>
                                     </button>
-                                    @endif
                                     @if(!empty($evaluation->filename))
                                         @php
                                         $publish = $evaluation->question->where('status', 1)->isNotEmpty();
@@ -86,7 +115,7 @@
                                             </button>
                                         @endif
                                     @endif
-                                    <button type="button" class="btn btn-sm btn-rounded btn-outline-warning edit-evaluation" data-toggle="modal" data-target="#editModal" data-evaluation-id="{{ $evaluation->evaluation_id }}" data-school-year="{{ $evaluation->school_year }}" data-semester="{{ $evaluation->semester }}" title="Edit">
+                                    <button type="button" class="btn btn-sm btn-rounded btn-outline-warning edit-evaluation" data-toggle="modal" data-target="#editModal" data-evaluation-id="{{ $evaluation->evaluation_id }}" title="Edit">
                                         <span class="btn-icon-center text-warning"></span>
                                         <i class="fa fa-pen color-danger"></i>
                                     </button>
@@ -107,65 +136,36 @@
 </div>
 </div>
 
-
-<!-- ADD EVALUATION -->
-<div class="modal fade" id="eval" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="date" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Add Evaluation</h5>
+                <h5 class="modal-title" id="exampleModalLabel">Set Date for Evaluation</h5>
                 <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
             </div>
-            <div class="modal-body">
-                <form action="{{ route('evaluations.store') }}" method="POST">
-                    @csrf
-                    <div class="mb-3">
-                        <label class="form-label" for="school_year">School Year</label>
-                        <input type="text" id="school_year" name="school_year" class="form-control" placeholder="Input School Year here..." required/>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="semester">Semester</label>
-                        <select class="form-control" name="semester" id="semester" required>
-                            <option value="" disabled selected>Select Semester</option>
-                            <option value="First">First Semester</option>
-                            <option value="Second">Second Semester</option>
-                            <option value="Summer">Summer</option>
-                        </select>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary">Submit</button>
-                    </div>
-                </form>
+            <div class="alert alert-success" style="display: none; width: 100%;">
+                <!-- Success message -->
             </div>
-        </div>
-    </div>
-</div>
 
-<!-- ASSIGN EVALUATION -->
-<div class="modal fade" id="assign" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Assign Evaluation</h5>
-                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">X</button>
+            <div class="alert alert-danger" style="display: none; width: 100%;">
+                <!-- Error message -->
             </div>
             <div class="modal-body">
-                <form action="{{ route('evaluations.classList') }}" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    <input type="hidden" id="evaluation_id" name="evaluation_id" />
-                    <div class="mb-3">
-                        <label class="form-label" for="class_list">Upload Class List</label>
-                        <input type="file" name="file" class="form-control" required accept=".xlsx, .xls">
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary" id="submit-button">
-                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span> 
-                            Submit
-                        </button>
-                    </div>
-                </form>
+            <form id="dateForm" method="POST">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="evaluation_id" id="edit-evaluation-id">
+                <div class="mb-3">
+                    <label for="edit-eval_edate" class="col-form-label">End Date:</label>
+                    <input type="date" class="form-control" id="edit-eval_edate" name="eval_edate" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary" id="deployBtn">
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>
+                        Set
+                    </button>
+                </div>
+            </form>
             </div>
         </div>
     </div>
@@ -194,13 +194,13 @@
                 <ul id="filename-list">
                     <!-- Filenames will be displayed here -->
                 </ul>
-                <label name="question" class="col-form-label">Evaluation Questionnaire</label>
+                <label name="question" class="col-form-label">Evaluation Questionnaire:</label>
                 <ul id="questions-list">
                     <!-- Questions will be displayed here -->
                 </ul>
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-primary" id="deployBtn">
-                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span> 
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>
                         Deploy
                     </button>
                 </div>
@@ -231,19 +231,6 @@
                     @method('PUT')
                     <input type="hidden" name="evaluation_id" id="edit-evaluation-id">
                     <div class="mb-3">
-                        <label for="edit-school-year" class="col-form-label">School Year:</label>
-                        <input type="text" class="form-control" id="edit-school-year" name="school_year" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="edit-semester" class="col-form-label">Semester:</label>
-                        <select class="form-control" id="edit-semester" name="semester" required>
-                            <option value="" disabled selected>Select Semester</option>
-                            <option value="First">First</option>
-                            <option value="Second">Second</option>
-                            <option value="Summer">Summer</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
                         <label for="edit-status">Default:</label>
                         <select class="form-control" name="status" id="edit-status">
                             <option value="" disabled selected>Select Default</option>
@@ -254,7 +241,7 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                         <button type="submit" class="btn btn-primary" id="editBtn">
-                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span> 
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>
                             Update
                         </button>
                     </div>
@@ -264,42 +251,6 @@
     </div>
 </div>
 
-<!-- Archive Modal -->
-<div class="modal fade" id="archiveModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-confirm" role="document">
-        <div class="modal-content">
-            <div class="modal-header flex-column">
-                <div class="alert alert-success" style="display: none; width: 100%;">
-                    <!-- Success message -->
-                </div>
-
-                <div class="alert alert-danger" style="display: none; width: 100%;">
-                    <!-- Error message -->
-                </div>
-                <div class="icon-box">
-                    <i class="material-icon">!</i>
-                </div>
-                <h4 class="modal-title w-100">Archiving Evaluation?</h4>
-                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-            </div>
-            <div class="modal-body">
-                <p>Are you sure you want to archive this evaluation?</p>
-            </div>
-            <div class="modal-footer justify-content-center">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <form id="archiveForm" method="POST">
-                    @csrf
-                    @method('GET')
-                    <input type="hidden" name="evaluation_id" id="archive-evaluation-id">
-                    <button type="submit" class="btn btn-danger" id="archiveBtn">
-                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span> 
-                        Archive
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
 @endsection
 
 @section('scripts')
@@ -315,7 +266,7 @@
 
 <script>
 
-    
+
 //SUCCESS & ERROR ALERT TO FADEOUT
 setTimeout(function () {
     $("#success-alert").fadeOut("slow");
@@ -407,9 +358,9 @@ modal.find('#publish').submit(function (e) {
         url: '/updateStatus/' + evaluationId,
         method: 'PUT',
         data: {
-            _token: '{{ csrf_token() }}', 
+            _token: '{{ csrf_token() }}',
             _method: 'PUT',
-            status: 1, 
+            status: 1,
         },
         success: function (response) {
             $('#deployBtn .spinner-border').hide();
@@ -429,6 +380,7 @@ modal.find('#publish').submit(function (e) {
         }
     });
 });
+
 });
 
 
@@ -469,14 +421,10 @@ $(document).ready(function () {
 // Handle Edit Evaluation Modal
 $(document).on('click', '.edit-evaluation', function () {
     const evaluationId = $(this).data('evaluation-id');
-    const schoolyear = $(this).data('school-year');
-    const semester = $(this).data('semester');
     const status = $(this).data('status');
 
     // Set values in the edit modal
     $('#edit-evaluation-id').val(evaluationId);
-    $('#edit-school-year').val(schoolyear);
-    $('#edit-semester').val(semester);
     $('#edit-status').val(status);
 
     // Show the edit modal
@@ -489,7 +437,6 @@ $('#editForm').submit(function (event) {
     const form = $(this);
     const formData = form.serialize();
     const evaluationId = $('#edit-evaluation-id').val();
-    const schoolYear = $('#edit-school-year').val();
 
     // Show the loading spinner
     $('#editBtn .spinner-border').show();
@@ -500,13 +447,9 @@ $('#editForm').submit(function (event) {
         data: formData,
         success: function (response) {
             // Update the table row with the updated data
-            const schoolyear = $('#edit-school-year').val();
-            const semester = $('#edit-semester').val();
             const status = $('#edit-status').val();
 
-            $(`tr[data-evaluation-id="${evaluationId}"] td:nth-child(2)`).text(schoolyear);
-            $(`tr[data-evaluation-id="${evaluationId}"] td:nth-child(3)`).text(semester);
-            $(`tr[data-evaluation-id="${evaluationId}"] td:nth-child(4)`).text(status);
+            $(`tr[data-evaluation-id="${evaluationId}"] td:nth-child(2)`).text(status);
 
             $('#editBtn .spinner-border').hide();
 
@@ -531,41 +474,58 @@ $('#editForm').submit(function (event) {
     });
 });
 
-// Handle Archive Evaluation Modal
-$(document).on('click', '.archive-evaluation', function () {
+
+$(document).on('click', '.set-date', function () {
     const evaluationId = $(this).data('evaluation-id');
-    $('#archive-evaluation-id').val(evaluationId);
-    $('#archiveModal').modal('show');
+    const eval_edate = $(this).data('eval_edate');
+
+    // Set values in the edit modal
+    $('#edit-evaluation-id').val(evaluationId);
+    $('#edit-eval_edate').val(eval_edate);
+
+    // Show the edit modal
+    $('#date').modal('show');
 });
 
-// Handle form submission for archiving the department
-$('#archiveForm').submit(function (event) {
+// Handle form submission for updating the evaluation
+$('#dateForm').submit(function (event) {
     event.preventDefault();
     const form = $(this);
     const formData = form.serialize();
-    const evaluationId = $('#archive-evaluation-id').val();
+    const evaluationId = $('#edit-evaluation-id').val();
 
     // Show the loading spinner
-    $('#archiveBtn .spinner-border').show();
+    $('#editBtn .spinner-border').show();
 
     $.ajax({
-        url: `/evaluation/${evaluationId}/archive`,
-        method: 'GET',
+        url: `/update-date/${evaluationId}`,
+        method: 'PUT',
         data: formData,
         success: function (response) {
-            //console.log(response);
-            $('#archiveBtn .spinner-border').hide();
-            $(".alert-success").show().html("Evaluation archived successfully!");
+            // Update the table row with the updated data
+            const eval_edate = $('#edit-eval_edate').val();
+
+            $(`tr[data-evaluation-id="${evaluationId}"] td:nth-child(2)`).text(eval_edate);
+
+            $('#editBtn .spinner-border').hide();
+
+            $(".alert-success").show().html("Evaluation updated successfully!");
+
+            // Clear the form inputs after a successful update (optional)
+            $('#editForm')[0].reset();
+
             setTimeout(function () {
                 // Redirect to the actual page
                 window.location.href = '/evaluation';
             }, 1000);
         },
-        error: function (jqXHR, textStatus, errorThrown) {
-            // Handle error
-            console.error('AJAX error:', textStatus, errorThrown);
-            $('#archiveBtn .spinner-border').hide();
-            $(".alert-danger").show().html("An error occurred!");
+        error: function (error) {
+            $('#editBtn .spinner-border').hide();
+            if (error.responseJSON && error.responseJSON.error) {
+                $(".alert-danger").show().html(error.responseJSON.error);
+            } else {
+                $(".alert-danger").show().html("An error occurred!");
+            }
         }
     });
 });

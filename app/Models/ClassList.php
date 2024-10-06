@@ -15,10 +15,16 @@ class ClassList extends Model
 
     protected $fillable = [
         'evaluation_id',
+        'curriculum',
         'program',
+        'major',
         'year_level',
         'section',
+        'class_code',
+        'faculty_id',
         'faculty',
+        'faculty_email',
+        'subject_code',
         'subject',
         'id_no',
         'stud_lastname',
@@ -39,5 +45,13 @@ class ClassList extends Model
         return $this->hasMany(Answer::class, 'cl_id', 'cl_id');
     }
 
-    
+    public function faculties()
+    {
+        return $this->hasMany(ClassList::class, 'faculty_id', 'id_number');
+    }
+
+    public function gradeList()
+    {
+        return $this->hasMany(GradeList::class, 'cl_id', 'cl_id');
+    }
 }

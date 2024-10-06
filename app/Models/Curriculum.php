@@ -10,14 +10,12 @@ class Curriculum extends Model
 {
     use HasFactory;
 
-    protected $table = 'curriculum_level_list';
+    protected $table = 'curriculum';
 
-    protected $primaryKey = 'cl_id';
+    protected $primaryKey = 'curruculum_id';
 
     protected $fillable = [
-        'course_name',
-        'year_level',
-        'section',
+        'name',
     ];
 
     protected $dates = ['deleted_at'];

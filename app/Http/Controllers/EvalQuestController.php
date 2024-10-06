@@ -6,11 +6,13 @@ use Illuminate\Http\Request;
 use App\Models\QuestList;
 use App\Models\Evaluation;
 use DB;
+use Illuminate\Support\Facades\Auth;
 
 class EvalQuestController extends Controller
 {
     public function index($schoolYear, $semester)
 {
+    $user = Auth::user();
     // Retrieve the evaluation for the specified school year and semester
     $evaluation = Evaluation::where('school_year', $schoolYear)->first();
 
@@ -31,7 +33,7 @@ class EvalQuestController extends Controller
     
     $adds = Evaluation::with('question')->where('statuspub', 0)->get();
 
-    return view('components.evaluation.questionnaire_eval', compact('evalquest', 'adds'));
+    return view('components.evaluation.questionnaire_eval', compact('evalquest', 'adds', 'user'));
 }
 
 public function store(Request $request)

@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\QuestList;
 use Illuminate\Http\Request;
 use DB;
+use Illuminate\Support\Facades\Auth;
 
 class AddEvalController extends Controller
 {
@@ -15,6 +16,7 @@ class AddEvalController extends Controller
 
         public function index()
     {
+        $user = Auth::user();
         $adds = Evaluation::with('question')->where('statuspub', 0)->get();
         //$semesters = Semester::all();
         $questions = Questionnaire::with('criteria')->get();
@@ -35,7 +37,7 @@ class AddEvalController extends Controller
         // ->select('evaluation_list.evaluation_id', 'semester.semester', 'criteria.criteria', 'questions.question')
         // ->get();
 
-        return view('components.evaluation.eval_question', compact('adds', 'criterias', 'questions', 'evalquest', 'used'));
+        return view('components.evaluation.eval_question', compact('adds', 'criterias', 'questions', 'evalquest', 'used', 'user'));
     }
 
 

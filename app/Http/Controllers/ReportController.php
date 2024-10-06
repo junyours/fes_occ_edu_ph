@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Http;
 use Sentiment\Analyzer;
 use PDF;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class ReportController extends Controller
 {
@@ -24,6 +25,7 @@ class ReportController extends Controller
 
      public function nonSubmitted(Request $request)
     {
+        $sysem = Evaluation::where('status', 1)->get();
 
         $courses = DB::table('class_list')->distinct()->pluck('program');
         $yearLevels = DB::table('class_list')->distinct()->pluck('year_level');
@@ -36,13 +38,13 @@ class ReportController extends Controller
         // Get filter parameters from the request
 
         $non_submitted = DB::table('class_list')
-            ->select('id_no', 'program', 'section', 'year_level', 'stud_firstname', 'stud_lastname', 'stud_middlename')
-            ->selectRaw("GROUP_CONCAT(DISTINCT subject) as subjects_with_no_answer")
-            ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
-            ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
-            ->leftJoin('answers', 'class_list.cl_id', '=', 'answers.cl_id')
-            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
-            ->where('evaluation.status', 1);
+        ->select('id_no', 'program', 'section', 'year_level', 'stud_firstname', 'stud_lastname', 'stud_middlename')
+        ->selectRaw("GROUP_CONCAT(DISTINCT CONCAT(subject_code, ' - ', subject)) as subjects_with_no_answer")
+        ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
+        ->selectRaw('COUNT(DISTINCT answers.question_id) as answered_subjects')
+        ->leftJoin('answers', 'class_list.cl_id', '=', 'answers.cl_id')
+        ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+        ->where('evaluation.status', 1);
 
         // Apply filters if provided
         if ($course) {
@@ -68,22 +70,23 @@ class ReportController extends Controller
 
         $non_submitted = $non_submitted->get();
 
-        return view('components.report.non_submitted', compact('non_submitted', 'courses', 'yearLevels', 'sections'));
+        return view('components.report.non_submitted', compact('non_submitted', 'courses', 'yearLevels', 'sections', 'sysem'));
     }
 
 
     public function submitted(Request $request)
     {
+        $sysem = Evaluation::where('status', 1)->get();
         // Fetch distinct values for course, year level, and section
         $courses = DB::table('class_list')->distinct()->pluck('program');
         $yearLevels = DB::table('class_list')->distinct()->pluck('year_level');
         $sections = DB::table('class_list')->distinct()->pluck('section');
-    
+
         // Get filter parameters from the request
         $course = $request->input('course');
         $yearLevel = $request->input('year_level');
         $section = $request->input('section');
-    
+
         $lists = DB::table('class_list')
             ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename', 'program', 'section', 'year_level')
             ->selectRaw('COUNT(subject) as total_subjects')
@@ -93,32 +96,33 @@ class ReportController extends Controller
             ->selectRaw('COUNT(answers.question_id) as answered_subjects')
             ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
             ->where('evaluation.status', 1);
-    
+
         // Apply filters if provided
         if ($course) {
             $lists->where('program', $course);
         }
-    
+
         if ($yearLevel) {
             $lists->where('year_level', $yearLevel);
         }
-    
+
         if ($section) {
             $lists->where('section', $section);
         }
-    
+
         $lists->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename', 'program', 'section', 'year_level')
-            ->havingRaw('total_subjects = answered_subjects');
-    
+            ->havingRaw('total_subjects = answered_subjects')
+            ->orderBy('stud_lastname');
+
         $lists = $lists->get();
-    
-        return view('components.report.view_liststud', compact('lists', 'courses', 'yearLevels', 'sections'));
+
+        return view('components.report.view_liststud', compact('lists', 'courses', 'yearLevels', 'sections', 'sysem'));
     }
-    
+
 
     public function exportPdf(Request $request)
     {
-        $lists = DB::table('class_list') 
+        $lists = DB::table('class_list')
             ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
             ->selectRaw('COUNT(DISTINCT subject) as total_subjects')
             ->leftJoin('answers', function ($join) {
@@ -138,6 +142,7 @@ class ReportController extends Controller
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     public function report()
     {
+        $user = Auth::user();
         $evaluation = DB::table('answers')
         ->select('evaluation.school_year', 'evaluation.semester')
         ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
@@ -145,7 +150,7 @@ class ReportController extends Controller
         ->groupBy('evaluation.school_year', 'evaluation.semester')
         ->get();
 
-        return view('components.report_per_yr.report', compact('evaluation'));
+        return view('components.report_per_yr.report', compact('evaluation', 'user'));
     }
 
     public function reportDetails($sy, $sem)
@@ -173,14 +178,14 @@ class ReportController extends Controller
         ->get();
 
         $meanFac = DB::table('answers')
-            ->select('class_list.faculty', 
+            ->select('class_list.faculty',
             DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
             ->where('evaluation.school_year', $sy)
             ->where('evaluation.semester', $sem)
             ->groupBy('class_list.faculty')
-            ->orderBy('Mean', 'asc') 
+            ->orderBy('Mean', 'asc')
             ->get();
 
         // Initialize variables with default values
@@ -207,7 +212,7 @@ class ReportController extends Controller
             ->get();
 
         $totalSubmitted = $completedStudents->count();
-        
+
 
         // //FOR NON SUBMITTED EVALUATION
         $nonsubmitted = DB::table('class_list')
@@ -223,7 +228,7 @@ class ReportController extends Controller
             ->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename')
             ->havingRaw('total_subjects > answered_subjects OR answered_subjects IS NULL')
             ->get();
-    
+
 
         // //TOTAL NON SUBMITTED EVALUATION
         $totalnonSubmitted = $nonsubmitted->count();
@@ -255,7 +260,7 @@ class ReportController extends Controller
             ->get();
 
         $totalStudents = $student->count();
-        
+
         return view('components.report_per_yr.report_detail', ['lowestFaculty' => $lowestFaculty, 'highestFaculty' => $highestFaculty, 'totalSubmitted' => $totalSubmitted, 'totalnonSubmitted' => $totalnonSubmitted] ,compact('evalDel', 'school_yr', 'semester', 'meanFac', 'courses', 'totalFaculty', 'totalStudents'));
     }
 
@@ -273,7 +278,7 @@ class ReportController extends Controller
 
 
         $faculties = ClassList::join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-            ->select('class_list.faculty', 'evaluation.school_year', 'evaluation.semester', DB::raw('ANY_VALUE(class_list.program) as program'))
+            ->select('class_list.faculty', 'evaluation.school_year', 'evaluation.semester', DB::raw('MAX(class_list.program) as program'))
             ->where('evaluation.school_year', $sy)
             ->where('evaluation.semester', $sem)
             ->groupBy('class_list.faculty', 'evaluation.school_year', 'evaluation.semester')
@@ -314,7 +319,7 @@ class ReportController extends Controller
             ->where('evaluation.semester', $sem)
             ->groupBy('evaluation.school_year', 'evaluation.semester')
             ->get();
- 
+
 
         $meanPerSub = DB::table('answers')
             ->select('class_list.subject', 'class_list.program',
@@ -326,11 +331,11 @@ class ReportController extends Controller
             ->where('evaluation.semester', $semId)
             ->groupBy('class_list.subject', 'class_list.program')
             ->get();
-        
+
         $sum = $meanPerSub->sum('Mean');
         $subNum = $meanPerSub->count();
 
-        $overall = $subNum > 0 ? $sum / $subNum : 0; 
+        $overall = $subNum > 0 ? $sum / $subNum : 0;
 
         return view('components.report_per_yr.fac_load', ['faculty' => $faculty, 'subjects' => $subjects, 'meanPerSub' => $meanPerSub, 'sy' => $sy, 'sem' => $sem, 'overall' => $overall]);
     }
@@ -367,7 +372,7 @@ class ReportController extends Controller
 
         // Fetch the questions and their means
         $mean = DB::table('answers')
-            ->select('evaluation.school_year', 'evaluation.semester', 'eval_question.question', 'eval_question.criteria', 
+            ->select('evaluation.school_year', 'evaluation.semester', 'eval_question.question', 'eval_question.criteria',
             DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
             ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
@@ -438,7 +443,7 @@ class ReportController extends Controller
 
         $sumMean = $criteriaMean->sum();
         $countMean = $criteriaMean->count();
-        
+
         // Calculate the overall mean
         $overallMeanCriteria = $countMean > 0 ? $sumMean / $countMean : 0; //Criteria
 
@@ -476,7 +481,7 @@ class ReportController extends Controller
             ->where('class_list.program', $programId)
             ->groupBy('class_list.id_no')
             ->get();
-            
+
         $countStudent = $studentSubmission->count();
 
 
@@ -541,7 +546,7 @@ class ReportController extends Controller
             ->get();
 
             $concludeSentiment = $totalSentiment->first()->positive - $totalSentiment->first()->negative;
- 
+
     return view('components.report_per_yr.sub_detail', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'syId', 'semId', 'facultyName', 'subjectName', 'program', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'lowestCriteria', 'lowestMean', 'recommendations', 'suggestions', 'overallMeanCriteria'));
 }
 
@@ -621,16 +626,16 @@ class ReportController extends Controller
             ->select('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_middlename', 'class_list.stud_lastname', 'class_list.email_add', 'class_list.program')
             ->whereIn('evaluation.school_year', $school_yr)
             ->whereIn('evaluation.semester', $semester);
-        
+
         if ($course) {
             $students->where('program', $course);
         }
-    
+
         $students->groupBy('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_middlename', 'class_list.stud_lastname', 'class_list.email_add', 'class_list.program')
             ->orderBy('class_list.stud_lastname', 'ASC');
-        
+
         $students = $students->get();
-        
+
 
         return view('components.report_per_yr.student_list', compact('students', 'sy', 'sem','courses'));
     }
@@ -693,12 +698,12 @@ class ReportController extends Controller
        $courses = DB::table('class_list')->distinct()->pluck('program');
        $yearLevels = DB::table('class_list')->distinct()->pluck('year_level');
        $sections = DB::table('class_list')->distinct()->pluck('section');
-   
+
        // Get filter parameters from the request
        $course = $request->input('course');
        $yearLevel = $request->input('year_level');
        $section = $request->input('section');
-   
+
        $lists = DB::table('class_list')
            ->select('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename', 'program', 'section', 'year_level')
            ->selectRaw('COUNT(subject) as total_subjects')
@@ -709,29 +714,29 @@ class ReportController extends Controller
            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
            ->where('evaluation.school_year', $sy)
         ->where('evaluation.semester', $sem);
-   
+
        // Apply filters if provided
        if ($course) {
            $lists->where('program', $course);
        }
-   
+
        if ($yearLevel) {
            $lists->where('year_level', $yearLevel);
        }
-   
+
        if ($section) {
            $lists->where('section', $section);
        }
-   
+
        $lists->groupBy('id_no', 'stud_firstname', 'stud_lastname', 'stud_middlename', 'program', 'section', 'year_level')
            ->havingRaw('total_subjects = answered_subjects');
-   
+
        $lists = $lists->get();
 
         return view('components.report_per_yr.sub_list', compact('lists', 'courses', 'yearLevels', 'sections'));
     }
 
-    
+
 }
 
 
@@ -749,7 +754,7 @@ class ReportController extends Controller
     // foreach ($comments as $response) {
     //     $text = $response->comment;
     //     $analysis = SentimentAnalysis::analyze($text);
-    
+
     //     if ($analysis->isPositive()) {
     //         // The comment is positive
     //     } elseif ($analysis->isNegative()) {

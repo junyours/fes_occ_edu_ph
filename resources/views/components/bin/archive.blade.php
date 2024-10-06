@@ -7,6 +7,38 @@
 
 <div class="container-fluid py-4">
 
+    @if ($user->pass_stats === 0)
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var myModal = new bootstrap.Modal(document.getElementById('form'), {
+                backdrop: 'static',
+                keyboard: false
+            });
+
+            myModal.show();
+        });
+    </script>
+@endif
+
+<div class="modal fade" id="form" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-confirm" role="document">
+        <div class="modal-content">
+            <div class="modal-header flex-column">
+                <div class="icon-box">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h4 class="modal-title w-100">Security Purposes</h4>
+            </div>
+            <div class="modal-body">
+                <p>You are required to change your temporary password to secure your account.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <a href="{{ route('profile.guidance') }}"><button type="submit" class="btn btn-danger">Change</button></a>
+            </div>
+        </div>
+    </div>
+</div>
+
     @if(session('success'))
     <div class="alert alert-success" id="success-alert">
         {{ session('success') }}
@@ -153,7 +185,7 @@
     </div>
 
     <!-- USERS -->
-    <div class="col-12" style="margin-top: 30px;">
+    <!-- <div class="col-12" style="margin-top: 30px;">
         <div class="card mb-4" style="padding: 15px;">
             <div class="card-header pb-0" style="margin-bottom: 20px; justify-content: space-between;">
                 <h6>User Bin</h6>
@@ -195,7 +227,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> -->
 </div>
 </div>
 </div>
@@ -541,7 +573,7 @@
 
             $.ajax({
                 type: 'POST',
-                url: `/bin/${criteriaId}/restore`,
+                url: `/gbin/${criteriaId}/restore`,
                 data: {
                     '_token': '{{ csrf_token() }}',
                     '_method': 'POST',
@@ -551,7 +583,7 @@
                     $(".alert-success").show().html("Criteria restore successfully!");
                     $('#resCat .spinner-border').hide();
                 setTimeout(function () {
-                    window.location.href = '/bin';
+                    window.location.href = '/gbin';
                 }, 1000);
                 },
                 error: function (xhr, status, error) {
@@ -578,7 +610,7 @@
 
             $.ajax({
                 type: 'POST',
-                url: `/delete/${criteriaId}/restore`,
+                url: `/gdelete/${criteriaId}/restore`,
                 data: {
                     '_token': '{{ csrf_token() }}',
                     '_method': 'POST',
@@ -588,7 +620,7 @@
                     $(".alert-success").show().html("Criteria deleted successfully!");
                     $('#delCat .spinner-border').hide();
                 setTimeout(function () {
-                    window.location.href = '/bin';
+                    window.location.href = '/gbin';
                 }, 1000);
                 },
                 error: function (xhr, status, error) {
@@ -615,7 +647,7 @@
 
             $.ajax({
                 type: 'POST',
-                url: `/bin/${questionId}/question`,
+                url: `/gbin/${questionId}/question`,
                 data: {
                     '_token': '{{ csrf_token() }}',
                     '_method': 'POST',
@@ -625,7 +657,7 @@
                     $(".alert-success").show().html("Question restore successfully!");
                     $('#resQuest .spinner-border').hide();
                 setTimeout(function () {
-                    window.location.href = '/bin';
+                    window.location.href = '/gbin';
                 }, 1000);
                 },
                 error: function (xhr, status, error) {
@@ -651,7 +683,7 @@
 
             $.ajax({
                 type: 'POST',
-                url: `/delete/${questionId}/question`,
+                url: `/gdelete/${questionId}/question`,
                 data: {
                     '_token': '{{ csrf_token() }}',
                     '_method': 'POST',
@@ -661,7 +693,7 @@
                     $(".alert-success").show().html("Question deleted successfully!");
                     $('#delQuest .spinner-border').hide();
                 setTimeout(function () {
-                    window.location.href = '/bin';
+                    window.location.href = '/gbin';
                 }, 1000);
                 },
                 error: function (xhr, status, error) {
@@ -688,7 +720,7 @@
 
             $.ajax({
                 type: 'POST',
-                url: `/bin/${evaluationId}/evaluation`,
+                url: `/gbin/${evaluationId}/evaluation`,
                 data: {
                     '_token': '{{ csrf_token() }}',
                     '_method': 'POST',
@@ -698,7 +730,7 @@
                     $(".alert-success").show().html("Evaluation restore successfully!");
                     $('#resEval .spinner-border').hide();
                 setTimeout(function () {
-                    window.location.href = '/bin';
+                    window.location.href = '/gbin';
                 }, 1000);
                 },
                 error: function (xhr, status, error) {
@@ -724,7 +756,7 @@
 
             $.ajax({
                 type: 'POST',
-                url: `/delete/${evaluationId}/evaluation`,
+                url: `/gdelete/${evaluationId}/evaluation`,
                 data: {
                     '_token': '{{ csrf_token() }}',
                     '_method': 'POST',
@@ -734,7 +766,7 @@
                     $(".alert-success").show().html("Evaluation deleted successfully!");
                     $('#delEval .spinner-border').hide();
                 setTimeout(function () {
-                    window.location.href = '/bin';
+                    window.location.href = '/gbin';
                 }, 1000);
                 },
                 error: function (xhr, status, error) {
@@ -760,7 +792,7 @@
 
             $.ajax({
                 type: 'POST',
-                url: `/bin/${userId}/user`,
+                url: `/gbin/${userId}/user`,
                 data: {
                     '_token': '{{ csrf_token() }}',
                     '_method': 'POST',
@@ -770,7 +802,7 @@
                     $(".alert-success").show().html("User restore successfully!");
                     $('#resUser .spinner-border').hide();
                 setTimeout(function () {
-                    window.location.href = '/bin';
+                    window.location.href = '/gbin';
                 }, 1000);
                 },
                 error: function (xhr, status, error) {
@@ -796,7 +828,7 @@
 
             $.ajax({
                 type: 'POST',
-                url: `/delete/${userId}/user`,
+                url: `/gdelete/${userId}/user`,
                 data: {
                     '_token': '{{ csrf_token() }}',
                     '_method': 'POST',
@@ -806,7 +838,7 @@
                     $(".alert-success").show().html("User deleted successfully!");
                     $('#delUser .spinner-border').hide();
                 setTimeout(function () {
-                    window.location.href = '/bin';
+                    window.location.href = '/gbin';
                 }, 1000);
                 },
                 error: function (xhr, status, error) {

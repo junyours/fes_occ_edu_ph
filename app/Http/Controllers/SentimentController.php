@@ -5,15 +5,17 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Sentiment;
 use DB;
+use Illuminate\Support\Facades\Auth;
 
 class SentimentController extends Controller
 {
     public function index()
-    {
-        $positive = Sentiment::select('word', DB::raw('ANY_VALUE(sentiment_id) as sentiment_id'))->where('sentiment', 1)->groupBy('word')->get();
-        $negative = Sentiment::select('word', DB::raw('ANY_VALUE(sentiment_id) as sentiment_id'))->where('sentiment', 2)->groupBy('word')->get();
-        $neutral = Sentiment::select('word', DB::raw('ANY_VALUE(sentiment_id) as sentiment_id'))->where('sentiment', 0)->groupBy('word')->get();
-        return view('components.sentiment.sentiment', compact('positive', 'negative', 'neutral'));
+    {  
+        $user = Auth::user();
+        $positive = Sentiment::select('word', DB::raw('MAX(sentiment_id) as sentiment_id'))->where('sentiment', 1)->groupBy('word')->get();
+        $negative = Sentiment::select('word', DB::raw('MAX(sentiment_id) as sentiment_id'))->where('sentiment', 2)->groupBy('word')->get();
+        $neutral = Sentiment::select('word', DB::raw('MAX(sentiment_id) as sentiment_id'))->where('sentiment', 0)->groupBy('word')->get();
+        return view('components.sentiment.sentiment', compact('positive', 'negative', 'neutral', 'user'));
     }
 
     public function store(Request $request)

@@ -50,17 +50,21 @@
                                 </li> -->
                             <li class="nav-item dropdown header-profile">
                                 <a class="nav-link" href="#" role="button" data-toggle="dropdown">
-                                    <img class="user" src="{{asset('assets/images/logo.png')}}" alt="">
+                                    <img class="user outlined" src="{{asset('assets/images/logo.png')}}" alt="">
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-right">
                                     <!-- <a href="./app-profile.html" class="dropdown-item">
                                         <i class="icon-user"></i>
                                         <span class="ml-2">Profile </span>
                                     </a> -->
-                                    <a href="{{ route('admin_pass') }}" class="dropdown-item">
+                                    <a href="{{ route('profile.guidance')}}" class="dropdown-item">
+                                        <i class="fas fa-lock"></i>
+                                        <span class="ml-2">Profile </span>
+                                    </a>
+                                    <!-- <a href="{{ route('admin_pass') }}" class="dropdown-item">
                                         <i class="fas fa-lock"></i>
                                         <span class="ml-2">Change Password </span>
-                                    </a>
+                                    </a> -->
                                     <a href="{{ route('logout')}}" class="dropdown-item">
                                         <i class="icon-key"></i>
                                         <span class="ml-2">Logout </span>

@@ -50,7 +50,7 @@
                                 </li> -->
                             <li class="nav-item dropdown header-profile">
                                 <a class="nav-link" href="#" role="button" data-toggle="dropdown">
-                                    <img class="user" src="{{ asset('assets/images/avatar/1.png') }}" alt="">
+                                    <img class="user outlined" src="{{ asset('assets/images/avatar/1.png') }}" alt="">
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-right">
                                     <a href="{{ route('profile.index') }}" class="dropdown-item">

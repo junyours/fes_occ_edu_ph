@@ -22,18 +22,18 @@ class UserController extends Controller
             // Validate the incoming request data
             $validatedData = $request->validate([
                 'id_number' => 'required|unique:users,id_number',
-                'user_type' => 'required|in:Admin,Student,VPAA,Program Head',
+                'user_type' => 'required|in:MIS,Guidance,Student,Faculty,Program Head',
             ]);
 
             // Check if the user type is "Student"
             if ($validatedData['user_type'] === 'Student') {
-                
+
                 // Check if a user with the same id_number already exists
                 $existingUser = User::where('id_number', $validatedData['id_number'])->first();
 
                 // Only process the student logic if it's the selected user type and the user doesn't exist
                 if (!$existingUser) {
-                   
+
                     $randomPassword = Str::random(8);
 
                     // Retrieve the email address from the class_list table based on id_number
@@ -55,7 +55,7 @@ class UserController extends Controller
                     // If the user already exists, you may want to handle this case appropriately (e.g., show an error message)
                     return redirect()->back()->with('error', 'User with the same id_number already exists.');
                 }
-                
+
                 } elseif ($validatedData['user_type'] === 'Program Head') {
                 $request->validate([
                     'department' => 'required|string',
@@ -115,20 +115,20 @@ class UserController extends Controller
             'current_password' => 'required',
             'newpassword' => 'required|confirmed|min:8',
         ]);
-    
+
         $user = Auth::user();
-    
+
         if (Hash::check($request->input('current_password'), $user->password)) {
             $user->update([
                 'password' => Hash::make($request->input('newpassword')),
                 'pass_stats' => 1,
             ]);
-    
-            return redirect()->route('profile.index')->with('success', 'Password changed successfully.');
+
+            return response()->json(['success' => 'Password changed successfully.'], 200);
         } else {
-            return redirect()->route('profile.index')->with('error', 'Current password is incorrect.');
+            return response()->json(['error' => 'Current password is incorrect.'], 422);
         }
-    }    
+    }
 
     public function depchangepass(Request $request)
     {
@@ -136,24 +136,25 @@ class UserController extends Controller
             'current_password' => 'required',
             'newpassword' => 'required|confirmed|min:8',
         ]);
-    
+
         $user = Auth::user();
-    
+
         if (Hash::check($request->input('current_password'), $user->password)) {
             $user->update([
                 'password' => Hash::make($request->input('newpassword')),
                 'pass_stats' => 1,
             ]);
-    
-            return redirect()->route('profile.department')->with('success', 'Password changed successfully.');
+
+            return response()->json(['success' => 'Password changed successfully.'], 200);
         } else {
-            return redirect()->route('profile.department')->with('error', 'Current password is incorrect.');
-        }
-    } 
+            return response()->json(['error' => 'Current password is incorrect.'], 422);
+}
+    }
+
 
     public function admin_pass()
     {
-        return view('components.user.adminpass');
+        return view('components.profile.profile');
     }
 
     public function adminpass(Request $request)
@@ -162,23 +163,23 @@ class UserController extends Controller
             'current_password' => 'required',
             'newpassword' => 'required|confirmed|min:12',
         ]);
-    
+
         $user = Auth::user();
-    
+
         if (Hash::check($request->input('current_password'), $user->password)) {
             $user->update([
                 'password' => Hash::make($request->input('newpassword')),
                 'pass_stats' => 1,
             ]);
-    
-            return redirect()->route('admin_pass')->with('success', 'Password changed successfully.');
+
+            return response()->json(['success' => 'Password changed successfully.'], 200);
         } else {
-            return redirect()->route('admin_pass')->with('error', 'Current password is incorrect.');
+            return response()->json(['error' => 'Current password is incorrect.'], 422);
         }
-    } 
-    
-    
-    public function update(Request $request, $userId)
+    }
+
+
+        public function update(Request $request, $userId)
         {
             // Validate the incoming request data
             $validatedData = $request->validate([
@@ -206,13 +207,13 @@ class UserController extends Controller
         {
 
             $user = User::find($userId);
-    
+
             if (!$user) {
                 return redirect()->back()->with('error', 'User not found!');
             }
-    
+
             $user->delete(); // Soft delete the criteria
-    
+
             return redirect()->back()->with('success', 'User archived successfully!');
         }
 
@@ -278,6 +279,56 @@ class UserController extends Controller
         return response()->json(['message' => 'Credentials sent successfully']);
     }
 
+    public function mis_pass()
+    {
+        return view('mis-dash.profile');
+    }
 
+    public function mispass(Request $request)
+    {
+        $request->validate([
+            'current_password' => 'required',
+            'newpassword' => 'required|confirmed|min:8',
+        ]);
+
+        $user = Auth::user();
+
+        if (Hash::check($request->input('current_password'), $user->password)) {
+            $user->update([
+                'password' => Hash::make($request->input('newpassword')),
+                'pass_stats' => 1,
+            ]);
+
+            return response()->json(['success' => 'Password changed successfully.'], 200);
+        } else {
+            return response()->json(['error' => 'Current password is incorrect.'], 422);
+        }
+    }
+
+    public function reg_pass()
+    {
+        return view('registrar_dash.profile.profile');
+    }
+
+    public function regpass(Request $request)
+    {
+        $request->validate([
+            'current_password' => 'required',
+            'newpassword' => 'required|confirmed|min:8',
+        ]);
+
+        $user = Auth::user();
+
+        if (Hash::check($request->input('current_password'), $user->password)) {
+            $user->update([
+                'password' => Hash::make($request->input('newpassword')),
+                'pass_stats' => 1,
+            ]);
+
+            return response()->json(['success' => 'Password changed successfully.'], 200);
+        } else {
+            return response()->json(['error' => 'Current password is incorrect.'], 422);
+        }
+    }
 
 }

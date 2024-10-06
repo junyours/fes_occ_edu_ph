@@ -97,3 +97,34 @@ th:last-child, td:last-child {
 	margin: 100px auto;
 }
 
+.text-success {
+    color: green;
+}
+
+.text-danger {
+    color: red;
+}
+
+.custom-width {
+    width: 50px; /* Adjust the width as needed */
+}
+
+
+.accent {
+	background : #d55c3d
+  }
+  .bgDrop {
+	height:12px;
+	transform:translateY(12px);
+	margin-left: 12px;
+	margin-right: 12px;
+	box-shadow : inset 4px 6px 8px rgba(0,0,0,0.2);
+	border-radius:4px;
+  }
+
+
+  @media print {
+	.submit {
+		display: none;
+	}
+}

@@ -60,10 +60,6 @@
                     <li><a href="{{ route('students.index') }}" aria-expanded="false"><i class="fas fa-fw fa-user-graduate">
                     </i><span class="nav-text" style="margin-left: 15px;">Student</span></a>
                     </li>
-                    <li><a href="{{ route('users.index') }}" aria-expanded="false"><i class="fas fa-fw fa-user">
-                    </i><span class="nav-text" style="margin-left: 15px;">User</span></a>
-                    </li>
-
                     <li class="nav-label" style="color: white;">Others</li>
                     <li><a href="{{ route('sentiment.index') }}" aria-expanded="false"><i class="fas fa-fw fa-comment">
                     </i><span class="nav-text" style="margin-left: 15px;">Sentiment Term</span></a>
@@ -71,7 +67,7 @@
                     <li><a href="{{ route('reports') }}" aria-expanded="false"><i class="fas fa-fw fa-file">
                     </i><span class="nav-text" style="margin-left: 15px;">Report</span></a>
                     </li>
-                    <li><a href="{{ route('bin.criteria') }}" aria-expanded="false"><i class="fas fa-fw fa-trash">
+                    <li><a href="{{ route('gbincriteria') }}" aria-expanded="false"><i class="fas fa-fw fa-trash">
                     </i><span class="nav-text" style="margin-left: 15px;">Recycle Bin</span></a>
                     </li>
 

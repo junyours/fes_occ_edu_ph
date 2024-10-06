@@ -14,11 +14,17 @@ return new class extends Migration
         Schema::create('class_list', function (Blueprint $table) {
             $table->id('cl_id');
             $table->foreignId('evaluation_id');
+            $table->string('curriculum')->nullable();
             $table->string('program');
+            $table->string('major')->nullable();
             $table->string('year_level');
             $table->string('section');
-            $table->string('faculty');
+            $table->string('class_code');
+            $table->string('subject_code');
             $table->string('subject');
+            $table->string('faculty_id');
+            $table->string('faculty');
+            $table->string('faculty_email');
             $table->string('id_no');
             $table->string('stud_lastname');
             $table->string('stud_firstname');

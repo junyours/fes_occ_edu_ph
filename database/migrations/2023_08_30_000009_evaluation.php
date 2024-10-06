@@ -15,8 +15,13 @@ return new class extends Migration
             $table->id('evaluation_id');
             $table->string('school_year');
             $table->enum('semester', ['First', 'Second', 'Summer']);
+            $table->date('eval_edate')->nullable();  //END DATE
+            $table->date('grade_sdate')->nullable();
+            $table->date('grade_edate')->nullable();
             $table->tinyInteger('status')->default(0)->comment('0=Inactive, 1=Active');
             $table->tinyInteger('statuspub')->default(0)->comment('0=Need to deploy, 1=Deployed');
+            $table->tinyInteger('r_status')->default(0)->comment('0=Inactive, 1=Active');
+            $table->tinyInteger('r_pub')->default(0)->comment('0=Need to deploy, 1=Deployed');
             $table->timestamps();
             $table->softDeletes();
         });

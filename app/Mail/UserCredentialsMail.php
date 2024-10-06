@@ -25,7 +25,7 @@ class UserCredentialsMail extends Mailable
     public function build()
     {
         return $this
-            ->subject('STUDENTS ASSESSMENT OF FACULTY TEACHING PERFORMANCE')
+            ->subject('Office of Registrar')
             ->view('components.user.mail');
     }
 

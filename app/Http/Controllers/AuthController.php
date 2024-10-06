@@ -31,12 +31,18 @@ class AuthController extends Controller
             
             // Check user type and redirect accordingly
             switch ($user->user_type) {
-                case 'Admin':
+                case 'Guidance':
                     return redirect()->intended(route('admin.dashboard'));
                 case 'Student':
                     return redirect()->intended(route('student.dashboard'));
                 case 'Program Head':
                     return redirect()->intended(route('ph.dashboard'));
+                case 'Faculty':
+                    return redirect()->intended(route('fac.dashboard'));
+                case 'Registrar':
+                    return redirect()->intended(route('reg.dashboard'));
+                case 'MIS':
+                    return redirect()->intended(route('mis.dashboard'));
                 default:
                     return redirect(route('login'))->with("error", "Unknown user type");
             }
@@ -73,4 +79,29 @@ class AuthController extends Controller
         // Redirect the user to the login page.
         return redirect()->route('login');
     }
+
+    function forgot()
+    {
+        return view('auth.forgot');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        // Validate request data
+        $request->validate([
+            'id_number' => 'required|exists:users,id_number', // Assuming 'users' table and 'id_number' column
+            'new_password' => 'required|min:12|confirmed', // Assuming confirmation field is 'confirm_password'
+        ]);
+
+        // Find user by ID number
+        $user = User::where('id_number', $request->id_number)->first();
+
+        // Update user's password
+        $user->password = Hash::make($request->new_password);
+        $user->save();
+
+        // Redirect back with success message
+        return redirect()->back()->with('success', 'Password updated successfully.');
+    }
+
 }

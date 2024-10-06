@@ -12,6 +12,7 @@ use App\Models\Report;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use DB;
+use Illuminate\Support\Facades\Auth;
 
 class FacultyController extends Controller
 {
@@ -44,15 +45,15 @@ class FacultyController extends Controller
     {
         // $faculties = Faculty::with('department')->get();
         // $departments = Department::all();
-
+        $user = Auth::user();
         $faculties = ClassList::join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-            ->select('class_list.faculty', DB::raw('ANY_VALUE(class_list.program) as program'))
+            ->select('class_list.faculty_id', DB::raw('MAX(class_list.faculty) AS faculty'), DB::raw('MAX(class_list.program) as program'))
             ->where('evaluation.status', 1)
-            ->groupBy('class_list.faculty')
-            ->orderBy('class_list.faculty')
+            ->groupBy('class_list.faculty_id')
+            ->orderBy('faculty')
             ->get();
 
-        return view('components.faculty.faculty', compact('faculties'));
+        return view('components.faculty.faculty', compact('faculties', 'user'));
     }
 
     private function compressComment($comment)
@@ -67,8 +68,10 @@ class FacultyController extends Controller
     {
         $reports = Report::all();
 
+        $name = ClassList::select('faculty')->where('faculty_id', $facultyName)->first();
+
         // Fetch the faculty and subject based on their names
-        $faculty = ClassList::where('faculty', $facultyName)
+        $faculty = ClassList::where('faculty_id', $facultyName)
         ->first();
 
         $subject = ClassList::where('subject', $subjectName)
@@ -82,7 +85,7 @@ class FacultyController extends Controller
         }
 
         // Use the subject ID to fetch questions and means
-        $facultyId = $faculty->faculty;
+        $facultyId = $faculty->faculty_id;
         $subjectId = $subject->subject;
         $programId = $programs->program;
 
@@ -93,7 +96,7 @@ class FacultyController extends Controller
             ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.faculty_id', $facultyId)
             ->where('class_list.subject', $subjectId)
             ->where('class_list.program', $programId)
             ->where('evaluation.status', 1)
@@ -105,7 +108,7 @@ class FacultyController extends Controller
             ->select('evaluation.school_year', 'evaluation.semester')
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.faculty_id', $facultyId)
             ->where('class_list.subject', $subjectId)
             ->where('class_list.program', $programId)
             ->where('evaluation.status', 1)
@@ -119,7 +122,7 @@ class FacultyController extends Controller
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
             ->join('comments', 'class_list.cl_id', '=', 'comments.cl_id')
-            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.faculty_id', $facultyId)
             ->where('class_list.subject', $subjectId)
             ->where('class_list.program', $programId)
             ->where('evaluation.status', 1)
@@ -171,7 +174,7 @@ class FacultyController extends Controller
             ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
-            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.faculty_id', $facultyId)
             ->where('class_list.subject', $subjectId)
             ->where('class_list.program', $programId)
             ->where('evaluation.status', 1)
@@ -190,7 +193,7 @@ class FacultyController extends Controller
             ->select(DB::raw('COUNT(class_list.id_no) AS noOfStudents'))
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
-            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.faculty_id', $facultyId)
             ->where('class_list.subject', $subjectId)
             ->where('class_list.program', $programId)
             ->where('evaluation.status', 1)
@@ -205,7 +208,7 @@ class FacultyController extends Controller
         ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
         ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
         ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
-        ->where('class_list.faculty', $facultyId)
+        ->where('class_list.faculty_id', $facultyId)
         ->where('class_list.subject', $subjectId)
         ->where('class_list.program', $programId)
         ->where('sentiment.sentiment', 1)
@@ -219,7 +222,7 @@ class FacultyController extends Controller
         ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
         ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
         ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
-        ->where('class_list.faculty', $facultyId)
+        ->where('class_list.faculty_id', $facultyId)
         ->where('class_list.subject', $subjectId)
         ->where('class_list.program', $programId)
         ->where('sentiment.sentiment', 2)
@@ -233,7 +236,7 @@ class FacultyController extends Controller
         ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
         ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
         ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
-        ->where('class_list.faculty', $facultyId)
+        ->where('class_list.faculty_id', $facultyId)
         ->where('class_list.subject', $subjectId)
         ->where('class_list.program', $programId)
         ->where('sentiment.sentiment', 0)
@@ -250,7 +253,7 @@ class FacultyController extends Controller
             ->join('class_list', 'comments.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
             ->join('sentiment', 'comments.comment_id', '=', 'sentiment.comment_id')
-            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.faculty_id', $facultyId)
             ->where('class_list.subject', $subjectId)
             ->where('class_list.program', $programId)
             ->where('evaluation.status', 1)
@@ -258,7 +261,7 @@ class FacultyController extends Controller
 
             $concludeSentiment = $totalSentiment->first()->positive - $totalSentiment->first()->negative;
  
-    return view('components.faculty.result', ['concludeSentiment' => $concludeSentiment], compact('facultyId', 'subjectId', 'programId', 'program', 'reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'recommendations', 'suggestions', 'lowestCriteria', 'lowestMean', 'overallMeanCriteria'));
+    return view('components.faculty.result', ['concludeSentiment' => $concludeSentiment], compact('name', 'facultyId', 'subjectId', 'programId', 'program', 'reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'recommendations', 'suggestions', 'lowestCriteria', 'lowestMean', 'overallMeanCriteria'));
 }
 
 
@@ -321,15 +324,15 @@ class FacultyController extends Controller
         public function showSubjects($faculty, $program)
     {
         $subjects = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
-            ->select('class_list.faculty', 'class_list.program', 'class_list.subject')
-            ->where('class_list.faculty', $faculty)
+            ->select('class_list.faculty_id', DB::raw('MAX(class_list.faculty) AS faculty'), 'class_list.program', 'class_list.subject')
+            ->where('class_list.faculty_id', $faculty)
             ->where('evaluation.status', 1)
-            ->groupBy('class_list.faculty', 'class_list.program', 'class_list.subject')
+            ->groupBy('class_list.faculty_id', 'class_list.program', 'class_list.subject')
             ->get();
 
         $sy = ClassList::join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
             ->select('evaluation.school_year', 'evaluation.semester')
-            ->where('class_list.faculty', $faculty)
+            ->where('class_list.faculty_id', $faculty)
             ->where('class_list.program', $program)
             ->where('evaluation.status', 1)
             ->groupBy('evaluation.school_year', 'evaluation.semester')
@@ -341,7 +344,7 @@ class FacultyController extends Controller
             DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
-            ->where('class_list.faculty', $faculty)
+            ->where('class_list.faculty_id', $faculty)
             ->where('evaluation.status', 1)
             ->groupBy('class_list.subject', 'class_list.program')
             ->get();
@@ -358,7 +361,7 @@ class FacultyController extends Controller
     public function transaction($facultyName, $subjectName, $program)
     {
 
-        $faculty = ClassList::where('faculty', $facultyName)->first();
+        $faculty = ClassList::where('faculty_id', $facultyName)->first();
         $subject = ClassList::where('subject', $subjectName)->first();
 
         $programs = ClassList::where('program', $program)
@@ -369,7 +372,7 @@ class FacultyController extends Controller
         }
 
         // Use the subject ID to fetch questions and means
-        $facultyId = $faculty->faculty;
+        $facultyId = $faculty->faculty_id;
         $subjectId = $subject->subject;
         $programId = $programs->program;
 
@@ -377,7 +380,7 @@ class FacultyController extends Controller
             ->select('answers.transaction_number', 'evaluation.evaluation_id', 'class_list.faculty', 'class_list.subject')
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
-            ->where('class_list.faculty', $facultyId)
+            ->where('class_list.faculty_id', $facultyId)
             ->where('class_list.subject', $subjectId)
             ->where('class_list.program', $programId)
             ->where('evaluation.status', 1)

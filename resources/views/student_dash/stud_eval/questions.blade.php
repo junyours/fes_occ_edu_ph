@@ -42,25 +42,25 @@
 
             <div class="rating_container">
                 <div class="ratings">
-                    <h6>1 =</h6>
-                    <span>Strongly Disagree</span>
-                </div>
-                <div class="ratings">
-                    <h6>2 =</h6>
-                    <span>Disagree</span>
-                </div>
-                <div class="ratings">
-                    <h6>3 =</h6>
-                    <span>Neutral</span>
+                    <h6>5 =</h6>
+                    <span>Strongly Agree</span>
                 </div>
                 <div class="ratings">
                     <h6>4 =</h6>
                     <span>Agree</span>
                 </div>
                 <div class="ratings">
-                    <h6>5 =</h6>
-                    <span>Strongly Agree</span>
+                    <h6>3 =</h6>
+                    <span>Neutral</span>
                 </div>
+                <div class="ratings">
+                    <h6>2 =</h6>
+                    <span>Disagree</span>
+                </div>
+                <div class="ratings">
+                    <h6>1 =</h6>
+                    <span>Strongly Disagree</span>
+                </div>             
             </div>
 
             <form action="{{ route('submit_evaluation') }}" method="POST">

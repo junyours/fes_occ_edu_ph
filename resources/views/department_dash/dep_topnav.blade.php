@@ -29,7 +29,7 @@
                         </div>
 
                         <ul class="navbar-nav header-right">
-                        <!-- <li class="nav-item dropdown notification_dropdown">
+                            {{-- <li class="nav-item dropdown notification_dropdown">
                                 <a class="nav-link" href="#" role="button" data-toggle="dropdown">
                                     <i class="mdi mdi-bell"></i>
                                     <div class="pulse-css"></div>
@@ -47,10 +47,10 @@
                                             <span class="notify-time">3:20 am</span>
                                         </li>
                                     </div>
-                                </li> -->
+                                </li> --}}
                             <li class="nav-item dropdown header-profile">
                                 <a class="nav-link" href="#" role="button" data-toggle="dropdown">
-                                    <img class="user" src="{{asset('assets/images/logo.png')}}" alt="">
+                                    <img class="user outlined" src="{{asset('assets/images/logo.png')}}" alt="">
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-right">
                                     <a href="{{ route('profile.department') }}" class="dropdown-item">

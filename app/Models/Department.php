@@ -18,6 +18,7 @@ class Department extends Model
         'dh_firstname',
         'dh_middlename',
         'dh_lastname',
+        'email',
         'user_id',
         'department'
     ];

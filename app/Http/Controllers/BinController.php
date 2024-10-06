@@ -7,16 +7,18 @@ use App\Models\Category;
 use App\Models\Questionnaire;
 use App\Models\Evaluation;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class BinController extends Controller
 {
     public function criteria(Request $request)
     {
+        $user = Auth::user();
         $criterias = Category::onlyTrashed()->get();
         $questions = Questionnaire::with('criteria')->onlyTrashed()->get();
         $evaluations = Evaluation::onlyTrashed()->get();
         $users = User::onlyTrashed()->get();
-        return view('components.bin.archive', compact('criterias', 'questions', 'evaluations', 'users'));
+        return view('mis-dash.bin.archive', compact('criterias', 'questions', 'evaluations', 'users', 'user'));
     }
 
     public function restore($criteriaId)

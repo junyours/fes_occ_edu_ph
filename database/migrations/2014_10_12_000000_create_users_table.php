@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('id_number')->unique();
             $table->string('password');
-            $table->enum('user_type', ['Admin', 'Student', 'Faculty', 'Program Head'])->default('Student');
+            $table->enum('user_type', ['MIS', 'Guidance', 'Registrar', 'Student', 'Faculty', 'Program Head'])->default('Student');
             $table->tinyInteger('pass_stats')->default(0)->comment('0=No, 1=Yes');
             $table->rememberToken();
             $table->timestamps();
@@ -23,9 +23,21 @@ return new class extends Migration
         });
 
         DB::table('users')->insert([
-            'id_number' => 'admin',
-            'password' => Hash::make('admin1'),
-            'user_type' => 'Admin'
+            'id_number' => 'guidance',
+            'password' => Hash::make('guidance'),
+            'user_type' => 'Guidance',
+        ]);
+
+        DB::table('users')->insert([
+            'id_number' => 'mis',
+            'password' => Hash::make('mis'),
+            'user_type' => 'MIS',
+        ]);
+
+        DB::table('users')->insert([
+            'id_number' => 'registrar',
+            'password' => Hash::make('registrar'),
+            'user_type' => 'Registrar',
         ]);
     }
 
