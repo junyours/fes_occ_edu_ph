@@ -9,6 +9,8 @@
 
 <div class="d-flex justify-content-end">
 
+        <button onclick="exportTable()" class="btn btn-rounded btn-outline-success" style="margin-bottom: 20px; margin-right: 10px;">Export to Excel</button>
+
         <button onclick="printTable()" class="btn btn-rounded btn-outline-danger" style="margin-bottom: 20px;">Print / PDF</button>
 
 </div>
