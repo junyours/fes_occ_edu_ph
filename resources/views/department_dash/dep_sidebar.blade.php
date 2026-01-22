@@ -5,31 +5,6 @@
             <li><a href="{{ route('ph.dashboard')}}" aria-expanded="false"><i class="fas fa-fw fa-desktop"></i><span
                         class="nav-text" style="margin-left: 15px;">Dashboard</span></a></li>
 
-            <!-- <li class="nav-label" style="color: white;">Academic</li>
-            <li><a class="has-arrow" href="javascript:void()" aria-expanded="false"><i
-                        class="icon icon-app-store"></i><span class="nav-text">Academic Courses</span></a>
-                <ul aria-expanded="false">
-                    <li><a href="">Department</a></li>
-                    <li><a href="">Course</a></li>
-                    <li><a href="">Semester</a></li>
-                    <li><a href="">Year Level</a></li>
-                    <li><a href="">Section</a></li>
-                    <li><a href="">Subject</a></li>
-                </ul>
-            </li> -->
-
-            <!-- <li><a class="has-arrow" href="javascript:void()" aria-expanded="false"><i
-                        class="icon icon-chart-bar-33"></i><span class="nav-text">Charts</span></a>
-                <ul aria-expanded="false">
-                    <li><a href="./chart-flot.html">Flot</a></li>
-                    <li><a href="./chart-morris.html">Morris</a></li>
-                    <li><a href="./chart-chartjs.html">Chartjs</a></li>
-                    <li><a href="./chart-chartist.html">Chartist</a></li>
-                    <li><a href="./chart-sparkline.html">Sparkline</a></li>
-                    <li><a href="./chart-peity.html">Peity</a></li>
-                </ul>
-            </li> -->
-
             <li class="nav-label" style="color: white;">Evaluation</li>
             <li><a href="{{ route('facultyList.faculty')}}" aria-expanded="false"><i class="fas fa-fw fa-folder">
             </i><span class="nav-text" style="margin-left: 15px;">Faculty Evaluation</span></a>
@@ -44,6 +19,11 @@
             <li><a href="{{ route('enrollement')}}" aria-expanded="false"><i class="fas fa-fw fa-file">
             </i><span class="nav-text" style="margin-left: 15px;">Enrollment Record</span></a>
             </li>
+
+            <li><a href="{{ route('ph_students_record')}}" aria-expanded="false"><i class="fas fa-fw fa-file">
+            </i><span class="nav-text" style="margin-left: 15px;">Student Record</span></a>
+            </li>
+
             <li class="nav-label" style="color: white;">Grade</li>
             <li><a href="{{ route('fac.list')}}" aria-expanded="false"><i class="fas fa-fw fa-user-tie">
             </i><span class="nav-text" style="margin-left: 15px;">Faculty</span></a>

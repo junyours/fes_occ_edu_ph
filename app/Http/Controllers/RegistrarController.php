@@ -1684,4 +1684,104 @@ public function exportExcel($results)
         return view('registrar_dash.report.grade', ['gradesubmission' => $gradesubmission, 'schoolYear' => $schoolYear, 'semester' => $semesters,], compact('evaluation', 'user'));
     }
 
+
+    //new List of Students
+
+    public function studList()
+    {
+        $user = Auth::user();
+
+        $list = ClassList::select('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_lastname', 'class_list.stud_middlename', 'class_list.program', 'class_list.major', 'class_list.program')
+        ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+        ->groupBy('class_list.id_no', 'class_list.stud_firstname', 'class_list.stud_lastname', 'class_list.stud_middlename', 'class_list.program', 'class_list.major', 'class_list.program')
+        ->orderBy('class_list.stud_lastname', 'ASC')
+        ->get();
+        return view('registrar_dash.people.studlist', compact('list', 'user'));
+    }
+
+    public function reg_student_record($id)
+    {
+        $info = ClassList::where('id_no', $id)->first();
+
+        $sub_grades = GradeList::select(
+            'class_list.id_no',
+            'class_list.stud_lastname',
+            'class_list.stud_firstname',
+            'class_list.stud_middlename',
+            'class_list.faculty',
+            'class_list.subject_code',
+            'class_list.subject',
+            'class_list.program',
+            'class_list.year_level',
+            'class_list.curriculum',
+            'evaluation.school_year',
+            'evaluation.semester',
+            'grade_list.midterm',
+            'grade_list.final',
+            DB::raw('(grade_list.midterm + grade_list.final) / 2 as average_grade'),
+        )
+        ->join('class_list', 'grade_list.cl_id', '=', 'class_list.cl_id')
+        ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+        ->where('class_list.id_no', $id)
+        ->where('grade_list.deploy', 1)
+        ->groupBy(
+            'class_list.id_no',
+            'class_list.stud_lastname',
+            'class_list.stud_firstname',
+            'class_list.stud_middlename',
+            'class_list.faculty',
+            'class_list.subject_code',
+            'class_list.subject',
+            'class_list.program',
+            'class_list.year_level',
+            'class_list.curriculum',
+            'evaluation.school_year',
+            'evaluation.semester',
+            'grade_list.midterm',
+            'grade_list.final',
+        )
+        ->orderBy('class_list.year_level')
+        ->orderBy('evaluation.semester')
+        ->get();
+
+
+        foreach ($sub_grades as $subject) {
+            $averageGrade = $subject->average_grade;
+
+            $subject->averageColor = ($subject->averageGrade > 3.1 || $subject->averageGrade == 0.0) ? 'text-danger' : '';
+
+
+            if (!empty($subject->midterm) && !empty($subject->final)) {
+                if ($averageGrade == 0.0) {
+                    $subject->passOrFail = 'Dropped';
+                } elseif ($subject->final == 0.0) {
+                    $subject->passOrFail = 'Dropped';
+                } elseif ($averageGrade < 3.1) {
+                    $subject->passOrFail = 'Passed';
+                } else {
+                    $subject->passOrFail = 'Failed';
+                }
+            } else {
+                $subject->passOrFail = '';
+            }
+
+            if($subject->average_grade > 3.0) {
+                $subject->average_grade = '5';
+            } elseif ($subject->final == 0.0) {
+                $subject->average_grade = '0.0';
+            }
+
+        }
+
+
+        $groupedSubjects = [];
+        foreach ($sub_grades as $subject) {
+            $groupedSubjects[$subject->year_level][$subject->semester][] = $subject;
+        }
+
+
+        return view('registrar_dash.people.student_record', compact('info','groupedSubjects'));
+    }
+
+
 }

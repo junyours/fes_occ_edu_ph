@@ -9,6 +9,11 @@
     </div>
 <div id="printableArea">
 
+    <button onclick="exportToExcel()" class="btn btn-sm btn-rounded btn-outline-success">
+    Export to Excel
+</button>
+
+
     <div class="col-12" style="margin-top: 10px;">
         <div class="card mb-4" style="padding: 15px;">
             <div class="logo" style="display: flex; align-items: center; justify-content: center;">
@@ -98,6 +103,8 @@
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
 
 <!-- DataTables -->
 <script src="//cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
@@ -121,6 +128,34 @@ function printTable() {
 
     document.body.innerHTML = originalContents;
 }
+
+function exportToExcel() {
+    // Clone printable area to avoid modifying the page
+    let printableArea = document.getElementById("printableArea").cloneNode(true);
+
+    // Remove buttons before export
+    let buttons = printableArea.querySelectorAll("button");
+    buttons.forEach(btn => btn.remove());
+
+    // Convert HTML to workbook
+    let workbook = XLSX.utils.book_new();
+
+    // Each table becomes a sheet
+    let tables = printableArea.querySelectorAll("table");
+
+    tables.forEach((table, index) => {
+        let worksheet = XLSX.utils.table_to_sheet(table);
+        XLSX.utils.book_append_sheet(
+            workbook,
+            worksheet,
+            `Sheet_${index + 1}`
+        );
+    });
+
+    // Export file
+    XLSX.writeFile(workbook, "Student_Grades.xlsx");
+}
+
 </script>
 
 
