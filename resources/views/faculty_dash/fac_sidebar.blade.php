@@ -39,6 +39,11 @@
                     </i><span class="nav-text" style="margin-left: 15px;">Enrolled Student</span></a>
                     </li>
 
+                    <li class="nav-label" style="color: white;">Student Grade Evalaution</li>
+                    <li><a href="{{ route('fac_students_record') }}" aria-expanded="false"><i class="fas fa-fw fa-folder">
+                    </i><span class="nav-text" style="margin-left: 15px;">Student Grades</span></a>
+                    </li>
+
             </div>
 
 

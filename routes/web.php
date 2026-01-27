@@ -234,6 +234,10 @@ Route::middleware(['auth', 'role:Faculty'])->group(function () {
     Route::post('/getstudent', [FacSideController::class, 'getStudent'])->name('getStudent');
     Route::get('/enrolled-student', [FacSideController::class, 'stud_list'])->name('enrolled_student');
     Route::get('/faculty/enrolledStudent/{schoolYear}/{semester}/{class}/{subcode}/{subject}', [FacSideController::class, 'studgetList'])->name('enrolledStudent');
+
+    Route::get('/fac_students_record', [FacSideController::class, 'fac_record_students'])->name('fac_students_record');
+    Route::get('/fac_enroll_record/{id}', [FacSideController::class, 'fac_student_record'])->name('fac_record');
+    Route::get('/export-all-grade', [FacSideController::class, 'exportAllGrades'])->name('export.all.grd');
 });
 
 //Registrar

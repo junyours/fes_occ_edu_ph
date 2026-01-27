@@ -91,7 +91,7 @@ class FacultyController extends Controller
 
         // Fetch the questions and their means
         $mean = DB::table('answers')
-            ->select('evaluation.school_year', 'evaluation.semester', 'eval_question.question', 'eval_question.criteria', 
+            ->select('evaluation.school_year', 'evaluation.semester', 'eval_question.question', 'eval_question.criteria',
             DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
             ->join('eval_question', 'answers.question_id', '=', 'eval_question.question_id')
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
@@ -163,7 +163,7 @@ class FacultyController extends Controller
 
         $sumMean = $criteriaMean->sum();
         $countMean = $criteriaMean->count();
-        
+
         // Calculate the overall mean
         $overallMeanCriteria = $countMean > 0 ? $sumMean / $countMean : 0; //Criteria
 
@@ -199,7 +199,7 @@ class FacultyController extends Controller
             ->where('evaluation.status', 1)
             ->groupBy('class_list.id_no')
             ->get();
-            
+
         $countStudent = $studentSubmission->count();
 
 
@@ -260,7 +260,7 @@ class FacultyController extends Controller
             ->get();
 
             $concludeSentiment = $totalSentiment->first()->positive - $totalSentiment->first()->negative;
- 
+
     return view('components.faculty.result', ['concludeSentiment' => $concludeSentiment], compact('name', 'facultyId', 'subjectId', 'programId', 'program', 'reports', 'facultyName', 'subjectName', 'mean', 'criteriaMean', 'overallMean', 'details', 'responses', 'positives', 'negatives', 'neutrals', 'criteriaLabels', 'sectionMeans', 'sectionLabels', 'countStudent', 'totalSentiment', 'concludeSentiment', 'recommendations', 'suggestions', 'lowestCriteria', 'lowestMean', 'overallMeanCriteria'));
 }
 
@@ -311,13 +311,13 @@ class FacultyController extends Controller
         {
 
             $faculty = Faculty::find($facultyId);
-    
+
             if (!$faculty) {
                 return redirect()->back()->with('error', 'Faculty not found!');
             }
-    
+
             $faculty->delete(); // Soft delete the faculty
-    
+
             return redirect()->back()->with('success', 'Faculty archived successfully!');
         }
 
@@ -337,10 +337,10 @@ class FacultyController extends Controller
             ->where('evaluation.status', 1)
             ->groupBy('evaluation.school_year', 'evaluation.semester')
             ->get();
- 
+
 
         $meanPerSub = DB::table('answers')
-            ->select('class_list.subject', 'class_list.program', 
+            ->select('class_list.subject', 'class_list.program',
             DB::raw('SUM(answers.answer) / COUNT(answers.question_id) AS Mean'))
             ->join('class_list', 'answers.cl_id', '=', 'class_list.cl_id')
             ->join('evaluation', 'class_list.evaluation_id','=' , 'evaluation.evaluation_id')
@@ -352,7 +352,7 @@ class FacultyController extends Controller
         $sum = $meanPerSub->sum('Mean');
         $subNum = $meanPerSub->count();
 
-        $overall = $subNum > 0 ? $sum / $subNum : 0; 
+        $overall = $subNum > 0 ? $sum / $subNum : 0;
 
         return view('components.faculty.subload', ['faculty' => $faculty, 'subjects' => $subjects, 'meanPerSub' => $meanPerSub, 'sy' => $sy, 'program' => $program, 'overall' => $overall]);
     }
@@ -415,5 +415,4 @@ class FacultyController extends Controller
         return view('components.faculty.trans_details', ['details' => $details, 'evaluation' => $evaluation, 'faculty' => $faculty, 'sub' => $sub], compact('datas', 'comments'));
     }
 
-        
 }

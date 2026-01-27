@@ -585,4 +585,223 @@ class FacSideController extends Controller
         ], compact('schoolyr', 'user'));
     }
 
+
+
+    public function fac_record_students(Request $request)
+{
+    $user = Auth::user();
+
+    // get department based on logged-in faculty
+    $dept = ClassList::where('faculty_id', $user->id_number)
+        ->value('program');
+
+    $filterYear = $request->input('year_level');
+    $search     = $request->input('search');
+
+    $query = ClassList::select(
+            'id_no',
+            'stud_lastname',
+            'stud_firstname',
+            'stud_middlename',
+            DB::raw('MAX(year_level) as year_level')
+        )
+        ->where('program', $dept);
+
+    if ($filterYear) {
+        $query->where('year_level', $filterYear);
+    }
+
+    if ($search) {
+        $query->where(function ($q) use ($search) {
+            $q->where('id_no', 'LIKE', "%{$search}%")
+              ->orWhere('stud_lastname', 'LIKE', "%{$search}%")
+              ->orWhere('stud_firstname', 'LIKE', "%{$search}%");
+        });
+    }
+
+    $stud_list = $query
+        ->groupBy('id_no', 'stud_lastname', 'stud_firstname', 'stud_middlename')
+        ->orderBy('stud_lastname')
+        ->get();
+
+    if ($request->ajax()) {
+        return response()->json($stud_list);
+    }
+
+    $yearLevels = ClassList::where('program', $dept)
+        ->distinct()
+        ->orderBy('year_level')
+        ->pluck('year_level');
+
+    return view(
+        'faculty_dash.eval_grade.students_record',
+        compact('stud_list', 'yearLevels', 'user', 'search', 'filterYear')
+    );
+}
+
+
+
+public function fac_student_record($id)
+    {
+         $info = ClassList::where('id_no', $id)->first();
+
+        $sub_grades = GradeList::select(
+            'class_list.id_no',
+            'class_list.stud_lastname',
+            'class_list.stud_firstname',
+            'class_list.stud_middlename',
+            'class_list.faculty',
+            'class_list.subject_code',
+            'class_list.subject',
+            'class_list.program',
+            'class_list.year_level',
+            'class_list.curriculum',
+            'evaluation.school_year',
+            'evaluation.semester',
+            'grade_list.midterm',
+            'grade_list.final',
+            DB::raw('(grade_list.midterm + grade_list.final) / 2 as average_grade'),
+        )
+        ->join('class_list', 'grade_list.cl_id', '=', 'class_list.cl_id')
+        ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+        ->where('class_list.id_no', $id)
+        ->where('grade_list.deploy', 1)
+        ->groupBy(
+            'class_list.id_no',
+            'class_list.stud_lastname',
+            'class_list.stud_firstname',
+            'class_list.stud_middlename',
+            'class_list.faculty',
+            'class_list.subject_code',
+            'class_list.subject',
+            'class_list.program',
+            'class_list.year_level',
+            'class_list.curriculum',
+            'evaluation.school_year',
+            'evaluation.semester',
+            'grade_list.midterm',
+            'grade_list.final',
+        )
+        ->orderBy('class_list.year_level')
+        ->orderBy('evaluation.semester')
+        ->get();
+
+
+        foreach ($sub_grades as $subject) {
+            $averageGrade = $subject->average_grade;
+
+            $subject->averageColor = ($subject->averageGrade > 3.1 || $subject->averageGrade == 0.0) ? 'text-danger' : '';
+
+
+            if (!empty($subject->midterm) && !empty($subject->final)) {
+                if ($averageGrade == 0.0) {
+                    $subject->passOrFail = 'Dropped';
+                } elseif ($subject->final == 0.0) {
+                    $subject->passOrFail = 'Dropped';
+                } elseif ($averageGrade < 3.1) {
+                    $subject->passOrFail = 'Passed';
+                } else {
+                    $subject->passOrFail = 'Failed';
+                }
+            } else {
+                $subject->passOrFail = '';
+            }
+
+            if($subject->average_grade > 3.0) {
+                $subject->average_grade = '5';
+            } elseif ($subject->final == 0.0) {
+                $subject->average_grade = '0.0';
+            }
+
+        }
+
+        $groupedSubjects = [];
+        foreach ($sub_grades as $subject) {
+            $groupedSubjects[$subject->year_level][$subject->semester][] = $subject;
+        }
+
+
+        // Pass both the student's details and enrollment record to the view
+        return view('department_dash.enrollment.ph_student_record', compact('info','groupedSubjects'));
+    }
+
+    public function exportAllGrades(Request $request)
+{
+    try {
+        $user = Auth::user();
+
+        // 1. Get Department from class_list using faculty_id
+        $dept = ClassList::where('faculty_id', $user->id_number)
+            ->value('program');
+
+        if (!$dept) {
+            return response()->json(['error' => 'Department not found'], 400);
+        }
+
+        $filterYear = $request->input('year_level');
+
+        // 2. Fetch all student IDs in the department
+        $query = ClassList::where('program', $dept);
+
+        if (!empty($filterYear)) {
+            $query->where('year_level', $filterYear);
+        }
+
+        $studentIds = $query->distinct()->pluck('id_no');
+
+        if ($studentIds->isEmpty()) {
+            return response()->json([], 200);
+        }
+
+        // 3. Fetch Grades with average calculation
+        $allGrades = GradeList::select(
+                'class_list.id_no',
+                'class_list.stud_lastname',
+                'class_list.stud_firstname',
+                'class_list.faculty',
+                'class_list.subject_code',
+                'class_list.subject',
+                'class_list.year_level',
+                'class_list.curriculum',
+                'evaluation.semester',
+                'grade_list.midterm',
+                'grade_list.final',
+                DB::raw('(COALESCE(grade_list.midterm, 0) + COALESCE(grade_list.final, 0)) / 2 AS average_calc')
+            )
+            ->join('class_list', 'grade_list.cl_id', '=', 'class_list.cl_id')
+            ->join('evaluation', 'class_list.evaluation_id', '=', 'evaluation.evaluation_id')
+            ->whereIn('class_list.id_no', $studentIds)
+            ->where('grade_list.deploy', 1)
+            ->orderBy('class_list.stud_lastname')
+            ->get();
+
+        // 4. Apply Pass / Fail / Dropped logic
+        $data = $allGrades->map(function ($item) {
+            $avg = $item->average_calc;
+
+            if ($avg == 0.0 || $item->final == 0.0) {
+                $item->status = 'Dropped';
+                $item->display_grade = '0.0';
+            } elseif ($avg < 3.1) {
+                $item->status = 'Passed';
+                $item->display_grade = number_format($avg, 1);
+            } else {
+                $item->status = 'Failed';
+                $item->display_grade = '5.0';
+            }
+
+            return $item;
+        });
+
+        return response()->json($data->groupBy('id_no'));
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'message' => $e->getMessage()
+        ], 500);
+    }
+}
+
+
+
 }
